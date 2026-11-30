@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"io"
@@ -104,6 +105,8 @@ func registerPasskey(app *pocketbase.PocketBase) {
 			passkeyDisplayName(),
 		)
 
+		e.Router.POST("/api/passkey/list", listPasskeys).Bind(apis.RequireAuth("users"))
+		e.Router.POST("/api/passkey/remove", removePasskey).Bind(apis.RequireAuth("users"))
 		e.Router.POST("/api/passkey/register/begin", registerBegin).Bind(apis.RequireAuth("users"))
 		e.Router.POST("/api/passkey/register/finish", registerFinish).Bind(apis.RequireAuth("users"))
 		e.Router.POST("/api/passkey/login/begin", loginBegin)
@@ -224,6 +227,61 @@ func ensurePasskeyField(app core.App) error {
 		Help:   "WebAuthn credentials managed by /api/passkey/*",
 	})
 	return app.Save(users)
+}
+
+type passkeySummary struct {
+	ID           string    `json:"id"`
+	RPID         string    `json:"rpid"`
+	RegisteredAt time.Time `json:"registeredAt"`
+}
+
+func listPasskeys(e *core.RequestEvent) error {
+	items := make([]passkeySummary, 0)
+	for _, credential := range loadCredentials(e.Auth) {
+		items = append(items, passkeySummary{
+			ID:           base64.RawURLEncoding.EncodeToString(credential.ID),
+			RPID:         credential.RPID,
+			RegisteredAt: credential.RegisteredAt,
+		})
+	}
+	return e.JSON(http.StatusOK, items)
+}
+
+func removePasskey(e *core.RequestEvent) error {
+	var body struct {
+		ID string `json:"id"`
+	}
+	if err := e.BindBody(&body); err != nil || body.ID == "" {
+		return errorRes(e, http.StatusBadRequest, "passkey id is required")
+	}
+	found := false
+	err := e.App.RunInTransaction(func(txApp core.App) error {
+		record, err := txApp.FindRecordById("users", e.Auth.Id)
+		if err != nil {
+			return err
+		}
+		credentials := loadCredentials(record)
+		remaining := make([]StoredCredential, 0, len(credentials))
+		for _, credential := range credentials {
+			if base64.RawURLEncoding.EncodeToString(credential.ID) == body.ID {
+				found = true
+			} else {
+				remaining = append(remaining, credential)
+			}
+		}
+		if !found {
+			return nil
+		}
+		record.Set(passkeyField, remaining)
+		return txApp.Save(record)
+	})
+	if err != nil {
+		return errorRes(e, http.StatusInternalServerError, "could not remove passkey")
+	}
+	if !found {
+		return errorRes(e, http.StatusNotFound, "passkey not found")
+	}
+	return e.JSON(http.StatusOK, map[string]string{"status": "removed"})
 }
 
 func registerBegin(e *core.RequestEvent) error {

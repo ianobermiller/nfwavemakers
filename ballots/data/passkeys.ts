@@ -264,6 +264,24 @@ export async function registerPasskey(): Promise<void> {
   await postJSON('/api/passkey/register/finish', registrationPayload(credential), token);
 }
 
+const savedPasskeySchema = z.object({
+  id: z.string().min(1),
+  rpid: z.string(),
+  registeredAt: z.string().datetime({ offset: true }),
+});
+
+export type SavedPasskey = z.infer<typeof savedPasskeySchema>;
+
+export async function listPasskeys(): Promise<SavedPasskey[]> {
+  return z
+    .array(savedPasskeySchema)
+    .parse(await postJSON('/api/passkey/list', {}, pb.authStore.token));
+}
+
+export async function removePasskey(id: SavedPasskey['id']): Promise<void> {
+  await postJSON('/api/passkey/remove', { id }, pb.authStore.token);
+}
+
 interface PasskeyIdentifier {
   email?: string;
 }
