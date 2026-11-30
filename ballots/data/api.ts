@@ -925,7 +925,6 @@ export async function saveBallot(
   input: PreparedBallotSave,
   acknowledged?: PreparedBallotSave,
 ): Promise<SavedBallotIds> {
-  if (!input.debateId) throw new Error('A ballot must belong to a debate an admin already created');
   const plan = planBallotSave(input, acknowledged);
   const evalIds: Partial<Record<Position, string>> = {};
   for (const evaluation of input.evals) evalIds[evaluation.position] = evaluation.evalId;

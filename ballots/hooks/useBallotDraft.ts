@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { saveBallot } from '../data/api.ts';
 import { createRecordId, errorMessage } from '../data/pocketbase.ts';
 import { prepareBallotSave, type PreparedBallotSave } from '../services/ballotSave.ts';
-import type { Debate } from '../data/model.ts';
+import type { User, Debate } from '../data/model.ts';
 import {
   browserDraftStorage,
   buildLocalDraft,
@@ -34,7 +34,8 @@ export type BallotSyncStatus = 'saved' | 'saving' | 'pending' | 'error';
 
 interface Props {
   initial: BallotFormInit;
-  debate: Debate;
+  debate: Debate | null;
+  students?: User[] | undefined;
   judgeId: string;
   debateId: string;
   storage?: DraftStorage;
@@ -47,6 +48,7 @@ export function useBallotDraft({
   debate,
   judgeId,
   debateId,
+  students: availableStudents,
   storage = browserDraftStorage(),
 }: Props) {
   const [boot] = useState(() => restoreBallotFormState(serverInitial, judgeId, debateId, storage));
@@ -103,7 +105,7 @@ export function useBallotDraft({
   const scheduleAfterSaveRef = useRef<() => void>(() => {});
   const saveToServerRef = useRef<() => Promise<void>>(async () => {});
 
-  const students = [...debate.affTeam, ...debate.negTeam];
+  const students = availableStudents ?? (debate ? [...debate.affTeam, ...debate.negTeam] : []);
 
   useEffect(() => {
     storageRef.current = storage;
@@ -285,7 +287,9 @@ export function useBallotDraft({
     };
   }, [clearRetry]);
 
-  const debateSpeakerKey = `${debate.affTeam.map((user) => user.id).join('|')}:${debate.negTeam.map((user) => user.id).join('|')}`;
+  const debateSpeakerKey = debate
+    ? `${debate.affTeam.map((user) => user.id).join('|')}:${debate.negTeam.map((user) => user.id).join('|')}`
+    : '';
 
   useEffect(() => {
     const currentDebate = debateRef.current;
@@ -339,9 +343,17 @@ export function useBallotDraft({
   }
 
   const orderComplete =
+    !debate ||
     debate.event === 'ld' ||
     (['aff', 'neg'] as const).every(
       (side) => !speakers[side === 'aff' ? 'aff2' : 'neg2'].userId || orderConfirmed.includes(side),
+    );
+
+  const teamsComplete =
+    debate !== null ||
+    Boolean(
+      (speakers.aff1.userId || speakers.aff2.userId) &&
+      (speakers.neg1.userId || speakers.neg2.userId),
     );
 
   function updateWinner(w: Winner): void {
@@ -426,6 +438,7 @@ export function useBallotDraft({
   async function submit(): Promise<void> {
     if (
       submittingRef.current ||
+      !teamsComplete ||
       !orderComplete ||
       !canSubmitBallot(speakers, winner, rankOrder) ||
       !winner
@@ -467,11 +480,12 @@ export function useBallotDraft({
     rankOrder,
     activePositions: getActivePositions(speakers),
     allScored: isAllScored(speakers),
-    speakersLocked: true,
+    speakersLocked: debate !== null,
+    teamsComplete,
     orderConfirmed,
     orderComplete,
     selectFirstSpeaker,
-    canSubmit: orderComplete && canSubmitBallot(speakers, winner, rankOrder),
+    canSubmit: teamsComplete && orderComplete && canSubmitBallot(speakers, winner, rankOrder),
     submitting,
     syncStatus,
     syncError,

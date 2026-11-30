@@ -15,7 +15,8 @@ import { SpeakerEvalCard } from './SpeakerEvalCard.tsx';
 import { SpeakerPointGuide } from './SpeakerPointGuide.tsx';
 import { SideLabel } from './ui/SideLabel.tsx';
 import { scoringTotal } from '../utils/format.ts';
-import type { Debate } from '../data/model.ts';
+import { useUsers } from '../hooks/data.ts';
+import type { User, Debate } from '../data/model.ts';
 
 interface Props {
   debateId: string;
@@ -24,7 +25,8 @@ interface Props {
 }
 
 export function BallotForm({ debateId, judgeId, judgeName: _judgeName }: Props): React.JSX.Element {
-  const { initial, debate } = useBallotDraftLoader(debateId);
+  const { initial, debate } = useBallotDraftLoader(debateId === 'new' ? '' : debateId);
+  if (debateId === 'new') return <StandaloneBallotForm judgeId={judgeId} initial={initial} />;
   if (!debate) {
     return (
       <PageLayout title="Judge">
@@ -41,6 +43,27 @@ export function BallotForm({ debateId, judgeId, judgeName: _judgeName }: Props):
       debate={debate}
       judgeId={judgeId}
       initial={initial}
+    />
+  );
+}
+
+function StandaloneBallotForm({
+  judgeId,
+  initial,
+}: {
+  judgeId: string;
+  initial: ReturnType<typeof useBallotDraftLoader>['initial'];
+}): React.JSX.Element {
+  const students = useUsers()
+    .read()
+    .filter((user) => user.role === 'student' && !user.archived);
+  return (
+    <BallotFormEditor
+      debateId=""
+      debate={null}
+      judgeId={judgeId}
+      initial={initial}
+      students={students}
     />
   );
 }
@@ -64,17 +87,19 @@ function BallotFormEditor({
   debate,
   initial,
   judgeId,
+  students,
 }: {
   debateId: string;
-  debate: Debate;
+  debate: Debate | null;
+  students?: User[];
   judgeId: string;
   initial: NonNullable<ReturnType<typeof useBallotDraftLoader>['initial']>;
 }): React.JSX.Element {
   const [guideOpen, setGuideOpen] = useState(false);
   const [guideCategory, setGuideCategory] = useState<string | undefined>(undefined);
 
-  const draft = useBallotDraft({ initial, debate, debateId, judgeId });
-  const event: DebateEvent = draft.debate.event;
+  const draft = useBallotDraft({ initial, debate, debateId, judgeId, students });
+  const event: DebateEvent = draft.debate?.event ?? 'tp';
   const seats = positionsForEvent(event);
   const avatarURLs = Object.fromEntries(
     draft.students
@@ -95,7 +120,7 @@ function BallotFormEditor({
         .some((later) => scoringTotal(draft.speakers[pos]) < scoringTotal(draft.speakers[later])),
     );
 
-  const title = `Judge — ${draft.debate.date}, Room ${draft.debate.room}`;
+  const title = debate ? `Judge — ${debate.date}, Room ${debate.room}` : 'Ballot without a debate';
 
   return (
     <>
@@ -113,11 +138,15 @@ function BallotFormEditor({
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <div className="flex min-w-0 flex-1 items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
             <span>{DEBATE_EVENT_LABELS[event]}</span>
-            <span>·</span>
-            <span>{draft.debate.date}</span>
-            <span>·</span>
-            <span>{draft.debate.room}</span>
-            {draft.debate.caseTitle && (
+            {debate && (
+              <>
+                <span>·</span>
+                <span>{debate.date}</span>
+                <span>·</span>
+                <span>{debate.room}</span>
+              </>
+            )}
+            {draft.debate?.caseTitle && (
               <>
                 <span>·</span>
                 <span className="truncate">{draft.debate.caseTitle}</span>
@@ -153,6 +182,18 @@ function BallotFormEditor({
           </div>
         </div>
 
+        {!debate && (
+          <div className="mb-4 rounded-xl border border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-600 dark:text-slate-300">
+            <h1 className="mb-2 text-base font-semibold text-slate-800 dark:text-slate-100">
+              Ballot without a debate
+            </h1>
+            <p>
+              Last resort: use this only when a club admin can’t create your debate in time. Select
+              each student in speaking order and check the teams carefully before submitting. Your
+              ballot will be saved without a linked debate.
+            </p>
+          </div>
+        )}
         <fieldset disabled={draft.submitting} className="min-w-0 border-none p-0 m-0">
           {/* Decision */}
           <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 mb-4">
@@ -198,7 +239,8 @@ function BallotFormEditor({
             {(['aff', 'neg'] as const).map((side) => (
               <div key={side}>
                 <SideLabel side={side}>{side === 'aff' ? 'Affirmative' : 'Negative'}</SideLabel>
-                {event === 'tp' &&
+                {debate &&
+                  event === 'tp' &&
                   seatsForSide(side).every((pos) => draft.speakers[pos].userId) && (
                     <fieldset
                       className="mb-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
@@ -209,35 +251,32 @@ function BallotFormEditor({
                         Who speaks first?
                       </p>
                       <div className="flex flex-wrap gap-2">
-                        {(side === 'aff' ? draft.debate.affTeam : draft.debate.negTeam).map(
-                          (student) => {
-                            const selected =
-                              draft.orderConfirmed.includes(side) &&
-                              draft.speakers[side === 'aff' ? 'aff1' : 'neg1'].userId ===
-                                student.id;
-                            return (
-                              <label
-                                key={student.id}
-                                className={cn(
-                                  'relative flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-lg border-2 px-3 py-2 text-center text-sm font-semibold transition-colors focus-within:ring-2 focus-within:ring-nf-accent focus-within:ring-offset-2',
-                                  selected
-                                    ? 'border-nf-blue bg-blue-50 text-nf-blue dark:border-nf-blue-d dark:bg-slate-700 dark:text-white'
-                                    : 'border-slate-200 text-slate-600 hover:border-slate-400 dark:border-slate-600 dark:text-slate-300',
-                                )}
-                              >
-                                <input
-                                  className="sr-only"
-                                  type="radio"
-                                  name={`${side}-first-speaker`}
-                                  value={student.id}
-                                  checked={selected}
-                                  onChange={() => draft.selectFirstSpeaker(side, student.id)}
-                                />
-                                {student.name ?? 'Student'}
-                              </label>
-                            );
-                          },
-                        )}
+                        {(side === 'aff' ? debate.affTeam : debate.negTeam).map((student) => {
+                          const selected =
+                            draft.orderConfirmed.includes(side) &&
+                            draft.speakers[side === 'aff' ? 'aff1' : 'neg1'].userId === student.id;
+                          return (
+                            <label
+                              key={student.id}
+                              className={cn(
+                                'relative flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-lg border-2 px-3 py-2 text-center text-sm font-semibold transition-colors focus-within:ring-2 focus-within:ring-nf-accent focus-within:ring-offset-2',
+                                selected
+                                  ? 'border-nf-blue bg-blue-50 text-nf-blue dark:border-nf-blue-d dark:bg-slate-700 dark:text-white'
+                                  : 'border-slate-200 text-slate-600 hover:border-slate-400 dark:border-slate-600 dark:text-slate-300',
+                              )}
+                            >
+                              <input
+                                className="sr-only"
+                                type="radio"
+                                name={`${side}-first-speaker`}
+                                value={student.id}
+                                checked={selected}
+                                onChange={() => draft.selectFirstSpeaker(side, student.id)}
+                              />
+                              {student.name ?? 'Student'}
+                            </label>
+                          );
+                        })}
                       </div>
                     </fieldset>
                   )}
@@ -248,13 +287,20 @@ function BallotFormEditor({
                     label={
                       event === 'ld'
                         ? 'Debater'
-                        : draft.orderConfirmed.includes(side) ||
+                        : !debate ||
+                            draft.orderConfirmed.includes(side) ||
                             !draft.speakers[side === 'aff' ? 'aff2' : 'neg2'].userId
                           ? positionLabel(event, pos)
                           : 'Speaker'
                     }
                     speaker={draft.speakers[pos]}
-                    students={draft.students}
+                    students={draft.students.filter(
+                      (student) =>
+                        student.id === draft.speakers[pos].userId ||
+                        !Object.values(draft.speakers).some(
+                          (speaker) => speaker.userId === student.id,
+                        ),
+                    )}
                     avatarURLs={avatarURLs}
                     activeCount={draft.activePositions.length}
                     currentRank={draft.rankOrder.indexOf(pos) + 1}
@@ -306,13 +352,15 @@ function BallotFormEditor({
             </button>
             {!draft.canSubmit && (
               <p className="text-xs text-slate-400 dark:text-slate-500">
-                {!draft.orderComplete
-                  ? 'Choose who speaks first for each team to submit.'
-                  : draft.winner === undefined
-                    ? 'Select a winner to submit.'
-                    : !draft.allScored
-                      ? 'Score all 6 areas for each speaker to submit.'
-                      : 'Assign a rank to each speaker to submit.'}
+                {!debate && !draft.teamsComplete
+                  ? 'Select at least one student on each side to submit.'
+                  : !draft.orderComplete
+                    ? 'Choose who speaks first for each team to submit.'
+                    : draft.winner === undefined
+                      ? 'Select a winner to submit.'
+                      : !draft.allScored
+                        ? 'Score all 6 areas for each speaker to submit.'
+                        : 'Assign a rank to each speaker to submit.'}
               </p>
             )}
           </div>

@@ -148,9 +148,12 @@ const BALLOT_ROUTES: {
   {
     segment: 'judge',
     requiresParam: true,
-    render: ({ param, userId, name }) => (
-      <BallotForm debateId={param} judgeId={userId} judgeName={name} />
-    ),
+    render: ({ param, userId, name, role }) =>
+      param === 'new' && role === 'student' ? (
+        <Redirect to="dashboard" />
+      ) : (
+        <BallotForm debateId={param} judgeId={userId} judgeName={name} />
+      ),
   },
   {
     segment: 'ballot',
