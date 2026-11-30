@@ -1,3 +1,4 @@
+import { getSpeechBallot, listSpeechBallots } from '../data/speeches.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RecordModel } from 'pocketbase';
 import {
@@ -196,4 +197,15 @@ export function useLesson(id?: string) {
     lessonCollections,
     (_collection, record) => record.id === id,
   );
+}
+
+const speechCollections = [collections.speeches, collections.users];
+
+export function useSpeechBallots() {
+  return useLiveData('speech-ballots', listSpeechBallots, speechCollections);
+}
+
+export function useSpeechBallot(id: string) {
+  const load = useCallback(() => getSpeechBallot(id), [id]);
+  return useLiveData(`speech-ballot:${id}`, load, speechCollections);
 }

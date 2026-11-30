@@ -1,3 +1,4 @@
+import { SpeechBallots } from './dashboard/SpeechBallots.tsx';
 import type { Role } from '../types.ts';
 import { preloadDashboard } from '../hooks/data.ts';
 import { PageLayout } from '@/site/PageLayout.tsx';
@@ -16,6 +17,7 @@ export function Dashboard({ userId, role }: Props): React.JSX.Element {
   return (
     <PageLayout title="Ballots">
       <div className="flex flex-col gap-6">
+        <SpeechBallots role={role} />
         {role !== 'parent' && <UpcomingDebates role={role} />}
         {role === 'parent' && <ParentDashboard userId={userId} />}
         {role === 'student' && <StudentDashboard userId={userId} />}

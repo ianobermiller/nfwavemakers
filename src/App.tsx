@@ -28,6 +28,11 @@ const ProfileSetup = lazy(() =>
 const Dashboard = lazy(() =>
   loadRoute(import('../ballots/components/Dashboard.tsx').then((m) => ({ default: m.Dashboard }))),
 );
+const SpeechBallot = lazy(() =>
+  loadRoute(
+    import('../ballots/components/SpeechBallot.tsx').then((m) => ({ default: m.SpeechBallot })),
+  ),
+);
 const BallotForm = lazy(() =>
   loadRoute(
     import('../ballots/components/BallotForm.tsx').then((m) => ({ default: m.BallotForm })),
@@ -132,6 +137,13 @@ const BALLOT_ROUTES: {
     segment: 'admin-lessons',
     requiredRole: 'admin',
     render: () => <Redirect to="lessons" />,
+  },
+  {
+    segment: 'speech',
+    requiresParam: true,
+    render: ({ param, userId, role }) => (
+      <SpeechBallot ballotId={param} userId={userId} role={role} />
+    ),
   },
   {
     segment: 'judge',

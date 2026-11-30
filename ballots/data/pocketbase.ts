@@ -28,6 +28,7 @@ export const collections = {
   ballots: 'ballots',
   speakerEvals: 'speaker_evals',
   lessons: 'lessons',
+  speeches: 'speech_ballots',
 } as const;
 
 function fieldErrorMessage(value: unknown): string | undefined {
