@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-11-30T17:39:57Z
-updated_at: 2026-11-30T17:50:29Z
+updated_at: 2026-11-30T17:54:31Z
 ---
 
 Allow parents and judges to open a blank speech ballot without a scheduled speech. Use official NCFCA event categories, rubrics, and judging guidance. Support saving, submission, and student feedback access.
@@ -24,3 +24,10 @@ Verification: npm run check and npm run build pass. Six speech browser/API tests
 Sources: https://ncfca.org/resources/ballots-samples-all-events/ and https://ncfca.org/judge/speech/judge-prep/ (verified November 30, 2026).
 
 Deployment requires the new PocketBase migration and speech_ballots.pb.js hook alongside the frontend.
+
+## Subtitle refinement
+
+- [x] Put both time/rank subtitles directly below their labels and above the controls, with smaller, dimmer, regular-weight text.
+- [x] Verify checks and dark mode screenshots.
+
+Subtitle refinement verified: build and check pass; all six speech desktop/mobile tests pass. Reviewed dark mode screenshot with both subtitles above their controls and dimmer than the main labels.

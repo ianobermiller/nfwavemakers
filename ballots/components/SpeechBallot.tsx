@@ -345,8 +345,11 @@ function SpeechEditor({
           <Card padding="md" className="flex flex-col gap-4">
             <Heading variant="card">Time & feedback</Heading>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-1 font-semibold">
+              <label className="flex flex-col gap-1 font-semibold text-slate-700 dark:text-slate-200">
                 Speech time
+                <Muted as="span" size="xs" className="font-normal">
+                  Minutes:seconds, as announced.
+                </Muted>
                 <Input
                   placeholder="6:30"
                   inputMode="text"
@@ -354,10 +357,12 @@ function SpeechEditor({
                   value={draft.duration}
                   onChange={(e) => update({ duration: e.target.value })}
                 />
-                <Muted>Minutes:seconds, as announced.</Muted>
               </label>
-              <label className="flex flex-col gap-1 font-semibold">
-                Rank <Muted as="span">Optional · among speeches you judged</Muted>
+              <label className="flex flex-col gap-1 font-semibold text-slate-700 dark:text-slate-200">
+                Rank{' '}
+                <Muted as="span" size="xs" className="font-normal">
+                  Optional · among speeches you judged
+                </Muted>
                 <Select
                   value={draft.rank}
                   onChange={(e) => update({ rank: Number(e.target.value) })}
