@@ -13,10 +13,10 @@ test('parent uses last-resort entry, resumes a draft, and submits without a deba
     );
   const suffix = crypto.randomUUID();
   const password = 'standalone-test-password';
-  const affName = `Fallback Affirmative ${suffix.slice(0, 6)}`;
-  const negName = `Fallback Negative ${suffix.slice(0, 6)}`;
-  const affPartner = `Aff Partner ${suffix.slice(0, 6)}`;
-  const negPartner = `Neg Partner ${suffix.slice(0, 6)}`;
+  const affName = `Avery ${suffix.slice(0, 6)} Smith`;
+  const negName = `Noah ${suffix.slice(0, 6)} Chen`;
+  const affPartner = `Alex ${suffix.slice(0, 6)} Rivers`;
+  const negPartner = `Nora ${suffix.slice(0, 6)} Patel`;
   const records = [];
   let ballotId: string | undefined;
   let debateId: string | undefined;
@@ -105,6 +105,15 @@ test('parent uses last-resort entry, resumes a draft, and submits without a deba
     expect(ballot['debate']).toBe('');
     expect(ballot['reason_for_decision']).toBe('Standalone feedback survives reload.');
     await expect(page.locator(`[id="history-ballot-${ballot.id}"]`)).toBeVisible();
+    const submittedCard = page.locator(`[id="history-ballot-${ballot.id}"]`);
+    await expect(submittedCard).toContainText('Team Policy');
+    await expect(submittedCard).toContainText('Judge: Fallback Parent');
+    await expect(submittedCard).toContainText('Affirmative wins');
+    for (const name of [affName, negName, affPartner, negPartner]) {
+      await expect(submittedCard.getByLabel(name, { exact: true })).toBeVisible();
+    }
+    await page.reload();
+    await expect(submittedCard.getByLabel(affPartner, { exact: true })).toBeVisible();
     await shot('submitted');
     await page.locator(`[id="history-ballot-${ballot.id}"]`).click();
     await expect(page.getByText('Standalone feedback survives reload.')).toBeVisible();

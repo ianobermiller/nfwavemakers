@@ -19,12 +19,12 @@ export function Dashboard({ userId, role }: Props): React.JSX.Element {
       <div className="flex flex-col gap-6">
         <SpeechBallots role={role} />
         {role !== 'parent' && <UpcomingDebates role={role} />}
-        {role === 'parent' && <ParentDashboard userId={userId} />}
+        {role === 'parent' && <ParentDashboard />}
         {role === 'student' && <StudentDashboard userId={userId} />}
         {role === 'admin' && (
           <>
             <AdminDashboard />
-            <ParentDashboard userId={userId} />
+            <ParentDashboard />
           </>
         )}
       </div>

@@ -258,7 +258,7 @@ test('judge history is bounded and old submitted assignments never reopen', asyn
     );
     expect(ballotRequests.length).toBeGreaterThan(0);
     for (const request of ballotRequests) {
-      expect(request.searchParams.get('fields')).toBe('id,debate,submitted_at,winner');
+      expect(request.searchParams.get('fields')).toBe('id,debate,submitted_at,winner,expand.judge');
       expect(request.searchParams.get('perPage')).toBe('21');
       expect(request.searchParams.get('page')).toBe('1');
       expect(request.searchParams.get('skipTotal')).toBe('true');

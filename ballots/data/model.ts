@@ -113,7 +113,10 @@ export interface HistoryCursor {
   id: string;
 }
 
-export type SubmittedBallotSummary = Pick<Ballot, 'id' | 'debate' | 'submittedAt' | 'winner'>;
+export type SubmittedBallotSummary = Pick<
+  Ballot,
+  'id' | 'debate' | 'submittedAt' | 'winner' | 'judge' | 'speakerEvals'
+>;
 
 export interface StudentFeedbackSummary {
   id: string;

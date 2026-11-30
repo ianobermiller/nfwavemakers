@@ -1,7 +1,8 @@
 import { cn } from 'cnfast';
-import type { Debate, User } from '../data/model.ts';
+import type { Debate, User, SubmittedBallotSummary } from '../data/model.ts';
 import { useDebateCard } from '../hooks/data.ts';
 import { DEBATE_EVENT_LABELS, type Winner } from '../types.ts';
+import { formatLocalYmd } from '../lib/dates.ts';
 import { compareByLastName, formatTeam } from '../utils/format.ts';
 import { Avatar } from './Avatar.tsx';
 import { Card } from './ui/Card.tsx';
@@ -26,7 +27,9 @@ function AvatarStack({ members }: { members: User[] }): React.JSX.Element | null
 }
 
 interface DebateCardShellProps {
-  debate: Debate | undefined;
+  debate:
+    | Pick<Debate, 'date' | 'room' | 'event' | 'caseTitle' | 'affTeam' | 'negTeam' | 'judges'>
+    | undefined;
   winnerBadge: string | null;
   badge?: React.ReactNode | undefined;
   actions?: React.ReactNode | undefined;
@@ -256,4 +259,35 @@ export function DebateCard(props: DebateCardProps): React.JSX.Element {
   }
 
   return <DebateCardLoaded {...props} />;
+}
+
+export function SubmittedBallotCard({
+  ballot,
+  onClick,
+}: {
+  ballot: SubmittedBallotSummary;
+  onClick: () => void;
+}): React.JSX.Element {
+  const team = (side: Winner): User[] =>
+    ballot.speakerEvals
+      .filter((evaluation) => evaluation.position.startsWith(side))
+      .sort((a, b) => a.position.localeCompare(b.position))
+      .flatMap((evaluation) => (evaluation.speaker ? [evaluation.speaker] : []));
+  return (
+    <DebateCardShell
+      id={`history-ballot-${ballot.id}`}
+      debate={
+        ballot.debate ?? {
+          date: ballot.submittedAt != null ? formatLocalYmd(new Date(ballot.submittedAt)) : '—',
+          room: '',
+          event: 'tp',
+          affTeam: team('aff'),
+          negTeam: team('neg'),
+          judges: ballot.judge ? [ballot.judge] : [],
+        }
+      }
+      winnerBadge={winnerLabel(ballot.winner)}
+      onClick={onClick}
+    />
+  );
 }

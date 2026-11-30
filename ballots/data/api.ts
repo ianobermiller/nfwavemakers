@@ -695,17 +695,23 @@ export async function listSubmittedByMe(
         .filter(Boolean)
         .join(' && '),
     ),
-    fields: 'id,debate,submitted_at,winner',
+    fields: 'id,debate,submitted_at,winner,expand.judge',
+    expand: 'judge',
     sort: '-submitted_at,-id',
     skipTotal: true,
   });
   const records = result.items.slice(0, 20);
   const debates = await listDebatesByIds(records.map((record) => record.debate));
+  const standaloneEvals = await listEvalsByBallotIds(
+    records.filter((record) => !debates.has(record.debate)).map((record) => record.id),
+  );
   const last = records.at(-1);
   return {
     items: records.map((record) => ({
       id: record.id,
       debate: debates.get(record.debate) ?? null,
+      judge: record.expand?.judge ? mapUser(record.expand.judge) : null,
+      speakerEvals: standaloneEvals.get(record.id) ?? [],
       submittedAt: new Date(record.submitted_at.replace(' ', 'T')).getTime(),
       winner: record.winner || undefined,
     })),
