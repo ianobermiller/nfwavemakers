@@ -63,6 +63,7 @@ const root = process.env.LANDING_TEST_ROOT;
 const command = process.argv[3];
 fs.appendFileSync(process.env.LANDING_TEST_LOG, JSON.stringify({ cwd: process.cwd(), command }) + '\\n');
 if (command === 'build' && process.env.LANDING_TEST_MODE === 'build-fail') process.exit(1);
+if (command === 'test:e2e' && process.env.LANDING_TEST_MODE === 'e2e-fail') process.exit(1);
 if (command === 'check') {
   if (process.env.LANDING_TEST_MODE === 'fail') process.exit(1);
   if (process.env.LANDING_TEST_MODE === 'dirty') fs.writeFileSync('bean.txt', 'changed during check');
@@ -102,7 +103,11 @@ test("rebases stale work, verifies in workspace, and fast-forwards preserving co
   const base = f.head();
   const result = f.land();
   assert.equal(result.status, 0, result.output);
-  assert.deepEqual(f.checks(), [{ cwd: f.wt, command: "build" }, { cwd: f.wt, command: "check" }]);
+  assert.deepEqual(f.checks(), [
+    { cwd: f.wt, command: "build" },
+    { cwd: f.wt, command: "check" },
+    { cwd: f.wt, command: "test:e2e" },
+  ]);
   assert.equal(f.git(f.root, "rev-list", "--count", `${base}..HEAD`), "2");
   assert.equal(f.git(f.root, "rev-list", "--merges", `${base}..HEAD`), "");
   assert.equal(fs.existsSync(f.wt), false);
@@ -110,7 +115,7 @@ test("rebases stale work, verifies in workspace, and fast-forwards preserving co
   assert.equal(f.git(f.root, "status", "--porcelain"), "");
 });
 
-for (const mode of ["build-fail", "fail", "dirty"]) {
+for (const mode of ["build-fail", "fail", "e2e-fail", "dirty"]) {
   test(`${mode} verification leaves main unchanged and workspace available`, (t) => {
     const f = fixture(t);
     const base = f.head();
@@ -132,7 +137,7 @@ test("main advancing during checks requires a retry and re-verification", (t) =>
   assert.equal(fs.existsSync(f.wt), true);
   const retry = f.land();
   assert.equal(retry.status, 0, retry.output);
-  assert.equal(f.checks().length, 4);
+  assert.equal(f.checks().length, 6);
   assert.equal(fs.readFileSync(path.join(f.root, "concurrent.txt"), "utf8"), "another landing");
 });
 

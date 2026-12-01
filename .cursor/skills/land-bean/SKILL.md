@@ -14,7 +14,7 @@ From the main checkout on `main`, run:
 npm run worktree:merge -- <bean-id>
 ```
 
-The command rebases the workspace onto current main, runs build and check in the workspace, then fast-forwards main with `--ff-only`. It preserves branch commits and removes the workspace and branch after landing.
+The command rebases the workspace onto current main, runs build, check, and E2E tests in the workspace, then fast-forwards main with `--ff-only`. It preserves branch commits and removes the workspace and branch after landing.
 
 Use this command when the user asks to merge or land. Never merge or commit the land manually. If they name several beans, run the command once per bean and wait for each to finish. Cleanup is part of the command.
 

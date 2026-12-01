@@ -3,6 +3,15 @@ import PocketBase from 'pocketbase';
 
 test.describe.configure({ mode: 'serial' });
 
+test.beforeEach(async ({ page }) => {
+  await page.addLocatorHandler(
+    page.getByRole('dialog', { name: 'Sign in faster next time' }),
+    async () => {
+      await page.getByRole('button', { name: 'Not now', exact: true }).click();
+    },
+  );
+});
+
 async function database() {
   const pb = new PocketBase(process.env['POCKETBASE_TEST_URL']);
   pb.autoCancellation(false);
@@ -23,8 +32,6 @@ async function signIn(page: Page, email: string, navigate = true) {
   await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   await page.locator('#email').waitFor({ state: 'hidden' });
-  const notNow = page.getByRole('button', { name: 'Not now' });
-  if (await notNow.isVisible()) await notNow.click();
 }
 
 const shot = (page: Page, name: string) =>
@@ -352,6 +359,8 @@ test('same-user relogin abandons pending preloaded history', async ({ page }, in
 test('history initial errors retry and empty state renders in dark mode', async ({
   page,
 }, info) => {
+  // Unrelated live updates must not recover the error before the manual retry.
+  await page.route('**/api/realtime*', (route) => route.abort());
   const pb = await database();
   const data = await fixture(pb, 2);
   try {
