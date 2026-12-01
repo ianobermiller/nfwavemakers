@@ -61,6 +61,13 @@ test('judge starts a blank speech, recovers and saves a draft, submits, and stud
   await enter(page, f.judge.client);
   await page.getByRole('button', { name: 'Judge a speech', exact: true }).click();
   await expect(page.getByLabel('Speech event')).toHaveValue('');
+  for (const name of ['Speech event', 'Speech date', 'Speech title or drawn topic', 'Feedback']) {
+    await expect(page.getByLabel(name, { exact: false })).toHaveCSS('font-weight', '400');
+  }
+  await expect(page.locator('label').filter({ has: page.getByLabel('Speech date') })).toHaveCSS(
+    'font-weight',
+    '600',
+  );
   await screenshot(page, 'blank', info.project.name);
   await page.getByRole('button', { name: 'Submit speech ballot' }).click();
   await expect(page.getByRole('alert')).toContainText('Choose a speech event');
