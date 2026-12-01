@@ -37,7 +37,7 @@ export default defineConfig({
   testDir: './e2e',
   globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
-  workers: 4,
+  workers: 8,
   retries: 1,
   timeout: 45_000,
   expect: { timeout: 15_000 },
@@ -69,6 +69,8 @@ export default defineConfig({
     {
       name: 'admin-summaries-chromium',
       testMatch: ['**/admin-ballots.spec.ts', '**/admin-debates.spec.ts'],
+      // These assertions count and sort all records in the shared test database.
+      // Keep bulk fixtures out of other tests rather than racing their live queries.
       dependencies: ['chromium', 'mobile'],
       workers: 1,
       use: { ...devices['Desktop Chrome'] },

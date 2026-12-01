@@ -199,6 +199,8 @@ test('debate detail starts independent reads together and hydrates the debate on
   const requests: URL[] = [];
   try {
     await signIn(page, data.students[1]!['email']);
+    // Leave the sign-in dashboard before measuring only the detail navigation.
+    await page.goto('/');
     page.on('request', (request) => {
       const url = new URL(request.url());
       if (/\/collections\/(debates|ballots|speaker_evals)\/records/.test(url.pathname))
@@ -225,7 +227,7 @@ test('debate detail starts independent reads together and hydrates the debate on
             .length,
       )
       .toBe(1);
-    await expect(page.locator('[aria-busy="true"]')).toBeVisible();
+    await expect(page.getByRole('main').locator('[aria-busy="true"]')).toBeVisible();
     await page.screenshot({
       path: `/tmp/nfw-eqmb-detail-loading-${info.project.name}.png`,
       scale: 'css',

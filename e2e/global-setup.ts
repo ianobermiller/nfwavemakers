@@ -54,6 +54,14 @@ export default async function globalSetup(): Promise<void> {
 
   const admin = new PocketBase(pocketbaseUrl);
   await admin.collection('_superusers').authWithPassword(superuserEmail, superuserPassword);
+  // This database is discarded after the run. Keep real password auth while
+  // avoiding production-strength bcrypt work for hundreds of fixture users.
+  const users = await admin.collections.getOne('users');
+  await admin.collections.update(users.id, {
+    fields: users.fields.map((field) =>
+      field.type === 'password' ? { ...field, cost: 4 } : field,
+    ),
+  });
   await admin.settings.update({
     meta: { appURL: process.env['APP_TEST_URL'] },
     smtp: {
