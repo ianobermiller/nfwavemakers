@@ -12,7 +12,6 @@ import { createCursorList } from '../lib/cursorList.ts';
 import { useUndoDelete } from '../hooks/useUndoDelete.ts';
 import { errorMessage } from '../data/pocketbase.ts';
 import { navigate } from '@/hooks/useHashRoute.ts';
-import { BackLink } from './BackLink.tsx';
 import { PageLayout } from '@/site/PageLayout.tsx';
 import { AdminDebateItem, type DebateDeletePayload, UndoDebateRow } from './AdminDebateItem.tsx';
 import { Button } from './ui/Button.tsx';
@@ -64,8 +63,7 @@ export function AdminDebates(): React.JSX.Element {
 
   const pendingList = [...pendingDeletes.values()];
   return (
-    <PageLayout title="Manage Debates">
-      <BackLink to="dashboard" label="Dashboard" />
+    <PageLayout adminSection="admin" title="Manage Debates">
       <div className="mb-4 flex items-center justify-between gap-3">
         <h1 className="text-lg font-bold text-slate-800 dark:text-slate-100">Manage Debates</h1>
         <Button size="sm" className="h-11 sm:h-9" onClick={() => navigate('admin/new')}>

@@ -26,7 +26,6 @@ import {
   type Role,
   type StudentCategory,
 } from '../types.ts';
-import { BackLink } from './BackLink.tsx';
 import { PageLayout } from '@/site/PageLayout.tsx';
 import { Avatar } from './Avatar.tsx';
 import { StudentPicker } from './StudentPicker.tsx';
@@ -193,8 +192,7 @@ export function AdminUsers(): React.JSX.Element {
   }
 
   return (
-    <PageLayout title="Manage Users">
-      <BackLink to="dashboard" label="Dashboard" />
+    <PageLayout adminSection="admin-users" title="Manage Users">
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <h1 className="text-lg font-bold text-slate-800 dark:text-slate-100">Manage Users</h1>
         <button

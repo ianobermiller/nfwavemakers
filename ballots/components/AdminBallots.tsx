@@ -14,7 +14,6 @@ import type { Ballot, ResultPage, SpeakerEval } from '../data/model.ts';
 import { createCursorList } from '../lib/cursorList.ts';
 import { useAdminBallotQuery } from '../hooks/useAdminBallotQuery.ts';
 import { useUndoDelete } from '../hooks/useUndoDelete.ts';
-import { BackLink } from './BackLink.tsx';
 import { PageLayout } from '@/site/PageLayout.tsx';
 import { ScoringRows } from './ScoringRows.tsx';
 import { positionLabel, positionsForEvent, type DebateEvent, type Position } from '../types.ts';
@@ -34,8 +33,7 @@ const TAB_TITLE: Record<TabView, string> = {
 export function AdminBallots(): React.JSX.Element {
   const [view, setView] = useState<TabView>('debate');
   return (
-    <PageLayout title={TAB_TITLE[view]}>
-      <BackLink to="dashboard" label="Dashboard" />
+    <PageLayout adminSection="admin-ballots" title={TAB_TITLE[view]}>
       <h1 className="mb-4 text-lg font-bold text-slate-800 dark:text-slate-100">
         All Debate Ballots
       </h1>

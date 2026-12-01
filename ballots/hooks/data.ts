@@ -93,7 +93,7 @@ function useLiveData<T>(
 /** Start the dashboard's queries together so sections don't fetch one after another. */
 export function preloadDashboard(role: Role): void {
   const today = formatLocalYmd(new Date());
-  if (role !== 'parent') ensureLive(`upcoming:${today}`, () => listUpcomingDebates(today));
+  if (role === 'student') ensureLive(`upcoming:${today}`, () => listUpcomingDebates(today));
   preloadDashboardHistory(role);
   if (role === 'parent' || role === 'admin') {
     ensureLive('open-assigned-debates', () => listOpenAssignedDebates());

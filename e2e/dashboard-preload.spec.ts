@@ -39,23 +39,60 @@ for (const role of ['admin', 'student', 'judge'] as const) {
     } else {
       await expect(
         page.getByRole('heading', {
-          name: role === 'admin' ? 'Manage Debates' : 'Debate Ballots',
+          name: 'Debate Ballots',
           exact: true,
         }),
       ).toBeVisible();
       expect(requests.some((url) => url.pathname.includes('/ballots/'))).toBe(true);
-      expect(requests.some((url) => url.pathname.includes('/debates/'))).toBe(true);
+      expect(requests.some((url) => url.pathname.includes('/debates/'))).toBe(role === 'judge');
       expect(requests.filter((url) => url.pathname.includes('/speaker_evals/'))).toHaveLength(0);
-      if (role === 'admin')
-        await expect(
-          page.getByRole('heading', { name: 'Manage Debates', exact: true }),
-        ).toBeVisible();
     }
     await expect(page.getByText('Loading history…', { exact: true })).toHaveCount(0);
+    const nav = page.getByRole('navigation', { name: 'Administration', exact: true });
+    await expect(nav).toHaveCount(role === 'admin' ? 1 : 0);
+    await expect(page.getByRole('heading', { name: 'Manage Debates', exact: true })).toHaveCount(0);
     await page.screenshot({
-      path: `/tmp/nfw-bi7a-${role}-${info.project.name}.png`,
+      path: `/tmp/nfw-arxc-${role}-${info.project.name}.png`,
       animations: 'disabled',
       scale: 'css',
     });
+    if (role === 'admin') {
+      for (const { label, heading } of [
+        { label: 'Debates', heading: 'Manage Debates' },
+        { label: 'Ballots', heading: 'All Debate Ballots' },
+        { label: 'Users', heading: 'Manage Users' },
+      ]) {
+        const link = nav.getByRole('link', { name: label, exact: true });
+        await link.click();
+        await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
+        await expect(link).toHaveAttribute('aria-current', 'page');
+        await page.screenshot({
+          path: `/tmp/nfw-arxc-${label}-${info.project.name}.png`,
+          animations: 'disabled',
+          scale: 'css',
+        });
+      }
+      for (const { path, state } of [
+        { path: '/admin/new', state: 'new-debate' },
+        { path: `/admin/${process.env['E2E_DEBATE_ID'] ?? ''}`, state: 'edit-debate' },
+      ]) {
+        await page.goto(path);
+        await expect(page.locator('#debate-date')).toBeVisible();
+        await expect(nav.getByRole('link', { name: 'Debates', exact: true })).toHaveAttribute(
+          'aria-current',
+          'page',
+        );
+        await page.screenshot({
+          path: `/tmp/nfw-arxc-${state}-${info.project.name}.png`,
+          animations: 'disabled',
+          scale: 'css',
+        });
+      }
+      await page.getByRole('link', { name: '← My judging', exact: true }).click();
+      await expect(
+        page.getByRole('heading', { name: 'Debate Ballots', exact: true }),
+      ).toBeVisible();
+      await expect(nav.locator('[aria-current="page"]')).toHaveCount(0);
+    }
   });
 }
