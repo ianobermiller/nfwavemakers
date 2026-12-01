@@ -1,4 +1,4 @@
-import { Suspense, useCallback, useState, type ReactNode } from 'react';
+import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { cn } from 'cnfast';
 import {
   listAdminBallotDebates,
@@ -26,6 +26,10 @@ import { Button } from './ui/Button.tsx';
 import { SpeechBallots } from './dashboard/SpeechBallots.tsx';
 
 type TabView = 'debate' | 'student' | 'stranded';
+const TABS = ['debate', 'student', 'stranded'] as const;
+interface ViewProps {
+  onReady?: (() => void) | undefined;
+}
 const TAB_TITLE: Record<TabView, string> = {
   debate: 'All Debate Ballots',
   student: 'All Debate Ballots — By Student',
@@ -34,13 +38,15 @@ const TAB_TITLE: Record<TabView, string> = {
 
 export function AdminBallots(): React.JSX.Element {
   const [view, setView] = useState<TabView>('debate');
+  const [visibleView, setVisibleView] = useState<TabView>('debate');
+  const showRequestedView = useCallback(() => setVisibleView(view), [view]);
   return (
-    <PageLayout adminSection="admin-ballots" title={TAB_TITLE[view]}>
+    <PageLayout adminSection="admin-ballots" title={TAB_TITLE[visibleView]}>
       <h1 className="mb-4 text-lg font-bold text-slate-800 dark:text-slate-100">
         All Debate Ballots
       </h1>
       <div className="flex gap-2 mb-5" role="group" aria-label="Group debate ballots">
-        {(['debate', 'student', 'stranded'] as const).map((tab) => (
+        {TABS.map((tab) => (
           <Button
             key={tab}
             variant={view === tab ? 'primary' : 'neutral'}
@@ -52,7 +58,22 @@ export function AdminBallots(): React.JSX.Element {
           </Button>
         ))}
       </div>
-      {view === 'debate' ? <ByDebate /> : view === 'student' ? <ByStudent /> : <Stranded />}
+      <div aria-busy={view !== visibleView}>
+        {TABS.filter((tab) => tab === view || tab === visibleView).map((tab) => {
+          const onReady = tab === view ? showRequestedView : undefined;
+          return (
+            <div key={tab} hidden={tab !== visibleView}>
+              {tab === 'debate' ? (
+                <ByDebate onReady={onReady} />
+              ) : tab === 'student' ? (
+                <ByStudent onReady={onReady} />
+              ) : (
+                <Stranded onReady={onReady} />
+              )}
+            </div>
+          );
+        })}
+      </div>
       <div className="mt-6">
         <Suspense fallback={<p role="status">Loading speech ballots…</p>}>
           <SpeechBallots role="admin" />
@@ -66,12 +87,16 @@ function QueryContent<T>({
   query,
   children,
   errorAfter = false,
-}: {
+  onReady,
+}: ViewProps & {
   errorAfter?: boolean;
   query: ReturnType<typeof useAdminBallotQuery<T>>;
   children: (data: T) => ReactNode;
 }): React.JSX.Element {
   const { state, retry } = query;
+  useEffect(() => {
+    if (state.status !== 'loading') onReady?.();
+  }, [state.status, onReady]);
   if (state.status === 'loading')
     return (
       <p role="status" className="py-4 text-sm text-slate-500 dark:text-slate-400">
@@ -147,7 +172,7 @@ function LoadMore({
   );
 }
 
-function ByDebate(): React.JSX.Element {
+function ByDebate({ onReady }: ViewProps): React.JSX.Element {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [source] = useState(() =>
     createCursorList({
@@ -174,7 +199,7 @@ function ByDebate(): React.JSX.Element {
     );
   });
   return (
-    <QueryContent query={query} errorAfter>
+    <QueryContent onReady={onReady} query={query} errorAfter>
       {(data) => (
         <>
           {data.items.length === 0 && !data.hasMore && <Empty>No debates yet.</Empty>}
@@ -217,7 +242,7 @@ function ByDebate(): React.JSX.Element {
   );
 }
 
-function ByStudent(): React.JSX.Element {
+function ByStudent({ onReady }: ViewProps): React.JSX.Element {
   const [expanded, setExpanded] = useState<string | null>(null);
   const [source] = useState(() =>
     createCursorList({
@@ -228,7 +253,7 @@ function ByStudent(): React.JSX.Element {
   );
   const query = useAdminBallotQuery(source.load, (collection) => collection !== 'debates');
   return (
-    <QueryContent query={query} errorAfter>
+    <QueryContent onReady={onReady} query={query} errorAfter>
       {(data) => (
         <>
           {data.items.length === 0 && !data.hasMore && (
@@ -371,15 +396,16 @@ interface StrandedBallotPayload {
   submittedAt: number;
 }
 
-function Stranded(): React.JSX.Element {
+function Stranded({ onReady }: ViewProps): React.JSX.Element {
   const [page, setPage] = useState(1);
-  return <StrandedPage key={page} page={page} setPage={setPage} />;
+  return <StrandedPage key={page} page={page} setPage={setPage} onReady={onReady} />;
 }
 
 function StrandedPage({
   page,
   setPage,
-}: {
+  onReady,
+}: ViewProps & {
   page: number;
   setPage: (page: number) => void;
 }): React.JSX.Element {
@@ -395,7 +421,7 @@ function StrandedPage({
     },
   );
   return (
-    <QueryContent query={query}>
+    <QueryContent onReady={onReady} query={query}>
       {(data: ResultPage<Ballot>) => (
         <>
           {data.items.length === 0 && pendingDeletes.size === 0 && (

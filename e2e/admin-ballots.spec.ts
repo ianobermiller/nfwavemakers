@@ -258,6 +258,50 @@ test('admin summaries paginate without fetching feedback until expanded', async 
   }
 });
 
+test('switching ballot grouping keeps the current list visible while loading', async ({
+  page,
+}, info) => {
+  await signIn(page);
+  await expect(page.locator('[id^="debate-btn-"]').first()).toBeVisible();
+  const device = info.project.use.isMobile ? 'mobile' : 'desktop';
+  for (const [label, collection, current, next] of [
+    ['By Student', 'admin_ballot_students', 'debate', 'student'],
+    ['By Debate', 'admin_ballot_debates', 'student', 'debate'],
+  ] as const) {
+    let release: () => void = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const pattern = `**/api/collections/${collection}/records*`;
+    await page.route(pattern, async (route) => {
+      await held;
+      await route.continue();
+    });
+    const before = await page.locator(`[id^="${current}-btn-"]`).first().boundingBox();
+    try {
+      await Promise.all([
+        page.waitForRequest((request) =>
+          request.url().includes(`/collections/${collection}/records`),
+        ),
+        page.getByRole('button', { name: label, exact: true }).click(),
+      ]);
+      await expect(page.locator(`[id^="${current}-btn-"]`).first()).toBeVisible();
+      await expect(page.getByText('Loading debate ballots…', { exact: true })).not.toBeVisible();
+      expect(await page.locator(`[id^="${current}-btn-"]`).first().boundingBox()).toEqual(before);
+      await page.screenshot({ path: `/tmp/nfw-cwsm-${next}-pending-${device}.png`, scale: 'css' });
+    } finally {
+      release();
+    }
+    await expect(page.locator(`[id^="${next}-btn-"]`).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: label, exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await page.screenshot({ path: `/tmp/nfw-cwsm-${next}-ready-${device}.png`, scale: 'css' });
+    await page.unroute(pattern);
+  }
+});
+
 test('ballot summary views enforce admin-only collection rules', async () => {
   const url = process.env['POCKETBASE_TEST_URL'];
   const guest = new PocketBase(url);
