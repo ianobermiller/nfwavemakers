@@ -1,0 +1,462 @@
+import { test, expect, type Page, type APIRequestContext } from '@playwright/test';
+import PocketBase from 'pocketbase';
+import { z } from 'zod';
+
+const messagesSchema = z.array(z.object({ to: z.array(z.string()), data: z.string() }));
+const password = 'notification-test-password';
+
+async function fixture() {
+  const admin = new PocketBase(process.env['POCKETBASE_TEST_URL']);
+  admin.autoCancellation(false);
+  await admin
+    .collection('_superusers')
+    .authWithPassword(
+      process.env['PB_SUPERUSER_EMAIL'] ?? '',
+      process.env['PB_SUPERUSER_PASSWORD'] ?? '',
+    );
+  async function user(role: 'parent' | 'student', name: string) {
+    return admin.collection('users').create({
+      email: `notification-${crypto.randomUUID()}@example.com`,
+      name,
+      role,
+      category: role === 'student' ? 'tp' : '',
+      approved: true,
+      verified: true,
+      password,
+      passwordConfirm: password,
+    });
+  }
+  const judge = await user('parent', 'Jordan Judge');
+  const secondJudge = await user('parent', 'Taylor Judge');
+  const alice = await user('student', 'Alice Speaker');
+  const bob = await user('student', 'Bob Speaker');
+  const debate = await admin.collection('debates').create({
+    date: '2026-12-01',
+    room: 'Room <One>',
+    event: 'ld',
+    aff_team: [alice.id],
+    neg_team: [bob.id],
+    judges: [],
+  });
+  return { admin, judge, secondJudge, alice, bob, debate };
+}
+
+async function mail(request: APIRequestContext, email: string) {
+  const response = await request.get(
+    `${process.env['MAIL_TEST_URL']}/messages?to=${encodeURIComponent(email)}`,
+  );
+  return messagesSchema.parse(await response.json()).map((message) => ({
+    ...message,
+    // PocketBase's real SMTP client encodes MIME bodies as quoted printable.
+    data: Buffer.from(
+      message.data
+        .replace(/=\r\n/g, '')
+        .replace(/=([0-9A-F]{2})/g, (_, hex: string) =>
+          String.fromCharCode(Number.parseInt(hex, 16)),
+        ),
+      'binary',
+    ).toString('utf8'),
+  }));
+}
+
+async function flush(admin: PocketBase) {
+  await admin.crons.run('ballot-notifications');
+  await expect
+    .poll(
+      async () =>
+        (
+          await admin.collection('ballot_notifications').getFullList({
+            filter: 'completed_at = "" && next_attempt <= @now',
+          })
+        ).length,
+    )
+    .toBe(0);
+}
+
+function link(data: string, action: string): string {
+  const result = new RegExp(`<a href="([^"]+)">${action}</a>`).exec(data)?.[1];
+  if (!result) throw new Error(`Missing ${action} email link: ${data}`);
+  expect(result).toMatch(new RegExp(`^${process.env['APP_TEST_URL']}`));
+  return result;
+}
+
+async function screenshot(page: Page, state: string, project: string) {
+  await page.screenshot({
+    path: `/tmp/nfw-uhed-${state}-${project}.png`,
+    fullPage: true,
+    scale: 'css',
+  });
+}
+
+async function emailScreenshot(page: Page, data: string, state: string, project: string) {
+  const html = data.match(/<p>Hi [\s\S]*?account to continue\.<\/p>/)?.[0];
+  if (!html) throw new Error('Missing notification HTML');
+  const preview = await page.context().newPage();
+  await preview.setContent(`<meta name="color-scheme" content="dark">${html}`);
+  await preview
+    .locator('body')
+    .screenshot({ path: `/tmp/nfw-uhed-${state}-${project}.png`, scale: 'css' });
+  await preview.close();
+}
+
+async function passwordSignIn(page: Page, email: string) {
+  await page.getByRole('button', { name: 'Use a password' }).click();
+  await page.locator('#email').fill(email);
+  await page.locator('#password').fill(password);
+  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+  await expect(page.locator('#email')).toBeHidden();
+  const notNow = page.getByRole('button', { name: 'Not now' });
+  if (await notNow.isVisible()) await notNow.click();
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addInitScript(() => {
+    PublicKeyCredential.isConditionalMediationAvailable = async () => false;
+  });
+});
+
+test('judge assignment emails contain working links, notify only additions, and retry SMTP failures', async ({
+  page,
+  request,
+}, info) => {
+  const f = await fixture();
+  await f.admin.collection('debates').update(f.debate.id, { judges: [f.judge.id] });
+  await flush(f.admin);
+  await expect.poll(async () => (await mail(request, f.judge['email'])).length).toBe(1);
+  const assignment = (await mail(request, f.judge['email']))[0]!;
+  await emailScreenshot(page, assignment.data, 'assignment-email', info.project.name);
+  expect(assignment.data).toContain('Room &lt;One&gt;');
+  const url = link(assignment.data, 'Judge this round');
+  expect(new URL(url).pathname).toBe(`/judge/${f.debate.id}`);
+  await page.goto(url);
+  await expect(page.getByRole('heading', { name: 'Sign in or create account' })).toBeVisible();
+  await expect(page).toHaveURL(url);
+  await page.reload();
+  await screenshot(page, 'judge-sign-in', info.project.name);
+  await passwordSignIn(page, f.judge['email']);
+  await expect(page.getByPlaceholder('Reason for decision…')).toBeVisible();
+  await expect(page).toHaveURL(url);
+  await page.reload();
+  await expect(page.getByPlaceholder('Reason for decision…')).toBeVisible();
+  await screenshot(page, 'judge-round', info.project.name);
+
+  // Ordinary round edits don't email existing judges. Only the new judge is queued.
+  await f.admin.collection('debates').update(f.debate.id, {
+    room: 'Room Two',
+    judges: [f.judge.id, f.secondJudge.id],
+  });
+  await request.post(
+    `${process.env['MAIL_TEST_URL']}/fail-next?to=${encodeURIComponent(f.secondJudge['email'])}`,
+  );
+  await flush(f.admin);
+  const failed = await f.admin
+    .collection('ballot_notifications')
+    .getFirstListItem(f.admin.filter('recipient = {:id}', { id: f.secondJudge.id }));
+  await expect
+    .poll(
+      async () =>
+        (await f.admin.collection('ballot_notifications').getOne(failed.id))['last_error'],
+    )
+    .toContain('451');
+  expect((await mail(request, f.judge['email'])).length).toBe(1);
+  expect((await mail(request, f.secondJudge['email'])).length).toBe(0);
+  await f.admin
+    .collection('ballot_notifications')
+    .update(failed.id, { next_attempt: '2020-01-01 00:00:00Z' });
+  await Promise.all([flush(f.admin), flush(f.admin)]);
+  await expect.poll(async () => (await mail(request, f.secondJudge['email'])).length).toBe(1);
+  await f.admin.collection('debates').update(f.debate.id, { room: 'Room Three' });
+  await flush(f.admin);
+  expect((await mail(request, f.judge['email'])).length).toBe(1);
+  expect((await mail(request, f.secondJudge['email'])).length).toBe(1);
+
+  // Removed assignments are suppressed; adding the judge again sends a fresh assignment.
+  await f.admin.collection('debates').update(f.debate.id, { judges: [] });
+  await f.admin.collection('debates').update(f.debate.id, { judges: [f.judge.id] });
+  await f.admin.collection('debates').update(f.debate.id, { judges: [] });
+  await flush(f.admin);
+  expect((await mail(request, f.judge['email'])).length).toBe(1);
+  await f.admin.collection('debates').update(f.debate.id, { judges: [f.judge.id] });
+  await flush(f.admin);
+  await expect.poll(async () => (await mail(request, f.judge['email'])).length).toBe(2);
+
+  const member = new PocketBase(f.admin.baseURL);
+  await member.collection('users').authWithPassword(f.judge['email'], password);
+  await expect(member.collection('ballot_notifications').getFullList()).rejects.toMatchObject({
+    status: 403,
+  });
+  await expect(
+    member.collection('ballot_notifications').create({ kind: 'judge' }),
+  ).rejects.toMatchObject({ status: 403 });
+});
+
+test('submitted debate feedback emails survive OTP sign-in and approval gates; drafts, edits and rolled-back batches stay silent', async ({
+  page,
+  request,
+}, info) => {
+  const f = await fixture();
+  const ballotId = crypto.randomUUID().replaceAll('-', '').slice(0, 15);
+  const batch = f.admin.createBatch();
+  batch.collection('ballots').create({
+    id: ballotId,
+    judge: f.judge.id,
+    debate: f.debate.id,
+    submitted_at: new Date().toISOString(),
+  });
+  batch
+    .collection('speaker_evals')
+    .create({ ballot: ballotId, speaker: f.alice.id, position: 'invalid' });
+  await expect(batch.send()).rejects.toMatchObject({ status: 400 });
+  expect(
+    await f.admin
+      .collection('ballot_notifications')
+      .getFullList({ filter: f.admin.filter('source = {:id}', { id: ballotId }) }),
+  ).toHaveLength(0);
+
+  await f.admin
+    .collection('ballots')
+    .create({ id: ballotId, judge: f.judge.id, debate: f.debate.id });
+  await flush(f.admin);
+  expect(await mail(request, f.alice['email'])).toHaveLength(0);
+  // The real save path writes the submitted ballot before its evaluations.
+  const submitted = f.admin.createBatch();
+  submitted.collection('ballots').update(ballotId, {
+    submitted_at: new Date().toISOString(),
+    winner: 'aff',
+    reason_for_decision: 'Clear evidence made the difference.',
+  });
+  for (const [speaker, position] of [
+    [f.alice.id, 'aff1'],
+    [f.bob.id, 'neg1'],
+  ]) {
+    submitted.collection('speaker_evals').create({
+      ballot: ballotId,
+      speaker,
+      position,
+      notes: 'Strong opening and clear structure.',
+    });
+  }
+  await submitted.send();
+  await flush(f.admin);
+  await expect.poll(async () => (await mail(request, f.alice['email'])).length).toBe(1);
+  expect(await mail(request, f.bob['email'])).toHaveLength(1);
+  expect(await mail(request, f.judge['email'])).toHaveLength(0);
+  const feedback = (await mail(request, f.alice['email']))[0]!;
+  await emailScreenshot(page, feedback.data, 'feedback-email', info.project.name);
+  const url = link(feedback.data, 'View your feedback');
+  expect(new URL(url).pathname).toBe(`/ballot/${ballotId}`);
+  await f.admin
+    .collection('ballots')
+    .update(ballotId, { reason_for_decision: 'Clear evidence made the difference. Well done!' });
+  await flush(f.admin);
+  expect(await mail(request, f.alice['email'])).toHaveLength(1);
+
+  await f.admin.collection('users').update(f.alice.id, { approved: false, category: '' });
+  await page.goto(url);
+  await expect(page.getByRole('heading', { name: 'Sign in or create account' })).toBeVisible();
+  await expect(page).toHaveURL(url);
+  await page.locator('#email').fill(f.alice['email']);
+  await page.getByRole('button', { name: 'Email me a code' }).click();
+  await expect(page.locator('#code')).toBeVisible();
+  await expect.poll(async () => (await mail(request, f.alice['email'])).length).toBe(2);
+  const otp = (await mail(request, f.alice['email']))
+    .at(-1)!
+    .data.match(/<strong>(\d{6})<\/strong>/)?.[1];
+  expect(otp).toBeTruthy();
+  await page.locator('#code').fill(otp!);
+  await page.getByRole('button', { name: 'Verify', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome!' })).toBeVisible();
+  await expect(page).toHaveURL(url);
+  await screenshot(page, 'feedback-profile', info.project.name);
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await expect(
+    page.getByText('A club admin still needs to approve your account.', { exact: false }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(url);
+  await screenshot(page, 'feedback-approval', info.project.name);
+  await f.admin.collection('users').update(f.alice.id, { approved: true });
+  await page.reload();
+  await expect(page.getByText('Clear evidence made the difference. Well done!')).toBeVisible();
+  await expect(page).toHaveURL(url);
+  await screenshot(page, 'debate-feedback', info.project.name);
+
+  // A signed-out/expired session returns to the same feedback after signing in.
+  await page.evaluate(() => localStorage.removeItem('pocketbase_auth'));
+  await page.reload();
+  await expect(page.locator('#email')).toBeVisible();
+  await passwordSignIn(page, f.alice['email']);
+  await expect(page.getByText('Clear evidence made the difference. Well done!')).toBeVisible();
+  await expect(page).toHaveURL(url);
+
+  // Forwarding a link doesn't grant another account access.
+  const outsider = new PocketBase(f.admin.baseURL);
+  await outsider.collection('users').authWithPassword(f.secondJudge['email'], password);
+  await expect(outsider.collection('ballots').getOne(ballotId)).rejects.toMatchObject({
+    status: 404,
+  });
+  await page.evaluate(() => localStorage.removeItem('pocketbase_auth'));
+  await page.reload();
+  await passwordSignIn(page, f.secondJudge['email']);
+  await expect(page.getByText('Debate ballot not found.', { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(url);
+  await screenshot(page, 'feedback-no-access', info.project.name);
+});
+
+test('speech and standalone debate submissions email each participant a direct feedback link', async ({
+  page,
+  request,
+}, info) => {
+  const f = await fixture();
+  const speech = await f.admin.collection('speech_ballots').create({
+    judge: f.judge.id,
+    speakers: [f.alice.id, f.bob.id],
+    event: 'duo',
+    date: '2026-12-01',
+    title: 'The river story',
+    duration: '6:30',
+    notes: 'Your opening story drew me in.',
+    content: 4,
+    organization: 4,
+    impact: 4,
+    characterization: 4,
+    blocking: 4,
+  });
+  await flush(f.admin);
+  expect(await mail(request, f.alice['email'])).toHaveLength(0);
+  await f.admin
+    .collection('speech_ballots')
+    .update(speech.id, { submitted_at: new Date().toISOString() });
+  await flush(f.admin);
+  await expect.poll(async () => (await mail(request, f.alice['email'])).length).toBe(1);
+  expect(await mail(request, f.bob['email'])).toHaveLength(1);
+  const url = link((await mail(request, f.alice['email']))[0]!.data, 'View your feedback');
+  expect(new URL(url).pathname).toBe(`/speech/${speech.id}`);
+  await page.goto(url);
+  await passwordSignIn(page, f.alice['email']);
+  await expect(page.getByRole('heading', { name: 'The river story' })).toBeVisible();
+  await expect(page.getByText('Your opening story drew me in.')).toBeVisible();
+  await expect(page).toHaveURL(url);
+  await screenshot(page, 'speech-feedback', info.project.name);
+
+  const ballot = await f.admin.collection('ballots').create({ judge: f.judge.id });
+  await f.admin
+    .collection('speaker_evals')
+    .create({ ballot: ballot.id, speaker: f.alice.id, position: 'aff1' });
+  await f.admin.collection('ballots').update(ballot.id, { submitted_at: new Date().toISOString() });
+  await flush(f.admin);
+  await expect.poll(async () => (await mail(request, f.alice['email'])).length).toBe(2);
+  expect(
+    new URL(link((await mail(request, f.alice['email']))[1]!.data, 'View your feedback')).pathname,
+  ).toBe(`/ballot/${ballot.id}`);
+  expect(await mail(request, f.bob['email'])).toHaveLength(1);
+});
+
+test('a judge email destination survives an expired session and passkey sign-in', async ({
+  page,
+  request,
+}, info) => {
+  test.skip(
+    info.project.name !== 'chromium',
+    'Virtual WebAuthn authenticator uses desktop Chromium',
+  );
+  const f = await fixture();
+  const assigned = await f.admin.collection('debates').create({
+    date: '2026-12-01',
+    room: 'Passkey round',
+    event: 'ld',
+    aff_team: [f.alice.id],
+    neg_team: [f.bob.id],
+    judges: [f.judge.id],
+  });
+  await flush(f.admin);
+  await expect.poll(async () => (await mail(request, f.judge['email'])).length).toBe(1);
+  const url = link((await mail(request, f.judge['email']))[0]!.data, 'Judge this round');
+  expect(new URL(url).pathname).toBe(`/judge/${assigned.id}`);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('WebAuthn.enable');
+  const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', {
+    options: {
+      protocol: 'ctap2',
+      transport: 'internal',
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified: true,
+      automaticPresenceSimulation: true,
+    },
+  });
+  try {
+    await page.goto('/profile');
+    await passwordSignIn(page, f.judge['email']);
+    await page.getByRole('button', { name: 'Add a passkey', exact: true }).click();
+    await expect(page.getByText('Passkey added. You can now use it to sign in.')).toBeVisible();
+    await page.evaluate(() => {
+      // Expired JWT in a persisted session must show sign-in at the deep link.
+      const token = `${btoa('{}')}.${btoa(JSON.stringify({ exp: 1 }))}.expired`;
+      localStorage.setItem('pocketbase_auth', JSON.stringify({ token, record: null }));
+    });
+    await page.goto(url);
+    await expect(page.getByRole('heading', { name: 'Sign in or create account' })).toBeVisible();
+    await expect(page).toHaveURL(url);
+    await page.getByRole('button', { name: 'Sign in with a passkey', exact: true }).click();
+    await expect(page.getByPlaceholder('Reason for decision…')).toBeVisible();
+    await expect(page).toHaveURL(url);
+  } finally {
+    await cdp.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId });
+    await cdp.send('WebAuthn.disable');
+  }
+});
+
+test('delivery suppresses deleted ballots and archived recipients, and resumes an expired worker lease', async ({
+  request,
+}) => {
+  const f = await fixture();
+  async function submittedSpeech() {
+    return f.admin.collection('speech_ballots').create({
+      judge: f.judge.id,
+      speakers: [f.alice.id, f.bob.id],
+      event: 'duo',
+      date: '2026-12-01',
+      title: 'A fresh submission',
+      duration: '6:30',
+      notes: 'Well prepared.',
+      content: 4,
+      organization: 4,
+      impact: 4,
+      characterization: 4,
+      blocking: 4,
+      submitted_at: new Date().toISOString(),
+    });
+  }
+  const removed = await submittedSpeech();
+  await f.admin.collection('speech_ballots').delete(removed.id);
+  const deleted = await f.admin.collection('ballots').create({
+    judge: f.judge.id,
+    debate: f.debate.id,
+    submitted_at: new Date().toISOString(),
+  });
+  await f.admin
+    .collection('speaker_evals')
+    .create({ ballot: deleted.id, speaker: f.alice.id, position: 'aff1' });
+  await f.admin.collection('ballots').update(deleted.id, { deleted_at: new Date().toISOString() });
+  await flush(f.admin);
+  expect(await mail(request, f.alice['email'])).toHaveLength(0);
+  expect(await mail(request, f.bob['email'])).toHaveLength(0);
+
+  await f.admin.collection('users').update(f.alice.id, { archived: true });
+  const speech = await submittedSpeech();
+  const job = await f.admin
+    .collection('ballot_notifications')
+    .getFirstListItem(f.admin.filter('source = {:id}', { id: speech.id }));
+  // A worker died while holding this lease. Expired leases are eligible again.
+  await f.admin.collection('ballot_notifications').update(job.id, {
+    next_attempt: '2020-01-01 00:00:00Z',
+    attempts: 1,
+  });
+  await flush(f.admin);
+  await expect.poll(async () => (await mail(request, f.bob['email'])).length).toBe(1);
+  expect(await mail(request, f.alice['email'])).toHaveLength(0);
+  const recovered = await f.admin.collection('ballot_notifications').getOne(job.id);
+  expect(recovered['attempts']).toBe(2);
+  expect(recovered['completed_at']).not.toBe('');
+});

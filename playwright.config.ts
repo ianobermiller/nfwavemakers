@@ -20,6 +20,10 @@ const baseURL = `http://localhost:${port}/`;
 // Tests run against a throwaway PocketBase, never the production instance.
 const pocketbasePort = (process.env['POCKETBASE_TEST_PORT'] ??= availablePort());
 const pocketbaseURL = `http://127.0.0.1:${pocketbasePort}`;
+const smtpPort = (process.env['SMTP_TEST_PORT'] ??= availablePort());
+const mailPort = (process.env['MAIL_TEST_PORT'] ??= availablePort());
+process.env['MAIL_TEST_URL'] = `http://127.0.0.1:${mailPort}`;
+process.env['APP_TEST_URL'] = baseURL;
 const superuser = {
   PB_SUPERUSER_EMAIL: process.env['PB_SUPERUSER_EMAIL'] ?? 'admin@ballots.test',
   PB_SUPERUSER_PASSWORD: process.env['PB_SUPERUSER_PASSWORD'] ?? 'ballots-local-test',
@@ -84,6 +88,12 @@ export default defineConfig({
     },
   ],
   webServer: [
+    {
+      command: 'node ballots/scripts/test-mail-server.mjs',
+      env: { SMTP_TEST_PORT: smtpPort, MAIL_TEST_PORT: mailPort },
+      url: `http://127.0.0.1:${mailPort}`,
+      reuseExistingServer: false,
+    },
     {
       command: `node ballots/scripts/local-pocketbase.mjs --port ${pocketbasePort}`,
       env: { ...superuser },

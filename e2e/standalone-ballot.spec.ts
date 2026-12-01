@@ -51,7 +51,7 @@ test('parent uses last-resort entry, resumes a draft, and submits without a deba
     const notNow = page.getByRole('button', { name: 'Not now' });
     if (await notNow.isVisible()) await notNow.click();
     await page.goto('/dashboard');
-    await expect(page.getByText('No debates assigned yet.', { exact: false })).toBeVisible();
+    await expect(page.getByText('No debates assigned.', { exact: false })).toBeVisible();
     const entry = page.getByRole('button', {
       name: 'Add debate ballot without a scheduled debate',
     });

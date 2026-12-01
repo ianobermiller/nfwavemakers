@@ -80,7 +80,7 @@ sudo -u pb-nfw /opt/pb-nfw/pocketbase superuser upsert YOU@example.com 'a-strong
 
 Open `https://pb.nfwavemakers.com/_/` .
 
-- **Settings → Application:** Application URL `https://pb.nfwavemakers.com`,
+- **Settings → Application:** Application URL `https://nfwavemakers.com`,
   trusted proxy headers already set by migration `1799000000_ballots_instance_settings.js`
 - **Settings → Mail:** configure SMTP (same provider as the family instance if
   you want)
@@ -114,6 +114,41 @@ changes UI and schema updates both surfaces once Pages and this workflow finish.
 Manual hook deploys (`npm run deploy:hooks`) target `/opt/pb-nfw` and restart
 `pb-nfw` for emergencies. Prefer the Action.
 
+## Ballot notification delivery
+
+The `ballot-notifications` cron runs every minute. It sends each newly assigned
+judge a `/judge/<debate-id>` link and each participant a feedback link after
+submission: `/ballot/<ballot-id>` for debate or `/speech/<ballot-id>` for speech.
+Standalone debate ballots are included. Draft saves and edits to submitted
+ballots do not send feedback emails. Removing and re-adding a judge sends a new
+assignment email.
+
+Links use **Settings → Application → Application URL**, which must point to the
+public frontend. The app keeps the destination URL during sign-in, profile setup,
+and approval. Access still requires the recipient's account permissions.
+
+The server saves pending notifications in `ballot_notifications` in the same
+transaction as the ballot or assignment. The collection is accessible only to
+superusers. Recipients are resolved after commit so evaluations written later
+in a ballot batch are included. Removed assignments, deleted ballots, and archived
+or deleted recipients are skipped before delivery.
+
+SMTP failures leave `last_error` on the notification and retry after 1, 2, 4, 8,
+16, 32, then 60 minutes, repeating hourly. Each run processes at most 100 jobs.
+Overlapping workers use a 15-minute lease; interrupted work resumes after the
+lease expires. A crash after SMTP accepts a message but before its completion is
+saved can cause a duplicate email.
+
+To inspect a delivery failure, open `ballot_notifications` in the PocketBase
+dashboard. Check `last_error`, `attempts`, `next_attempt`, and `completed_at`.
+After fixing SMTP, set `next_attempt` to a past time and run **Settings → Crons →
+ballot-notifications** to retry immediately. Leave `completed_at` and `key`
+unchanged to preserve completed deliveries.
+
+Run `npx playwright test e2e/email-notifications.spec.ts --project=chromium
+--project=mobile` to verify delivery and authentication with local SMTP capture
+and a throwaway PocketBase. The tests do not send mail to external recipients.
+
 ## Local binary
 
 ```bash
@@ -121,5 +156,5 @@ cd pocketbase && make build
 ```
 
 E2E uses `ballots/scripts/local-pocketbase.mjs`, which builds this module and
-serves with data under `ballots/pocketbase/.pb-test/pb_data` so hooks and
-migrations load automatically.
+serves with a fresh database in the system temporary directory. Hooks and
+migrations load automatically, and the database is removed when the process exits.

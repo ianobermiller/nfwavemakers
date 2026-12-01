@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import PocketBase from 'pocketbase';
 // @ts-expect-error -- plain script shared with the command line, no types
 import { applyCollections } from '../ballots/scripts/apply-collections.mjs';
 
@@ -39,7 +40,8 @@ export default async function globalSetup(): Promise<void> {
   }
 
   const superuserEmail = process.env['PB_SUPERUSER_EMAIL'] ?? env['POCKETBASE_ADMIN_EMAIL'];
-  const superuserPassword = process.env['PB_SUPERUSER_PASSWORD'] ?? env['POCKETBASE_ADMIN_PASSWORD'];
+  const superuserPassword =
+    process.env['PB_SUPERUSER_PASSWORD'] ?? env['POCKETBASE_ADMIN_PASSWORD'];
   if (!superuserEmail || !superuserPassword) {
     throw new Error('Set PB_SUPERUSER_EMAIL and PB_SUPERUSER_PASSWORD for the test instance');
   }
@@ -48,6 +50,21 @@ export default async function globalSetup(): Promise<void> {
     url: pocketbaseUrl,
     email: superuserEmail,
     password: superuserPassword,
+  });
+
+  const admin = new PocketBase(pocketbaseUrl);
+  await admin.collection('_superusers').authWithPassword(superuserEmail, superuserPassword);
+  await admin.settings.update({
+    meta: { appURL: process.env['APP_TEST_URL'] },
+    smtp: {
+      enabled: true,
+      host: '127.0.0.1',
+      port: Number(process.env['SMTP_TEST_PORT']),
+      tls: false,
+      username: '',
+      password: '',
+      authMethod: 'PLAIN',
+    },
   });
 
   const password = process.env['TEST_ACCOUNT_PASSWORD'] ?? 'test-password';
