@@ -16,7 +16,7 @@ onRecordValidate((e) => {
       throw new BadRequestError('Choose an event and its student(s).');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(record.getString('date')))
       throw new BadRequestError('Enter the speech date.');
-    if (!/^\d{1,3}:[0-5]\d$/.test(record.getString('duration')))
+    if (record.getString('duration') && !/^\d{1,3}:[0-5]\d$/.test(record.getString('duration')))
       throw new BadRequestError('Enter speech time as minutes:seconds.');
     if (!record.getString('notes').trim()) throw new BadRequestError('Add constructive feedback.');
   }

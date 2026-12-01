@@ -76,7 +76,6 @@ test('judge starts a blank speech, recovers and saves a draft, submits, and stud
   await page.getByRole('combobox', { name: 'Student', exact: true }).fill(f.student.name);
   await page.getByRole('option', { name: f.student.name }).click();
   await page.getByLabel('Speech title or drawn topic').fill('Protecting our local waterways');
-  await page.getByLabel('Speech time').fill('6:30');
   await page
     .getByLabel('Feedback', { exact: true })
     .fill(
@@ -102,6 +101,7 @@ test('judge starts a blank speech, recovers and saves a draft, submits, and stud
   await screenshot(page, 'history', info.project.name);
   const submitted = await f.student.client.collection('speech_ballots').getOne(id);
   expect(submitted['notes']).toContain('opening story');
+  expect(submitted['duration']).toBe('');
   for (const key of ['content', 'organization', 'vocal', 'physical', 'impact']) {
     expect(submitted[key]).toBe(0);
   }
@@ -212,8 +212,10 @@ test('API rejects unauthorized writes and incomplete speech submissions', async 
   const partial = await f.judge.client.collection('speech_ballots').update(ballot.id, {
     submitted_at: new Date().toISOString(),
     blocking: 0,
+    duration: '',
   });
   expect(partial['blocking']).toBe(0);
+  expect(partial['duration']).toBe('');
   expect(partial['characterization']).toBe(4);
   const anonymous = new PocketBase(process.env['POCKETBASE_TEST_URL']);
   await expect(anonymous.collection('speech_ballots').getOne(ballot.id)).rejects.toMatchObject({

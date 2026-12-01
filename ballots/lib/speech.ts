@@ -218,7 +218,7 @@ export function speechSubmissionError(draft: SpeechDraft): string | null {
   )
     return `Choose ${expected === 2 ? 'two different students' : 'a student'}.`;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) return 'Enter the speech date.';
-  if (!/^\d{1,3}:[0-5]\d$/.test(draft.duration))
+  if (draft.duration && !/^\d{1,3}:[0-5]\d$/.test(draft.duration))
     return 'Enter the speech time as minutes:seconds (for example, 6:30).';
   if (!draft.notes.trim()) return 'Add encouraging, constructive feedback for the student.';
   return null;

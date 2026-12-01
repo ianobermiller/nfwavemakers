@@ -337,6 +337,7 @@ function SpeechEditor({
             <div className="grid gap-4 sm:grid-cols-2">
               <FieldLabel
                 label="Speech time"
+                optional
                 hint="Minutes:seconds, as announced."
                 className="text-slate-700 dark:text-slate-200"
               >
