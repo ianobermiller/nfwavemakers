@@ -87,7 +87,7 @@ test.describe('Lessons', () => {
 
     await page.getByRole('link', { name: 'New lesson' }).click();
     await expect(page.getByRole('heading', { name: 'New lesson' })).toBeVisible();
-    await page.getByRole('button', { name: '← Lessons' }).click();
+    await page.goBack();
     await expect(page.getByRole('heading', { name: 'Lessons' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Edit' }).first().click();
@@ -97,7 +97,7 @@ test.describe('Lessons', () => {
       path: `/tmp/nfw-saa1-editor-${testInfo.project.name}.png`,
       scale: 'css',
     });
-    await page.getByRole('button', { name: '← Lessons' }).click();
+    await page.goBack();
     await expect(page.getByRole('heading', { name: 'Lessons' })).toBeVisible();
 
     await page.getByRole('link', { name: /Finding Your Voice/ }).click();

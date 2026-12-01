@@ -1,4 +1,4 @@
-import { test, expect, type Page, type APIRequestContext } from '@playwright/test';
+import { test as base, expect, type Page, type APIRequestContext } from '@playwright/test';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
 
@@ -40,6 +40,32 @@ async function fixture() {
   });
   return { admin, judge, secondJudge, alice, bob, debate };
 }
+
+const test = base.extend<{ f: Awaited<ReturnType<typeof fixture>> }>({
+  // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured dependency argument.
+  f: async ({}, run) => {
+    const f = await fixture();
+    try {
+      await run(f);
+    } finally {
+      const judgeFilter = f.admin.filter('judge = {:judge} || judge = {:other}', {
+        judge: f.judge.id,
+        other: f.secondJudge.id,
+      });
+      for (const collection of ['ballots', 'speech_ballots']) {
+        const records = await f.admin.collection(collection).getFullList({ filter: judgeFilter });
+        for (const record of records) await f.admin.collection(collection).delete(record.id);
+      }
+      const debates = await f.admin.collection('debates').getFullList({
+        filter: f.admin.filter('aff_team ?= {:speaker}', { speaker: f.alice.id }),
+      });
+      for (const debate of debates) await f.admin.collection('debates').delete(debate.id);
+      for (const user of [f.judge, f.secondJudge, f.alice, f.bob]) {
+        await f.admin.collection('users').delete(user.id);
+      }
+    }
+  },
+});
 
 async function mail(request: APIRequestContext, email: string) {
   const response = await request.get(
@@ -105,12 +131,16 @@ async function passwordSignIn(page: Page, email: string) {
   await page.locator('#password').fill(password);
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   await expect(page.locator('#email')).toBeHidden();
-  const notNow = page.getByRole('button', { name: 'Not now' });
-  if (await notNow.isVisible()) await notNow.click();
 }
 
 test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addLocatorHandler(
+    page.getByRole('dialog', { name: 'Sign in faster next time' }),
+    async () => {
+      await page.getByRole('button', { name: 'Not now', exact: true }).click();
+    },
+  );
   await page.addInitScript(() => {
     PublicKeyCredential.isConditionalMediationAvailable = async () => false;
   });
@@ -119,8 +149,8 @@ test.beforeEach(async ({ page }) => {
 test('judge assignment emails contain working links, notify only additions, and retry SMTP failures', async ({
   page,
   request,
+  f,
 }, info) => {
-  const f = await fixture();
   await f.admin.collection('debates').update(f.debate.id, { judges: [f.judge.id] });
   await flush(f.admin);
   await expect.poll(async () => (await mail(request, f.judge['email'])).length).toBe(1);
@@ -194,8 +224,8 @@ test('judge assignment emails contain working links, notify only additions, and 
 test('submitted debate feedback emails survive OTP sign-in and approval gates; drafts, edits and rolled-back batches stay silent', async ({
   page,
   request,
+  f,
 }, info) => {
-  const f = await fixture();
   const ballotId = crypto.randomUUID().replaceAll('-', '').slice(0, 15);
   const batch = f.admin.createBatch();
   batch.collection('ballots').create({
@@ -306,8 +336,8 @@ test('submitted debate feedback emails survive OTP sign-in and approval gates; d
 test('speech and standalone debate submissions email each participant a direct feedback link', async ({
   page,
   request,
+  f,
 }, info) => {
-  const f = await fixture();
   const speech = await f.admin.collection('speech_ballots').create({
     judge: f.judge.id,
     speakers: [f.alice.id, f.bob.id],
@@ -355,12 +385,12 @@ test('speech and standalone debate submissions email each participant a direct f
 test('a judge email destination survives an expired session and passkey sign-in', async ({
   page,
   request,
+  f,
 }, info) => {
   test.skip(
     info.project.name !== 'chromium',
     'Virtual WebAuthn authenticator uses desktop Chromium',
   );
-  const f = await fixture();
   const assigned = await f.admin.collection('debates').create({
     date: '2026-12-01',
     room: 'Passkey round',
@@ -409,8 +439,8 @@ test('a judge email destination survives an expired session and passkey sign-in'
 
 test('delivery suppresses deleted ballots and archived recipients, and resumes an expired worker lease', async ({
   request,
+  f,
 }) => {
-  const f = await fixture();
   async function submittedSpeech() {
     return f.admin.collection('speech_ballots').create({
       judge: f.judge.id,
