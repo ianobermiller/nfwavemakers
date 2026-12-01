@@ -24,6 +24,7 @@ import { BackLink } from './BackLink.tsx';
 import { Button } from './ui/Button.tsx';
 import { Card } from './ui/Card.tsx';
 import { FieldError, StatusNote } from './ui/FieldError.tsx';
+import { FieldLabel } from './ui/FieldLabel.tsx';
 import { Heading } from './ui/Heading.tsx';
 import { Input } from './ui/Input.tsx';
 import { Muted } from './ui/Muted.tsx';
@@ -267,14 +268,13 @@ function SpeechEditor({
                 </Select>
               </label>
             ))}
-            <label className="flex flex-col gap-1 font-semibold sm:col-span-2">
-              Speech title or drawn topic <Muted as="span">Optional</Muted>
+            <FieldLabel label="Speech title or drawn topic" optional className="sm:col-span-2">
               <Input
                 maxLength={500}
                 value={draft.title}
                 onChange={(e) => update({ title: e.target.value })}
               />
-            </label>
+            </FieldLabel>
           </Card>
           <Card padding="md" tone="inset" className="flex flex-col gap-3">
             <Heading variant="card">NCFCA judging guidance</Heading>
@@ -345,11 +345,11 @@ function SpeechEditor({
           <Card padding="md" className="flex flex-col gap-4">
             <Heading variant="card">Time & feedback</Heading>
             <div className="grid gap-4 sm:grid-cols-2">
-              <label className="flex flex-col gap-1 font-semibold text-slate-700 dark:text-slate-200">
-                Speech time
-                <Muted as="span" size="xs" className="font-normal">
-                  Minutes:seconds, as announced.
-                </Muted>
+              <FieldLabel
+                label="Speech time"
+                hint="Minutes:seconds, as announced."
+                className="text-slate-700 dark:text-slate-200"
+              >
                 <Input
                   placeholder="6:30"
                   inputMode="text"
@@ -357,12 +357,13 @@ function SpeechEditor({
                   value={draft.duration}
                   onChange={(e) => update({ duration: e.target.value })}
                 />
-              </label>
-              <label className="flex flex-col gap-1 font-semibold text-slate-700 dark:text-slate-200">
-                Rank{' '}
-                <Muted as="span" size="xs" className="font-normal">
-                  Optional · among speeches you judged
-                </Muted>
+              </FieldLabel>
+              <FieldLabel
+                label="Rank"
+                optional
+                hint="among speeches you judged"
+                className="text-slate-700 dark:text-slate-200"
+              >
                 <Select
                   value={draft.rank}
                   onChange={(e) => update({ rank: Number(e.target.value) })}
@@ -374,7 +375,7 @@ function SpeechEditor({
                     </option>
                   ))}
                 </Select>
-              </label>
+              </FieldLabel>
             </div>
             <label className="flex items-center gap-2 text-sm">
               <Input
