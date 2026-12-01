@@ -3,10 +3,11 @@ import { cn } from 'cnfast';
 import { useAppUser } from '../hooks/auth.tsx';
 import { navigate } from '@/hooks/useHashRoute.ts';
 
-export type AdminSection = 'dashboard' | 'admin' | 'admin-ballots' | 'admin-users';
+export type AdminSection = 'dashboard' | 'speech/new' | 'admin' | 'admin-ballots' | 'admin-users';
 
 const ITEMS: { path: AdminSection; label: string }[] = [
-  { path: 'dashboard', label: 'My Judging' },
+  { path: 'dashboard', label: 'Judge Debate' },
+  { path: 'speech/new', label: 'Judge Speech' },
   { path: 'admin', label: 'Debates' },
   { path: 'admin-ballots', label: 'Ballots' },
   { path: 'admin-users', label: 'Users' },
@@ -25,14 +26,17 @@ export function AdminNavigation({
   current: AdminSection | undefined;
 }): React.JSX.Element | null {
   const user = useAppUser();
-  if (user?.role !== 'admin') return null;
+  if (!user?.role) return null;
+  const items = ITEMS.filter(
+    ({ path }) => user.role === 'admin' || path === 'dashboard' || path === 'speech/new',
+  );
   return (
     <div className="mb-6">
       <nav
-        aria-label="Administration"
-        className="flex gap-1 border-b border-slate-200 dark:border-slate-700"
+        aria-label="Ballots"
+        className="flex flex-wrap gap-1 border-b border-slate-200 dark:border-slate-700"
       >
-        {ITEMS.map(({ path, label }) => (
+        {items.map(({ path, label }) => (
           <a
             key={path}
             href={`/${path}`}

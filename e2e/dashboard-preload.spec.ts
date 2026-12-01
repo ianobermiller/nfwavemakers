@@ -48,11 +48,18 @@ for (const role of ['admin', 'student', 'judge'] as const) {
       expect(requests.filter((url) => url.pathname.includes('/speaker_evals/'))).toHaveLength(0);
     }
     await expect(page.getByText('Loading history…', { exact: true })).toHaveCount(0);
-    const nav = page.getByRole('navigation', { name: 'Administration', exact: true });
-    await expect(nav).toHaveCount(role === 'admin' ? 1 : 0);
+    const nav = page.getByRole('navigation', { name: 'Ballots', exact: true });
+    await expect(nav).toHaveCount(1);
+    await expect(nav.getByRole('link', { name: 'Judge Speech', exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Judge Debate', exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Users', exact: true })).toHaveCount(
+      role === 'admin' ? 1 : 0,
+    );
     await expect(page.getByRole('heading', { name: 'Manage Debates', exact: true })).toHaveCount(0);
     if (role !== 'student') {
-      await expect(page.getByRole('heading', { name: 'Your Debates', exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'Upcoming Debates', exact: true }),
+      ).toBeVisible();
     }
     await page.screenshot({
       path: `/tmp/nfw-arxc-${role}-${info.project.name}.png`,
@@ -74,6 +81,22 @@ for (const role of ['admin', 'student', 'judge'] as const) {
       });
       await page.getByText('Can’t find your debate?', { exact: true }).click();
     }
+    await nav.getByRole('link', { name: 'Judge Speech', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Judge a speech', exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Judge Speech', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await page.screenshot({
+      path: `/tmp/nfw-r4vq-${role}-speech-${info.project.name}.png`,
+      fullPage: true,
+    });
+    await nav.getByRole('link', { name: 'Judge Debate', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Debate Ballots', exact: true })).toBeVisible();
+    await page.screenshot({
+      path: `/tmp/nfw-r4vq-${role}-debate-${info.project.name}.png`,
+      fullPage: true,
+    });
     if (role === 'admin') {
       for (const { label, heading } of [
         { label: 'Debates', heading: 'Manage Debates' },
@@ -114,14 +137,18 @@ for (const role of ['admin', 'student', 'judge'] as const) {
       await expect(
         page.getByRole('heading', { name: 'Debate Ballots', exact: true }),
       ).toBeVisible();
-      await expect(nav.getByRole('link').first()).toHaveText('My Judging');
-      const myJudging = nav.getByRole('link', { name: 'My Judging', exact: true });
+      await expect(nav.getByRole('link').first()).toHaveText('Judge Debate');
+      const myJudging = nav.getByRole('link', { name: 'Judge Debate', exact: true });
       await expect(myJudging).toHaveAttribute('aria-current', 'page');
       await nav.getByRole('link', { name: 'Debates', exact: true }).click();
-      await expect(page.getByRole('heading', { name: 'Manage Debates', exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'Manage Debates', exact: true }),
+      ).toBeVisible();
       await myJudging.click();
       await expect(page).toHaveURL(/\/dashboard$/);
-      await expect(page.getByRole('heading', { name: 'Your Debates', exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'Upcoming Debates', exact: true }),
+      ).toBeVisible();
       await expect(myJudging).toHaveAttribute('aria-current', 'page');
     }
   });

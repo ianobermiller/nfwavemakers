@@ -179,7 +179,7 @@ function SpeechEditor({
     }
   }
   return (
-    <PageLayout title="Judge a speech">
+    <PageLayout title="Judge a speech" adminSection="speech/new">
       <BackLink to="ballots" label="Ballots" />
       <div className="mb-5">
         <Heading variant="page">Judge a speech</Heading>

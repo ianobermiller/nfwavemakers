@@ -16,7 +16,7 @@ export function ParentDashboard(): React.JSX.Element {
   return (
     <div className="flex flex-col gap-6">
       <section>
-        <Heading>Your Debates</Heading>
+        <Heading>Upcoming Debates</Heading>
         <div className="flex flex-col gap-3">
           {openDebates.map((d) => (
             <DebateCard
