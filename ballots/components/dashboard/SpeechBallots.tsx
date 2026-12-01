@@ -7,8 +7,14 @@ import { Button } from '../ui/Button.tsx';
 import { Heading } from '../ui/Heading.tsx';
 import { Muted } from '../ui/Muted.tsx';
 
-export function SpeechBallots({ role }: { role: Role }): React.JSX.Element {
-  const live = useSpeechBallots();
+export function SpeechBallots({
+  role,
+  judgeId,
+}: {
+  role: Role;
+  judgeId?: string | undefined;
+}): React.JSX.Element {
+  const live = useSpeechBallots(judgeId);
   const ballots = live.read();
   return (
     <section aria-label="Speech Ballots" className="flex flex-col gap-3">

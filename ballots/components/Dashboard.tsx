@@ -18,7 +18,7 @@ export function Dashboard({ userId, role }: Props): React.JSX.Element {
     <PageLayout title="Ballots" adminSection="dashboard">
       <div className="flex flex-col gap-6">
         {role === 'admin' && <Heading variant="page">My judging</Heading>}
-        <SpeechBallots role={role} />
+        <SpeechBallots role={role} judgeId={role === 'admin' ? userId : undefined} />
         {role === 'student' && <UpcomingDebates role={role} />}
         {(role === 'parent' || role === 'admin') && <ParentDashboard />}
         {role === 'student' && <StudentDashboard userId={userId} />}

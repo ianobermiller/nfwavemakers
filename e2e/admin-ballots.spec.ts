@@ -317,7 +317,7 @@ test('admin ballot views fit a phone and keep feedback inside the selected row',
   }
   await expect(student).toBeVisible();
   await student.click();
-  await expect(page.getByRole('region')).toBeVisible();
+  await expect(page.locator(`#student-panel-${seededStudent.id}`)).toBeVisible();
   await expect(page.getByText(/Loading (ballots|more)…/)).toHaveCount(0);
   await page.screenshot({
     path: '/tmp/nfw-ru86-student-open-mobile.png',

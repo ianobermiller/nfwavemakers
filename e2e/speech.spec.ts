@@ -328,3 +328,52 @@ test('student cannot judge themselves or a Duo including themselves, but can man
     });
   }
 });
+
+test('admin My Judging shows only own speeches while Ballots shows every judge', async ({
+  page,
+}, info) => {
+  const f = await fixture();
+  await f.admin.collection('users').update(f.judge.record.id, { role: 'admin' });
+  await f.judge.client.collection('users').authRefresh();
+  const suffix = crypto.randomUUID().slice(0, 8);
+  const ownTitle = `My speech ${suffix}`;
+  const otherTitle = `Other judge speech ${suffix}`;
+  const draftTitle = `Other judge draft ${suffix}`;
+  for (const [judge, title, submitted] of [
+    [f.judge, ownTitle, true],
+    [f.stranger, otherTitle, true],
+    [f.stranger, draftTitle, false],
+  ] as const) {
+    await judge.client.collection('speech_ballots').create({
+      judge: judge.record.id,
+      speakers: [f.student.record.id],
+      title,
+      event: 'impromptu',
+      date: '2026-12-01',
+      notes: 'Clear examples and a strong conclusion.',
+      submitted_at: submitted ? new Date().toISOString() : '',
+    });
+  }
+  await enter(page, f.judge.client);
+  const speeches = page.getByRole('region', { name: 'Speech Ballots', exact: true });
+  await expect(speeches.getByRole('button', { name: new RegExp(ownTitle) })).toBeVisible();
+  await expect(speeches.getByRole('button', { name: new RegExp(otherTitle) })).toHaveCount(0);
+  await expect(speeches.getByRole('button', { name: new RegExp(draftTitle) })).toHaveCount(0);
+  await page.screenshot({
+    path: `/private/tmp/nfw-poge-${info.project.name}-my-judging.png`,
+    fullPage: true,
+  });
+  await page.goto('/admin-ballots');
+  await expect(speeches.getByRole('button', { name: new RegExp(ownTitle) })).toBeVisible();
+  await expect(speeches.getByRole('button', { name: new RegExp(otherTitle) })).toBeVisible();
+  await expect(speeches.getByRole('button', { name: new RegExp(draftTitle) })).toBeVisible();
+  await page.screenshot({
+    path: `/private/tmp/nfw-poge-${info.project.name}-all-ballots.png`,
+    fullPage: true,
+  });
+  await speeches.getByRole('button', { name: new RegExp(otherTitle) }).click();
+  await expect(page.getByText('Clear examples and a strong conclusion.')).toBeVisible();
+  await page.goto('/ballots');
+  await expect(speeches.getByRole('button', { name: new RegExp(ownTitle) })).toBeVisible();
+  await expect(speeches.getByRole('button', { name: new RegExp(otherTitle) })).toHaveCount(0);
+});

@@ -201,8 +201,9 @@ export function useLesson(id?: string) {
 
 const speechCollections = [collections.speeches, collections.users];
 
-export function useSpeechBallots() {
-  return useLiveData('speech-ballots', listSpeechBallots, speechCollections);
+export function useSpeechBallots(judgeId?: string) {
+  const load = useCallback(() => listSpeechBallots(judgeId), [judgeId]);
+  return useLiveData(`speech-ballots:${judgeId ?? 'all'}`, load, speechCollections);
 }
 
 export function useSpeechBallot(id: string) {

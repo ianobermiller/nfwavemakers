@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from 'react';
+import { Suspense, useCallback, useState, type ReactNode } from 'react';
 import { cn } from 'cnfast';
 import {
   listAdminBallotDebates,
@@ -22,6 +22,8 @@ import { Avatar } from './Avatar.tsx';
 import { DebateCard } from './DebateCard.tsx';
 import { SpeakerNotes } from './SpeakerNotes.tsx';
 import { Button } from './ui/Button.tsx';
+
+import { SpeechBallots } from './dashboard/SpeechBallots.tsx';
 
 type TabView = 'debate' | 'student' | 'stranded';
 const TAB_TITLE: Record<TabView, string> = {
@@ -51,6 +53,11 @@ export function AdminBallots(): React.JSX.Element {
         ))}
       </div>
       {view === 'debate' ? <ByDebate /> : view === 'student' ? <ByStudent /> : <Stranded />}
+      <div className="mt-6">
+        <Suspense fallback={<p role="status">Loading speech ballots…</p>}>
+          <SpeechBallots role="admin" />
+        </Suspense>
+      </div>
     </PageLayout>
   );
 }

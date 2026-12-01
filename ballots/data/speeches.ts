@@ -15,14 +15,14 @@ const speechBallotSchema = speechDraftSchema.extend({
 });
 export type SpeechBallot = z.infer<typeof speechBallotSchema>;
 
-export async function listSpeechBallots(): Promise<SpeechBallot[]> {
-  return z
-    .array(speechBallotSchema)
-    .parse(
-      await pb
-        .collection(collections.speeches)
-        .getFullList({ sort: '-date,-id', expand: 'speakers,judge' }),
-    );
+export async function listSpeechBallots(judgeId?: string): Promise<SpeechBallot[]> {
+  return z.array(speechBallotSchema).parse(
+    await pb.collection(collections.speeches).getFullList({
+      sort: '-date,-id',
+      expand: 'speakers,judge',
+      filter: judgeId ? pb.filter('judge = {:judgeId}', { judgeId }) : '',
+    }),
+  );
 }
 
 export async function getSpeechBallot(id: string): Promise<SpeechBallot> {
