@@ -11,6 +11,7 @@ async function fixture() {
     );
   const password = 'speech-test-password';
   async function account(role: string, name: string) {
+    name = `${name} ${crypto.randomUUID().slice(0, 8)}`;
     const email = `speech-${crypto.randomUUID()}@example.com`;
     const record = await admin.collection('users').create({
       email,
@@ -24,7 +25,7 @@ async function fixture() {
     });
     const client = new PocketBase(process.env['POCKETBASE_TEST_URL']);
     await client.collection('users').authWithPassword(email, password);
-    return { record, client };
+    return { record, client, name };
   }
   return {
     admin,
@@ -50,7 +51,11 @@ async function enter(page: Page, client: PocketBase, path = '/ballots') {
 
 async function screenshot(page: Page, name: string, project: string) {
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `/private/tmp/nfw-j2h0-${project}-${name}.png`, fullPage: true });
+  await page.screenshot({
+    path: `/private/tmp/nfw-0omp-${project}-${name}.png`,
+    fullPage: name.includes('feedback'),
+    scale: 'css',
+  });
 }
 
 test('judge starts a blank speech, recovers and saves a draft, submits, and student reads feedback', async ({
@@ -72,9 +77,8 @@ test('judge starts a blank speech, recovers and saves a draft, submits, and stud
   await page.getByRole('button', { name: 'Submit speech ballot' }).click();
   await expect(page.getByRole('alert')).toContainText('Choose a speech event');
   await page.getByLabel('Speech event').selectOption('persuasive');
-  await page
-    .getByRole('combobox', { name: 'Student', exact: true })
-    .selectOption(f.student.record.id);
+  await page.getByRole('combobox', { name: 'Student', exact: true }).fill(f.student.name);
+  await page.getByRole('option', { name: f.student.name }).click();
   await page.getByLabel('Speech title or drawn topic').fill('Protecting our local waterways');
   await page.getByLabel('Speech time').fill('6:30');
   await page
@@ -129,7 +133,7 @@ test('judge starts a blank speech, recovers and saves a draft, submits, and stud
   });
   const studentPage = await context.newPage();
   await enter(studentPage, f.student.client);
-  await expect(studentPage.getByRole('button', { name: 'Judge a speech' })).toHaveCount(0);
+  await expect(studentPage.getByRole('button', { name: 'Judge a speech' })).toBeVisible();
   await studentPage.getByRole('button', { name: /Protecting our local waterways/ }).click();
   await expect(studentPage.getByText('Submitted speech ballots are final.')).toBeVisible();
   await expect(studentPage.getByText(/Your opening story drew me in/)).toBeVisible();
@@ -149,17 +153,12 @@ test('Duo uses interpretation criteria, resets event scores, and shares feedback
     page.getByRole('group', { name: 'Content', exact: true }).getByRole('radio').nth(4),
   ).not.toBeChecked();
   await expect(page.getByRole('group', { name: 'Vocal Delivery', exact: true })).toHaveCount(0);
-  await page
-    .getByRole('combobox', { name: 'Student 1', exact: true })
-    .selectOption(f.student.record.id);
-  await expect(
-    page
-      .getByRole('combobox', { name: 'Student 2', exact: true })
-      .locator(`option[value="${f.student.record.id}"]`),
-  ).toHaveAttribute('disabled');
-  await page
-    .getByRole('combobox', { name: 'Student 2', exact: true })
-    .selectOption(f.partner.record.id);
+  await page.getByRole('combobox', { name: 'Student 1', exact: true }).fill(f.student.name);
+  await page.getByRole('option', { name: f.student.name }).click();
+  await page.getByRole('combobox', { name: 'Student 2', exact: true }).fill(f.student.name);
+  await expect(page.getByRole('option', { name: f.student.name })).toHaveCount(0);
+  await page.getByRole('combobox', { name: 'Student 2', exact: true }).fill(f.partner.name);
+  await page.getByRole('option', { name: f.partner.name }).click();
   await page.getByLabel('Speech time').fill('9:45');
   await page
     .getByLabel('Feedback', { exact: true })
@@ -239,4 +238,106 @@ test('API rejects unauthorized writes and incomplete speech submissions', async 
   await expect(
     f.stranger.client.collection('speech_ballots').create({ ...base, judge: f.stranger.record.id }),
   ).rejects.toMatchObject({ status: 400 });
+});
+
+test('student searches for a peer, saves a private draft, submits and shares final feedback', async ({
+  page,
+  browser,
+}, info) => {
+  const f = await fixture();
+  await enter(page, f.student.client);
+  await expect(page.getByRole('button', { name: 'Judge a speech', exact: true })).toBeVisible();
+  await screenshot(page, 'student-dashboard', info.project.name);
+  await page.getByRole('button', { name: 'Judge a speech', exact: true }).click();
+  await page.getByLabel('Speech event').selectOption('impromptu');
+  const picker = page.getByRole('combobox', { name: 'Student', exact: true });
+  await picker.fill(f.student.name);
+  await expect(page.getByRole('option', { name: f.student.name })).toHaveCount(0);
+  await picker.fill(f.partner.name);
+  await expect(page.getByRole('option', { name: f.partner.name })).toBeVisible();
+  await screenshot(page, 'peer-search', info.project.name);
+  await page.getByRole('option', { name: f.partner.name }).click();
+  await page.getByLabel('Speech title or drawn topic').fill('Peer practice speech');
+  await page.getByLabel('Speech time').fill('2:30');
+  await page.getByLabel('Feedback', { exact: true }).fill('Clear examples. Pause between ideas.');
+  for (const category of [
+    'Content',
+    'Organization & Citations',
+    'Vocal Delivery',
+    'Physical Delivery',
+    'Impact',
+  ]) {
+    await page
+      .getByRole('group', { name: category, exact: true })
+      .getByRole('radio')
+      .nth(3)
+      .check();
+  }
+  await page.getByRole('button', { name: 'Save draft', exact: true }).click();
+  await expect(page).toHaveURL(/\/speech\/[a-z0-9]{15}$/);
+  const id = page.url().split('/').at(-1) ?? '';
+  await expect(f.partner.client.collection('speech_ballots').getOne(id)).rejects.toMatchObject({
+    status: 404,
+  });
+  await page.reload();
+  await expect(picker).toHaveValue(f.partner.name);
+  await screenshot(page, 'peer-draft', info.project.name);
+  await expect(
+    f.partner.client.collection('speech_ballots').update(id, { notes: 'Changed' }),
+  ).rejects.toMatchObject({ status: 404 });
+  await page.getByRole('button', { name: 'Submit speech ballot' }).click();
+  await expect(page).toHaveURL(/\/ballots$/);
+  await expect(page.getByRole('button', { name: /Peer practice speech/ })).toBeVisible();
+  const ballot = await f.partner.client.collection('speech_ballots').getOne(id);
+  expect(ballot['judge']).toBe(f.student.record.id);
+  expect(ballot['notes']).toBe('Clear examples. Pause between ideas.');
+  await expect(
+    f.student.client.collection('speech_ballots').update(id, { notes: 'Changed' }),
+  ).rejects.toMatchObject({ status: 404 });
+  await expect(f.student.client.collection('speech_ballots').delete(id)).rejects.toMatchObject({
+    status: 404,
+  });
+  const context = await browser.newContext({
+    colorScheme: 'dark',
+    viewport: page.viewportSize() ?? { width: 1280, height: 720 },
+  });
+  const peerPage = await context.newPage();
+  await enter(peerPage, f.partner.client);
+  await peerPage.getByRole('button', { name: /Peer practice speech/ }).click();
+  await expect(peerPage.getByText('Clear examples. Pause between ideas.')).toBeVisible();
+  await expect(peerPage.getByText('Submitted speech ballots are final.')).toBeVisible();
+  await screenshot(peerPage, 'peer-feedback', info.project.name);
+  await context.close();
+});
+
+test('student cannot judge themselves or a Duo including themselves, but can manage their own peer draft', async () => {
+  const f = await fixture();
+  const data = { judge: f.student.record.id, speakers: [f.partner.record.id], event: 'impromptu' };
+  const draft = await f.student.client.collection('speech_ballots').create(data);
+  await f.student.client.collection('speech_ballots').update(draft.id, { title: 'Peer draft' });
+  await expect(
+    f.student.client.collection('speech_ballots').update(draft.id, { judge: f.partner.record.id }),
+  ).rejects.toMatchObject({ status: 404 });
+  for (const speakers of [[f.student.record.id], [f.student.record.id, f.partner.record.id]]) {
+    await expect(
+      f.student.client.collection('speech_ballots').create({ ...data, event: 'duo', speakers }),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      f.student.client.collection('speech_ballots').update(draft.id, { event: 'duo', speakers }),
+    ).rejects.toMatchObject({ status: 400 });
+  }
+  await f.student.client.collection('speech_ballots').delete(draft.id);
+  await expect(
+    f.student.client.collection('speech_ballots').getOne(draft.id),
+  ).rejects.toMatchObject({ status: 404 });
+  for (const restriction of [
+    { approved: false },
+    { approved: true, archived: true },
+    { archived: false, verified: false },
+  ]) {
+    await f.admin.collection('users').update(f.student.record.id, restriction);
+    await expect(f.student.client.collection('speech_ballots').create(data)).rejects.toMatchObject({
+      status: 400,
+    });
+  }
 });

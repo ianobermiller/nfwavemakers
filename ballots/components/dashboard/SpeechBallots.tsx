@@ -14,16 +14,14 @@ export function SpeechBallots({ role }: { role: Role }): React.JSX.Element {
     <section aria-label="Speech Ballots" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Heading>Speech Ballots</Heading>
-        {role !== 'student' && (
-          <Button size="md" onClick={() => navigate('speech/new')}>
-            Judge a speech
-          </Button>
-        )}
+        <Button size="md" onClick={() => navigate('speech/new')}>
+          Judge a speech
+        </Button>
       </div>
       {ballots.length === 0 && (
         <Muted>
           {role === 'student'
-            ? 'Your submitted speech ballots will appear here.'
+            ? 'Give a peer feedback with a speech ballot. Ballots you write and feedback you receive will appear here.'
             : 'Open a blank speech ballot for any speech. No admin setup needed.'}
         </Muted>
       )}

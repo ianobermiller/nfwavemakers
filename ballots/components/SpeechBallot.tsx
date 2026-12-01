@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import type { Role } from '../types.ts';
 import { z } from 'zod';
 import { PageLayout } from '@/site/PageLayout.tsx';
 import { navigate } from '@/hooks/useHashRoute.ts';
@@ -7,7 +6,6 @@ import { useSpeechBallot, useUsers } from '../hooks/data.ts';
 import { saveSpeechBallot, type SpeechBallot as SavedSpeechBallot } from '../data/speeches.ts';
 import { createRecordId, errorMessage } from '../data/pocketbase.ts';
 import { formatLocalYmd } from '../lib/dates.ts';
-import { compareByLastName } from '../utils/format.ts';
 import {
   emptySpeechDraft,
   SPEECH_EVENTS,
@@ -20,6 +18,7 @@ import {
   speechSubmissionError,
   type SpeechDraft,
 } from '../lib/speech.ts';
+import { StudentPicker } from './StudentPicker.tsx';
 import { BackLink } from './BackLink.tsx';
 import { Button } from './ui/Button.tsx';
 import { Card } from './ui/Card.tsx';
@@ -34,19 +33,11 @@ import { Textarea } from './ui/Textarea.tsx';
 export function SpeechBallot({
   ballotId,
   userId,
-  role,
 }: {
   ballotId: string;
   userId: string;
-  role: Role;
 }): React.JSX.Element {
   if (ballotId === 'new') {
-    if (role !== 'parent' && role !== 'admin')
-      return (
-        <PageLayout>
-          <FieldError>Only parents and judges can create speech ballots.</FieldError>
-        </PageLayout>
-      );
     return <SpeechEditor key={`new:${userId}`} userId={userId} />;
   }
   return <ExistingSpeech key={ballotId} ballotId={ballotId} userId={userId} />;
@@ -143,9 +134,10 @@ function SpeechEditor({
   const [error, setError] = useState('');
   const [storageError, setStorageError] = useState(false);
   const users = usersLive.read();
-  const students = users
-    .filter((u) => u.role === 'student' && (!u.archived || draft.speakers.includes(u.id)))
-    .sort(compareByLastName);
+  const students = users.filter(
+    (u) =>
+      u.role === 'student' && u.id !== userId && (!u.archived || draft.speakers.includes(u.id)),
+  );
   const event = draft.event ? SPEECH_EVENTS[draft.event] : null;
   const criteria = draft.event ? speechCriteria(draft.event) : [];
 
@@ -245,28 +237,23 @@ function SpeechEditor({
               />
             </label>
             {Array.from({ length: draft.event === 'duo' ? 2 : 1 }, (_, index) => (
-              <label key={index} className="flex flex-col gap-1 font-semibold">
-                {draft.event === 'duo' ? `Student ${index + 1}` : 'Student'}
-                <Select
+              <div key={index} className="flex flex-col gap-1">
+                <label htmlFor={`speech-student-${index}`} className="font-semibold">
+                  {draft.event === 'duo' ? `Student ${index + 1}` : 'Student'}
+                </label>
+                <StudentPicker
+                  id={`speech-student-${index}`}
                   value={draft.speakers[index] ?? ''}
-                  onChange={(e) => {
+                  students={students.filter(
+                    (student) => !draft.speakers.some((id, i) => i !== index && id === student.id),
+                  )}
+                  onChange={(id) => {
                     const speakers = [...draft.speakers];
-                    speakers[index] = e.target.value;
+                    speakers[index] = id;
                     update({ speakers });
                   }}
-                >
-                  <option value="">Choose a student…</option>
-                  {students.map((student) => (
-                    <option
-                      key={student.id}
-                      value={student.id}
-                      disabled={draft.speakers.some((id, i) => i !== index && id === student.id)}
-                    >
-                      {student.name ?? student.id}
-                    </option>
-                  ))}
-                </Select>
-              </label>
+                />
+              </div>
             ))}
             <FieldLabel label="Speech title or drawn topic" optional className="sm:col-span-2">
               <Input
