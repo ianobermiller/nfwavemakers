@@ -66,6 +66,8 @@ for (const role of ['admin', 'student', 'judge'] as const) {
         await link.click();
         await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible();
         await expect(link).toHaveAttribute('aria-current', 'page');
+        await expect(page.getByRole('link', { name: /^←/ })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: /^←/ })).toHaveCount(0);
         await page.screenshot({
           path: `/tmp/nfw-arxc-${label}-${info.project.name}.png`,
           animations: 'disabled',
@@ -82,13 +84,15 @@ for (const role of ['admin', 'student', 'judge'] as const) {
           'aria-current',
           'page',
         );
+        await expect(page.getByRole('link', { name: /^←/ })).toHaveCount(0);
+        await expect(page.getByRole('button', { name: /^←/ })).toHaveCount(0);
         await page.screenshot({
           path: `/tmp/nfw-arxc-${state}-${info.project.name}.png`,
           animations: 'disabled',
           scale: 'css',
         });
       }
-      await page.getByRole('link', { name: '← My judging', exact: true }).click();
+      await page.goto('/ballots');
       await expect(
         page.getByRole('heading', { name: 'Debate Ballots', exact: true }),
       ).toBeVisible();

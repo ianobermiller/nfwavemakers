@@ -48,15 +48,6 @@ export function AdminNavigation({
           </a>
         ))}
       </nav>
-      {current && (
-        <a
-          href="/ballots"
-          onClick={(event) => follow(event, 'ballots')}
-          className="mt-4 inline-block text-sm font-medium text-nf-blue hover:underline dark:text-nf-blue-d"
-        >
-          ← My judging
-        </a>
-      )}
     </div>
   );
 }

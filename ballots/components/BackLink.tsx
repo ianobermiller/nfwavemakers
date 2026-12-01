@@ -1,3 +1,4 @@
+import { useAppUser } from '../hooks/auth.tsx';
 import { navigate } from '@/hooks/useHashRoute.ts';
 
 interface Props {
@@ -7,7 +8,9 @@ interface Props {
 }
 
 /** Returns to the previous in-app screen, or `to` when the URL was opened directly. */
-export function BackLink({ to, label }: Props): React.JSX.Element {
+export function BackLink({ to, label }: Props): React.JSX.Element | null {
+  const user = useAppUser();
+  if (user?.role === 'admin') return null;
   return (
     <button
       type="button"
