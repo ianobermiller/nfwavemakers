@@ -18,7 +18,8 @@
     "seed:test": "node --env-file-if-exists=.env --env-file-if-exists=.env.local ballots/scripts/seed-test-accounts.mjs",
     "seed:lessons": "node --env-file-if-exists=.env --env-file-if-exists=.env.local ballots/scripts/seed-lessons.mjs",
     "deploy:hooks": "node ballots/scripts/deploy-hooks.mjs",
-    "pages:deploy": "npm run build && wrangler pages deploy _site --project-name nfwavemakers",
+    "test:hosting": "npm run build && node --test scripts/pages-worker.test.mjs",
+    "pages:deploy": "npm run test:hosting && wrangler pages deploy _site --project-name nfwavemakers",
     "worktree:new": "node scripts/worktree-new.mjs",
     "worktree:merge": "node scripts/worktree-merge.mjs",
     "worktree:done": "node scripts/worktree-done.mjs"

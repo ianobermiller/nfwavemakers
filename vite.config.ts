@@ -30,7 +30,22 @@ const worker = `export default {
       url.hostname = "nfwavemakers.com";
       return Response.redirect(url.toString(), 301);
     }
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    const isHtml = response.headers.get("Content-Type")?.split(";")[0].trim() === "text/html";
+    // Pages falls back to index.html for missing files, including old chunks.
+    // Never let that HTML become a successful, cacheable module response.
+    if (url.pathname.startsWith("/assets/") && isHtml) {
+      return new Response(request.method === "HEAD" ? null : "Not found", {
+        status: 404,
+        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    }
+    if (isHtml || response.status >= 400) {
+      const uncached = new Response(response.body, response);
+      uncached.headers.set("Cache-Control", "no-store");
+      return uncached;
+    }
+    return response;
   },
 };
 `;
