@@ -81,7 +81,10 @@ export function BallotCardDetails({
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-slate-200 pt-3 text-xs font-normal text-slate-500 dark:border-slate-700 dark:text-slate-400">
           {judgeNames.length > 0 && (
             <span>
-              Judge{judgeNames.length === 1 ? '' : 's'}: {judgeNames.join(', ')}
+              <span>Judge{judgeNames.length === 1 ? '' : 's'}:</span>{' '}
+              <span className="font-medium text-slate-700 dark:text-slate-200">
+                {judgeNames.join(', ')}
+              </span>
             </span>
           )}
           {result != null && <span>{result}</span>}

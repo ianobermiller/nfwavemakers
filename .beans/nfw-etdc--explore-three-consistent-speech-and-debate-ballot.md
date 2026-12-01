@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-01T21:44:32Z
-updated_at: 2026-12-01T23:23:55Z
+updated_at: 2026-12-01T23:29:00Z
 ---
 
 Create a throwaway dark-mode comparison of three speech/debate ballot card designs. Capture screenshots for selection; do not change production cards.
@@ -37,3 +37,9 @@ Production verification complete: final npm run build and npm run check passed. 
 Reduced the shared speech/debate speaker avatars from 32px to 20px and reduced their stack overlap from 8px to 4px. Kept speaker names prominent. Captured real dark-mode speech and debate card screenshots at desktop and mobile widths; build and code checks pass.
 
 Avatar refinement verification complete: build and code checks passed; full end-to-end suite finished with 113 passed, 9 skipped, and 3 passing on retry. Inspected dark-mode desktop/mobile screenshots for both card types. Removed the temporary capture scenario.
+
+## Judge typography refinement
+
+Separated the Judge/Judges label from the names in the shared card footer. The label retains its muted treatment; names now use medium weight and stronger slate contrast in light and dark themes. Verified dark-mode screenshots for speech and debate cards at desktop/mobile widths. Build and code checks pass.
+
+Judge typography verification complete: build and code checks passed; end-to-end suite finished with 116 passed and 9 skipped. Removed the temporary capture scenario. Screenshots: /tmp/ballot-card-designs/judge-speech-chromium.png and judge-debate-chromium.png, with matching mobile captures.
