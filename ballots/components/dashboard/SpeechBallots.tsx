@@ -11,9 +11,9 @@ export function SpeechBallots({ role }: { role: Role }): React.JSX.Element {
   const live = useSpeechBallots();
   const ballots = live.read();
   return (
-    <section aria-label="Speech ballots" className="flex flex-col gap-3">
+    <section aria-label="Speech Ballots" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Heading>Speech ballots</Heading>
+        <Heading>Speech Ballots</Heading>
         {role !== 'student' && (
           <Button size="md" onClick={() => navigate('speech/new')}>
             Judge a speech
@@ -23,8 +23,8 @@ export function SpeechBallots({ role }: { role: Role }): React.JSX.Element {
       {ballots.length === 0 && (
         <Muted>
           {role === 'student'
-            ? 'Your submitted speech feedback will appear here.'
-            : 'Open a blank ballot for any speech. No admin setup needed.'}
+            ? 'Your submitted speech ballots will appear here.'
+            : 'Open a blank speech ballot for any speech. No admin setup needed.'}
         </Muted>
       )}
       {ballots.map((ballot) => (

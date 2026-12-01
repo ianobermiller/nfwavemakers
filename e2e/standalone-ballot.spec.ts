@@ -52,7 +52,9 @@ test('parent uses last-resort entry, resumes a draft, and submits without a deba
     if (await notNow.isVisible()) await notNow.click();
     await page.goto('/dashboard');
     await expect(page.getByText('No debates assigned yet.', { exact: false })).toBeVisible();
-    const entry = page.getByRole('button', { name: 'Add ballot without a debate' });
+    const entry = page.getByRole('button', {
+      name: 'Add debate ballot without a scheduled debate',
+    });
     await expect(entry).toBeHidden();
     const shot = async (state: string) => {
       await page.evaluate(() => window.scrollTo(0, 0));
@@ -66,9 +68,13 @@ test('parent uses last-resort entry, resumes a draft, and submits without a deba
     await expect(page.getByText('As a last resort,', { exact: false })).toBeVisible();
     await shot('fallback');
     await entry.click();
-    await expect(page.getByRole('heading', { name: 'Ballot without a debate' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Debate Ballot without a scheduled debate' }),
+    ).toBeVisible();
     await expect(page.getByText('Last resort:', { exact: false })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Submit Ballot', exact: true })).toBeDisabled();
+    await expect(
+      page.getByRole('button', { name: 'Submit Debate Ballot', exact: true }),
+    ).toBeDisabled();
     await shot('form');
     for (const [seat, name] of [
       ['aff1', affName],
@@ -83,7 +89,7 @@ test('parent uses last-resort entry, resumes a draft, and submits without a deba
     await page
       .getByPlaceholder('Reason for decision…')
       .fill('Standalone feedback survives reload.');
-    await expect(page.getByLabel('Ballot save status')).toHaveText('Saved');
+    await expect(page.getByLabel('Debate ballot save status')).toHaveText('Saved');
     await page.reload();
     await expect(page.getByPlaceholder('Reason for decision…')).toHaveValue(
       'Standalone feedback survives reload.',
@@ -94,9 +100,11 @@ test('parent uses last-resort entry, resumes a draft, and submits without a deba
       await group.locator('label').nth(3).click();
     }
     await page.getByRole('button', { name: 'Auto-rank by points' }).click();
-    await expect(page.getByRole('button', { name: 'Submit Ballot', exact: true })).toBeEnabled();
+    await expect(
+      page.getByRole('button', { name: 'Submit Debate Ballot', exact: true }),
+    ).toBeEnabled();
     await shot('ready');
-    await page.getByRole('button', { name: 'Submit Ballot', exact: true }).click();
+    await page.getByRole('button', { name: 'Submit Debate Ballot', exact: true }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     const ballot = await db
       .collection('ballots')

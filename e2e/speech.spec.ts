@@ -124,7 +124,7 @@ test('judge starts a blank speech, recovers and saves a draft, submits, and stud
   await enter(studentPage, f.student.client);
   await expect(studentPage.getByRole('button', { name: 'Judge a speech' })).toHaveCount(0);
   await studentPage.getByRole('button', { name: /Protecting our local waterways/ }).click();
-  await expect(studentPage.getByText('Submitted ballots are final.')).toBeVisible();
+  await expect(studentPage.getByText('Submitted speech ballots are final.')).toBeVisible();
   await expect(studentPage.getByText(/Your opening story drew me in/)).toBeVisible();
   await screenshot(studentPage, 'feedback', info.project.name);
   await context.close();

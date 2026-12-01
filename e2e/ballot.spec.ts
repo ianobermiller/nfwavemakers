@@ -144,7 +144,9 @@ test.describe('Judge ballot view', () => {
     await page.goto(`/dashboard`);
 
     await waitForLoaded(page, async () => {
-      await expect(page.getByText('Submitted Ballots')).toBeVisible({ timeout: 2_000 });
+      await expect(page.getByRole('heading', { name: 'Debate Ballots', exact: true })).toBeVisible({
+        timeout: 2_000,
+      });
       const seeded = page.locator(`[id="history-ballot-${process.env['E2E_BALLOT_ID']}"]`);
       const more = page.getByRole('button', { name: 'Load more', exact: true });
       if (!(await seeded.isVisible()) && (await more.isVisible())) await more.click();
@@ -169,8 +171,12 @@ test.describe('Judge ballot view', () => {
     });
 
     await expect(page.locator('input[type="radio"]')).not.toBeVisible();
-    await expect(page.locator('button:has-text("Submit Ballot")')).not.toBeVisible();
+    await expect(page.locator('button:has-text("Submit Debate Ballot")')).not.toBeVisible();
     await expect(page.locator("text=You don't have access")).not.toBeVisible();
+    await page.screenshot({
+      path: `/tmp/nfw-7qd5-debate-ballot-${test.info().project.name}.png`,
+      fullPage: true,
+    });
   });
 });
 
@@ -183,7 +189,7 @@ test.describe('Student ballot view', () => {
     await page.goto(`/dashboard`);
 
     await waitForLoaded(page, async () => {
-      await expect(page.getByText('My Feedback')).toBeVisible({ timeout: 2_000 });
+      await expect(page.getByText('Debate Ballots')).toBeVisible({ timeout: 2_000 });
       await expect(page.getByRole('button').filter({ hasText: 'Judge: Bob Judge' })).toBeVisible({
         timeout: 2_000,
       });

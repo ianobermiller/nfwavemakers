@@ -153,7 +153,9 @@ test('locked editor loads archived team members and avatars without a directory 
     await firstSpeaker
       .getByPlaceholder('Notes…')
       .fill('Keep archived speaker feedback through team changes.');
-    await expect(page.getByRole('status', { name: 'Ballot save status' })).toHaveText('Saved');
+    await expect(page.getByRole('status', { name: 'Debate ballot save status' })).toHaveText(
+      'Saved',
+    );
     await pb
       .collection('debates')
       .update(data.debate.id, { aff_team: [data.students[0]!.id, data.students[4]!.id] });
@@ -163,7 +165,9 @@ test('locked editor loads archived team members and avatars without a directory 
     );
     await pb.collection('users').update(data.students[0]!.id, { name: 'Archived Speaker Renamed' });
     await expect(page.locator('#speaker-aff1')).toHaveValue('Archived Speaker Renamed');
-    await expect(page.getByRole('status', { name: 'Ballot save status' })).toHaveText('Saved');
+    await expect(page.getByRole('status', { name: 'Debate ballot save status' })).toHaveText(
+      'Saved',
+    );
     expect(directoryRequests).toHaveLength(0);
     await firstSpeaker.scrollIntoViewIfNeeded();
     await page.screenshot({

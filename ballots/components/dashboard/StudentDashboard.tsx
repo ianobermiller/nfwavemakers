@@ -13,9 +13,9 @@ export function StudentDashboard({ userId: _userId }: { userId: string }): React
 
   return (
     <div>
-      <Heading>My Feedback</Heading>
+      <Heading>Debate Ballots</Heading>
       {history.state.status === 'ready' && groups.length === 0 && (
-        <EmptyState>No submitted ballots yet.</EmptyState>
+        <EmptyState>No submitted debate ballots yet.</EmptyState>
       )}
       <div className="flex flex-col gap-3">
         {groups.map((group) => {

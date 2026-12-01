@@ -26,9 +26,9 @@ import { Button } from './ui/Button.tsx';
 
 type TabView = 'debate' | 'student' | 'stranded';
 const TAB_TITLE: Record<TabView, string> = {
-  debate: 'All Ballots',
-  student: 'All Ballots — By Student',
-  stranded: 'All Ballots — Stranded',
+  debate: 'All Debate Ballots',
+  student: 'All Debate Ballots — By Student',
+  stranded: 'All Debate Ballots — Stranded',
 };
 
 export function AdminBallots(): React.JSX.Element {
@@ -36,8 +36,10 @@ export function AdminBallots(): React.JSX.Element {
   return (
     <PageLayout title={TAB_TITLE[view]}>
       <BackLink to="dashboard" label="Dashboard" />
-      <h1 className="mb-4 text-lg font-bold text-slate-800 dark:text-slate-100">All Ballots</h1>
-      <div className="flex gap-2 mb-5" role="group" aria-label="Group ballots">
+      <h1 className="mb-4 text-lg font-bold text-slate-800 dark:text-slate-100">
+        All Debate Ballots
+      </h1>
+      <div className="flex gap-2 mb-5" role="group" aria-label="Group debate ballots">
         {(['debate', 'student', 'stranded'] as const).map((tab) => (
           <Button
             key={tab}
@@ -68,7 +70,7 @@ function QueryContent<T>({
   if (state.status === 'loading')
     return (
       <p role="status" className="py-4 text-sm text-slate-500 dark:text-slate-400">
-        Loading ballots…
+        Loading debate ballots…
       </p>
     );
   const error = state.error && (
@@ -224,7 +226,9 @@ function ByStudent(): React.JSX.Element {
     <QueryContent query={query} errorAfter>
       {(data) => (
         <>
-          {data.items.length === 0 && !data.hasMore && <Empty>No submitted ballots yet.</Empty>}
+          {data.items.length === 0 && !data.hasMore && (
+            <Empty>No submitted debate ballots yet.</Empty>
+          )}
           <div className="flex flex-col gap-3">
             {data.items.map(({ student, debateCount }) => {
               const isOpen = expanded === student.id;
@@ -322,7 +326,7 @@ function DetailPage({
     <QueryContent query={query}>
       {(data) => (
         <>
-          {data.items.length === 0 && <Empty>No submitted ballots yet.</Empty>}
+          {data.items.length === 0 && <Empty>No submitted debate ballots yet.</Empty>}
           <div className="flex flex-col gap-5">
             {data.items.map((ballot) =>
               kind === 'debate' ? (
@@ -344,7 +348,12 @@ function DetailPage({
               ),
             )}
           </div>
-          <Pagination page={page} hasMore={data.hasMore} setPage={setPage} label="Feedback pages" />
+          <Pagination
+            page={page}
+            hasMore={data.hasMore}
+            setPage={setPage}
+            label="Debate ballot pages"
+          />
         </>
       )}
     </QueryContent>
@@ -385,7 +394,7 @@ function StrandedPage({
       {(data: ResultPage<Ballot>) => (
         <>
           {data.items.length === 0 && pendingDeletes.size === 0 && (
-            <Empty>No stranded ballots.</Empty>
+            <Empty>No stranded debate ballots.</Empty>
           )}
           <div className="flex flex-col gap-3">
             {[...pendingDeletes.values()].map((pending) => (

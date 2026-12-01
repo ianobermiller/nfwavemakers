@@ -182,7 +182,7 @@ test('cold admin and lesson routes load their own screens and retain titles', as
   await signIn(page, 'ADMIN');
   for (const [path, title] of [
     ['/admin', 'Manage Debates'],
-    ['/admin-ballots', 'All Ballots'],
+    ['/admin-ballots', 'All Debate Ballots'],
     ['/admin-users', 'Manage Users'],
     ['/lessons', 'Lessons'],
     ['/lessons/2026/1', 'Lesson 1: Finding Your Voice'],
@@ -217,7 +217,7 @@ test('member and sign-in gates do not download unauthorized screen modules', asy
   await signIn(page, 'STUDENT');
   await page.goto('/admin-users');
   await expect(page).toHaveTitle('Ballots — North Florida Wavemakers');
-  await expect(page.getByRole('heading', { name: 'My Feedback', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Debate Ballots', exact: true })).toBeVisible();
   expect(scripts).not.toContain(modulePath('ballots/components/AdminUsers.tsx'));
   await page.screenshot({
     path: `/tmp/nfw-fs3x-member-${testInfo.project.name}.png`,

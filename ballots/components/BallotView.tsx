@@ -27,17 +27,19 @@ export function BallotView({ ballotId, currentUserId }: Props): React.JSX.Elemen
 
   if (!ballot) {
     return (
-      <PageLayout title="Ballot">
+      <PageLayout title="Debate Ballot">
         <BackLink to="dashboard" label="Dashboard" />
-        <p className="text-slate-500 dark:text-slate-400 text-sm">Ballot not found.</p>
+        <p className="text-slate-500 dark:text-slate-400 text-sm">Debate ballot not found.</p>
       </PageLayout>
     );
   }
   if (!ballot.submittedAt) {
     return (
-      <PageLayout title="Ballot">
+      <PageLayout title="Debate Ballot">
         <BackLink to="dashboard" label="Dashboard" />
-        <p className="text-slate-500 dark:text-slate-400 text-sm">Ballot not yet submitted.</p>
+        <p className="text-slate-500 dark:text-slate-400 text-sm">
+          Debate ballot not yet submitted.
+        </p>
       </PageLayout>
     );
   }
@@ -67,10 +69,10 @@ export function BallotView({ ballotId, currentUserId }: Props): React.JSX.Elemen
     )
   ) {
     return (
-      <PageLayout title="Ballot">
+      <PageLayout title="Debate Ballot">
         <BackLink to="dashboard" label="Dashboard" />
         <p className="text-slate-500 dark:text-slate-400 text-sm">
-          You don't have access to this ballot.
+          You don't have access to this debate ballot.
         </p>
       </PageLayout>
     );
@@ -85,8 +87,8 @@ export function BallotView({ ballotId, currentUserId }: Props): React.JSX.Elemen
   }
 
   const title = debate?.date
-    ? `Ballot — ${debate.date}${debate.room ? `, ${debate.room}` : ''}`
-    : 'Ballot';
+    ? `Debate Ballot — ${debate.date}${debate.room ? `, ${debate.room}` : ''}`
+    : 'Debate Ballot';
 
   return (
     <PageLayout title={title}>

@@ -371,8 +371,10 @@ test('history initial errors retry and empty state renders in dark mode', async 
       route.fulfill({ json: { page: 1, perPage: 21, totalItems: -1, totalPages: -1, items: [] } }),
     );
     await page.reload();
-    await expect(page.getByText('No submitted ballots yet.', { exact: true })).toBeVisible();
-    await page.getByText('No submitted ballots yet.', { exact: true }).scrollIntoViewIfNeeded();
+    await expect(page.getByText('No submitted debate ballots yet.', { exact: true })).toBeVisible();
+    await page
+      .getByText('No submitted debate ballots yet.', { exact: true })
+      .scrollIntoViewIfNeeded();
     await shot(page, `student-empty-${info.project.name}`);
   } finally {
     await data.cleanup();

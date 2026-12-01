@@ -141,7 +141,7 @@ test('autosave writes changed records only and submits after the in-flight save'
   });
   try {
     await openEditor(page, data.debate.id);
-    const status = page.getByRole('status', { name: 'Ballot save status' });
+    const status = page.getByRole('status', { name: 'Debate ballot save status' });
     const decision = page.getByPlaceholder('Reason for decision…');
     await expect(status).toHaveText('Saved');
     await decision.fill('Decision only');
@@ -193,7 +193,7 @@ test('autosave writes changed records only and submits after the in-flight save'
     });
     await decision.fill('Latest edit before submitting');
     const beforeSubmission = batches.length;
-    await page.getByRole('button', { name: 'Submit Ballot', exact: true }).click();
+    await page.getByRole('button', { name: 'Submit Debate Ballot', exact: true }).click();
     await expect(page.getByRole('button', { name: 'Submitting…', exact: true })).toBeDisabled();
     await expect(decision).toBeDisabled();
     expect(batches).toHaveLength(beforeSubmission);
@@ -237,7 +237,7 @@ test('a lost creation response retries the same upsert IDs without remounting or
   });
   try {
     await openEditor(page, data.debate.id);
-    const status = page.getByRole('status', { name: 'Ballot save status' });
+    const status = page.getByRole('status', { name: 'Debate ballot save status' });
     await page.getByPlaceholder('Reason for decision…').fill('Recoverable new draft');
     await expect(status).toContainText("Couldn't sync");
     await expect(page.getByPlaceholder('Reason for decision…')).toHaveValue(

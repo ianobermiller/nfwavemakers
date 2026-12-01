@@ -26,7 +26,9 @@ async function signIn(page: Page) {
   const notNow = page.getByRole('button', { name: 'Not now' });
   if (await notNow.isVisible()) await notNow.click();
   await page.goto('/admin-ballots');
-  await expect(page.getByRole('heading', { name: 'All Ballots', exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'All Debate Ballots', exact: true }),
+  ).toBeVisible();
 }
 
 test('admin summaries paginate without fetching feedback until expanded', async ({
@@ -387,7 +389,7 @@ test('expanded feedback paginates and stranded ballot deletion can be undone', a
     await row.click();
     await expect(page.getByText(`Decision ${suffix} 20`, { exact: true })).toBeVisible();
     await expect(page.getByText(`Decision ${suffix} 0`, { exact: true })).toHaveCount(0);
-    const feedbackNav = page.getByRole('navigation', { name: 'Feedback pages' });
+    const feedbackNav = page.getByRole('navigation', { name: 'Debate ballot pages' });
     await feedbackNav.getByRole('button', { name: 'Next' }).click();
     await expect(page.getByText(`Decision ${suffix} 0`, { exact: true })).toBeVisible();
     await expect(page.getByText(`Decision ${suffix} 20`, { exact: true })).toHaveCount(0);

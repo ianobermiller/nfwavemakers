@@ -98,7 +98,7 @@ test('judges choose and change order without moving feedback between students', 
   }
   const aliceCard = page.locator('div.rounded-xl').filter({ has: page.locator('#speaker-aff1') });
   await aliceCard.getByPlaceholder('Notes…').fill('Alice: clear evidence');
-  await expect(page.getByRole('button', { name: 'Submit Ballot' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Submit Debate Ballot' })).toBeDisabled();
   await expect(page.getByText('Choose who speaks first for each team to submit.')).toBeVisible();
 
   await aff.getByText('Dana Partner', { exact: true }).click();
@@ -107,10 +107,10 @@ test('judges choose and change order without moving feedback between students', 
   const movedAlice = page.locator('div.rounded-xl').filter({ has: page.locator('#speaker-aff2') });
   await expect(movedAlice.getByPlaceholder('Notes…')).toHaveValue('Alice: clear evidence');
   await expect(movedAlice.getByRole('combobox').last()).toHaveValue('1');
-  await expect(page.getByRole('button', { name: 'Submit Ballot' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Submit Debate Ballot' })).toBeDisabled();
   await neg.getByText('Eli Debater', { exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Submit Ballot' })).toBeEnabled();
-  await expect(page.getByRole('status', { name: 'Ballot save status' })).toHaveText('Saved');
+  await expect(page.getByRole('button', { name: 'Submit Debate Ballot' })).toBeEnabled();
+  await expect(page.getByRole('status', { name: 'Debate ballot save status' })).toHaveText('Saved');
 
   await page.reload();
   await expect(aff.getByRole('radio', { name: 'Dana Partner' })).toBeChecked();
@@ -126,12 +126,12 @@ test('judges choose and change order without moving feedback between students', 
   await expect(page.locator('#speaker-aff1')).toHaveValue('Alice Student');
   await expect(aliceCard.getByPlaceholder('Notes…')).toHaveValue('Alice: clear evidence');
   await expect(aliceCard.getByRole('combobox').last()).toHaveValue('1');
-  await expect(page.getByRole('status', { name: 'Ballot save status' })).toHaveText('Saved');
+  await expect(page.getByRole('status', { name: 'Debate ballot save status' })).toHaveText('Saved');
   await page.reload();
   await expect(aff.getByRole('radio', { name: 'Alice Student' })).toBeChecked();
   await expect(aliceCard.getByPlaceholder('Notes…')).toHaveValue('Alice: clear evidence');
-  await expect(page.getByRole('button', { name: 'Submit Ballot' })).toBeEnabled();
-  await page.getByRole('button', { name: 'Submit Ballot' }).click();
+  await expect(page.getByRole('button', { name: 'Submit Debate Ballot' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Submit Debate Ballot' }).click();
   await expect(page).toHaveURL(/dashboard/);
   const saved = await pb
     .collection('ballots')
@@ -180,6 +180,6 @@ test('Lincoln-Douglas needs no speaking-order choices', async ({ page }, testInf
       .last()
       .selectOption(String(index + 1));
   }
-  await expect(page.getByRole('button', { name: 'Submit Ballot' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Submit Debate Ballot' })).toBeEnabled();
   await page.screenshot({ path: `/tmp/nfw-dcd2-ld-${testInfo.project.name}.png`, fullPage: true });
 });

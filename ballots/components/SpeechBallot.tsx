@@ -64,11 +64,11 @@ function ExistingSpeech({
     return <SpeechEditor userId={userId} initial={ballot} />;
   const criteria = ballot.event ? speechCriteria(ballot.event) : [];
   return (
-    <PageLayout title="Speech feedback">
+    <PageLayout title="Speech Ballot">
       <BackLink to="ballots" label="Ballots" />
       <Card padding="md" className="flex flex-col gap-4">
         <div>
-          <Heading variant="page">{ballot.title || 'Speech feedback'}</Heading>
+          <Heading variant="page">{ballot.title || 'Speech Ballot'}</Heading>
           <Muted>
             {ballot.event ? SPEECH_EVENTS[ballot.event].label : 'Speech'} · {ballot.date} ·{' '}
             {ballot.submitted_at ? 'Submitted' : 'Draft'}
@@ -99,7 +99,7 @@ function ExistingSpeech({
         </dl>
         <Heading variant="card">Feedback</Heading>
         <p className="whitespace-pre-wrap">{ballot.notes || 'No feedback yet.'}</p>
-        {ballot.submitted_at && <StatusNote>Submitted ballots are final.</StatusNote>}
+        {ballot.submitted_at && <StatusNote>Submitted speech ballots are final.</StatusNote>}
       </Card>
     </PageLayout>
   );

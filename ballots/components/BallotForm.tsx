@@ -120,7 +120,9 @@ function BallotFormEditor({
         .some((later) => scoringTotal(draft.speakers[pos]) < scoringTotal(draft.speakers[later])),
     );
 
-  const title = debate ? `Judge — ${debate.date}, Room ${debate.room}` : 'Ballot without a debate';
+  const title = debate
+    ? `Judge a debate — ${debate.date}, Room ${debate.room}`
+    : 'Debate Ballot without a scheduled debate';
 
   return (
     <>
@@ -163,7 +165,7 @@ function BallotFormEditor({
                   : 'ml-auto bg-emerald-100 text-emerald-800 dark:bg-emerald-800 dark:text-emerald-100',
             )}
             role="status"
-            aria-label="Ballot save status"
+            aria-label="Debate ballot save status"
             aria-live="polite"
           >
             <span>{syncStatusMessage(draft.syncStatus)}</span>
@@ -185,7 +187,7 @@ function BallotFormEditor({
         {!debate && (
           <div className="mb-4 rounded-xl border border-slate-300 p-4 text-sm text-slate-600 dark:border-slate-600 dark:text-slate-300">
             <h1 className="mb-2 text-base font-semibold text-slate-800 dark:text-slate-100">
-              Ballot without a debate
+              Debate Ballot without a scheduled debate
             </h1>
             <p>
               Last resort: use this only when a club admin can’t create your debate in time. Select
@@ -348,7 +350,7 @@ function BallotFormEditor({
               disabled={!draft.canSubmit || draft.submitting}
               onClick={() => void draft.submit()}
             >
-              {draft.submitting ? 'Submitting…' : 'Submit Ballot'}
+              {draft.submitting ? 'Submitting…' : 'Submit Debate Ballot'}
             </button>
             {!draft.canSubmit && (
               <p className="text-xs text-slate-400 dark:text-slate-500">

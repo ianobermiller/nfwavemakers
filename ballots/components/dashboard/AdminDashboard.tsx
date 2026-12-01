@@ -12,8 +12,8 @@ export function AdminDashboard(): React.JSX.Element {
           <Muted>Create and edit debates, assign students and judges.</Muted>
         </Card>
         <Card as="button" interactive padding="lg" onClick={() => navigate('admin-ballots')}>
-          <Heading variant="card">All Ballots</Heading>
-          <Muted>Browse submitted ballots by debate or by student.</Muted>
+          <Heading variant="card">All Debate Ballots</Heading>
+          <Muted>Browse submitted debate ballots by debate or by student.</Muted>
         </Card>
         <Card as="button" interactive padding="lg" onClick={() => navigate('admin-users')}>
           <Heading variant="card">Manage Users</Heading>

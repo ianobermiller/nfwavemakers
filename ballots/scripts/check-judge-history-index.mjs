@@ -323,7 +323,7 @@ try {
       await page.locator('[id^="history-ballot-"]').first().waitFor();
       assert.equal(await page.locator('[id^="history-ballot-"]').count(), 20);
       await page
-        .getByRole('heading', { name: 'Your Submitted Ballots', exact: true })
+        .getByRole('heading', { name: 'Debate Ballots', exact: true })
         .scrollIntoViewIfNeeded();
       await page.screenshot({
         path: '/private/tmp/nfw-o92a-judge-desktop.png',
@@ -332,7 +332,7 @@ try {
       });
       await page.setViewportSize({ width: 412, height: 839 });
       await page
-        .getByRole('heading', { name: 'Your Submitted Ballots', exact: true })
+        .getByRole('heading', { name: 'Debate Ballots', exact: true })
         .scrollIntoViewIfNeeded();
       await page.screenshot({
         path: '/private/tmp/nfw-o92a-judge-mobile.png',

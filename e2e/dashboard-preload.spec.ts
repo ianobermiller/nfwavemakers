@@ -28,7 +28,9 @@ for (const role of ['admin', 'student', 'judge'] as const) {
     const notNow = page.getByRole('button', { name: 'Not now' });
     if (await notNow.isVisible()) await notNow.click();
     if (role === 'student') {
-      await expect(page.getByRole('heading', { name: 'My Feedback', exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('heading', { name: 'Debate Ballots', exact: true }),
+      ).toBeVisible();
       expect(requests.some((url) => url.pathname.includes('/student_feedback_summaries/'))).toBe(
         true,
       );
@@ -37,7 +39,7 @@ for (const role of ['admin', 'student', 'judge'] as const) {
     } else {
       await expect(
         page.getByRole('heading', {
-          name: role === 'admin' ? 'Manage Debates' : 'Your Submitted Ballots',
+          name: role === 'admin' ? 'Manage Debates' : 'Debate Ballots',
           exact: true,
         }),
       ).toBeVisible();
