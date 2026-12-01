@@ -298,7 +298,10 @@ function SpeechEditor({
             <section className="flex flex-col gap-3" aria-label="Speech rubric">
               <div>
                 <Heading>Speech rubric</Heading>
-                <Muted>2026–27 NCFCA criteria · Choose a score from 1 to 5 for each.</Muted>
+                <Muted>
+                  2026–27 NCFCA criteria · Ratings are optional. Choose 1–5 for any you wish to
+                  score.
+                </Muted>
               </div>
               {criteria.map(({ key, label, guidance }) => (
                 <Card key={key} padding="md">

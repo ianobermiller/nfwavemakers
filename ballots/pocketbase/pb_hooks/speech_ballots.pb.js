@@ -19,17 +19,6 @@ onRecordValidate((e) => {
     if (!/^\d{1,3}:[0-5]\d$/.test(record.getString('duration')))
       throw new BadRequestError('Enter speech time as minutes:seconds.');
     if (!record.getString('notes').trim()) throw new BadRequestError('Add constructive feedback.');
-    const interpretation = ['duo', 'open', 'biblical-thematic'].includes(event);
-    const criteria = [
-      'content',
-      'organization',
-      'impact',
-      ...(interpretation ? ['characterization', 'blocking'] : ['vocal', 'physical']),
-    ];
-    for (const key of criteria) {
-      if (record.getInt(key) < 1 || record.getInt(key) > 5)
-        throw new BadRequestError('Score all five criteria from 1 to 5.');
-    }
   }
   e.next();
 }, 'speech_ballots');

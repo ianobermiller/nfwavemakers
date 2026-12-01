@@ -221,7 +221,5 @@ export function speechSubmissionError(draft: SpeechDraft): string | null {
   if (!/^\d{1,3}:[0-5]\d$/.test(draft.duration))
     return 'Enter the speech time as minutes:seconds (for example, 6:30).';
   if (!draft.notes.trim()) return 'Add encouraging, constructive feedback for the student.';
-  if (speechCriteria(draft.event).some(({ key }) => draft[key] < 1))
-    return 'Score all five criteria before submitting.';
   return null;
 }

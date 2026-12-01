@@ -51,11 +51,7 @@ async function enter(page: Page, client: PocketBase, path = '/ballots') {
 
 async function screenshot(page: Page, name: string, project: string) {
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({
-    path: `/private/tmp/nfw-0omp-${project}-${name}.png`,
-    fullPage: name.includes('feedback'),
-    scale: 'css',
-  });
+  await page.screenshot({ path: `/private/tmp/nfw-yvwf-${project}-${name}.png`, fullPage: true });
 }
 
 test('judge starts a blank speech, recovers and saves a draft, submits, and student reads feedback', async ({
@@ -98,29 +94,17 @@ test('judge starts a blank speech, recovers and saves a draft, submits, and stud
   });
   await page.reload();
   await expect(page.getByLabel('Speech event')).toHaveValue('persuasive');
-  await page.getByRole('button', { name: 'Submit speech ballot' }).click();
-  await expect(page.getByRole('alert')).toContainText('Score all five');
-  await screenshot(page, 'validation', info.project.name);
-  for (const category of [
-    'Content',
-    'Organization & Citations',
-    'Vocal Delivery',
-    'Physical Delivery',
-    'Impact',
-  ]) {
-    await page
-      .getByRole('group', { name: category, exact: true })
-      .getByRole('radio')
-      .nth(3)
-      .check();
-  }
-  await screenshot(page, 'platform', info.project.name);
+  await expect(page.getByText(/Ratings are optional/)).toBeVisible();
+  await screenshot(page, 'unrated', info.project.name);
   await page.getByRole('button', { name: 'Submit speech ballot' }).click();
   await expect(page).toHaveURL(/\/ballots$/);
   await expect(page.getByRole('button', { name: /Protecting our local waterways/ })).toBeVisible();
   await screenshot(page, 'history', info.project.name);
   const submitted = await f.student.client.collection('speech_ballots').getOne(id);
   expect(submitted['notes']).toContain('opening story');
+  for (const key of ['content', 'organization', 'vocal', 'physical', 'impact']) {
+    expect(submitted[key]).toBe(0);
+  }
   await expect(
     f.judge.client.collection('speech_ballots').update(id, { notes: 'Changed' }),
   ).rejects.toMatchObject({ status: 404 });
@@ -218,11 +202,6 @@ test('API rejects unauthorized writes and incomplete speech submissions', async 
   await expect(
     f.judge.client
       .collection('speech_ballots')
-      .update(ballot.id, { submitted_at: new Date().toISOString(), blocking: 0 }),
-  ).rejects.toMatchObject({ status: 400 });
-  await expect(
-    f.judge.client
-      .collection('speech_ballots')
       .update(ballot.id, { speakers: [f.judge.record.id] }),
   ).rejects.toMatchObject({ status: 400 });
   await expect(
@@ -230,6 +209,12 @@ test('API rejects unauthorized writes and incomplete speech submissions', async 
       .collection('speech_ballots')
       .update(ballot.id, { submitted_at: new Date().toISOString(), duration: '6:99' }),
   ).rejects.toMatchObject({ status: 400 });
+  const partial = await f.judge.client.collection('speech_ballots').update(ballot.id, {
+    submitted_at: new Date().toISOString(),
+    blocking: 0,
+  });
+  expect(partial['blocking']).toBe(0);
+  expect(partial['characterization']).toBe(4);
   const anonymous = new PocketBase(process.env['POCKETBASE_TEST_URL']);
   await expect(anonymous.collection('speech_ballots').getOne(ballot.id)).rejects.toMatchObject({
     status: 404,
