@@ -114,7 +114,15 @@ for (const role of ['admin', 'student', 'judge'] as const) {
       await expect(
         page.getByRole('heading', { name: 'Debate Ballots', exact: true }),
       ).toBeVisible();
-      await expect(nav.locator('[aria-current="page"]')).toHaveCount(0);
+      await expect(nav.getByRole('link').first()).toHaveText('My Judging');
+      const myJudging = nav.getByRole('link', { name: 'My Judging', exact: true });
+      await expect(myJudging).toHaveAttribute('aria-current', 'page');
+      await nav.getByRole('link', { name: 'Debates', exact: true }).click();
+      await expect(page.getByRole('heading', { name: 'Manage Debates', exact: true })).toBeVisible();
+      await myJudging.click();
+      await expect(page).toHaveURL(/\/dashboard$/);
+      await expect(page.getByRole('heading', { name: 'Your Debates', exact: true })).toBeVisible();
+      await expect(myJudging).toHaveAttribute('aria-current', 'page');
     }
   });
 }

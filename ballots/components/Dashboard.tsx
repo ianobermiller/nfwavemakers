@@ -15,7 +15,7 @@ interface Props {
 export function Dashboard({ userId, role }: Props): React.JSX.Element {
   preloadDashboard(role);
   return (
-    <PageLayout title="Ballots">
+    <PageLayout title="Ballots" adminSection="dashboard">
       <div className="flex flex-col gap-6">
         {role === 'admin' && <Heading variant="page">My judging</Heading>}
         <SpeechBallots role={role} />

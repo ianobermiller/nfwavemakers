@@ -3,9 +3,10 @@ import { cn } from 'cnfast';
 import { useAppUser } from '../hooks/auth.tsx';
 import { navigate } from '@/hooks/useHashRoute.ts';
 
-export type AdminSection = 'admin' | 'admin-ballots' | 'admin-users';
+export type AdminSection = 'dashboard' | 'admin' | 'admin-ballots' | 'admin-users';
 
 const ITEMS: { path: AdminSection; label: string }[] = [
+  { path: 'dashboard', label: 'My Judging' },
   { path: 'admin', label: 'Debates' },
   { path: 'admin-ballots', label: 'Ballots' },
   { path: 'admin-users', label: 'Users' },
@@ -38,7 +39,7 @@ export function AdminNavigation({
             aria-current={current === path ? 'page' : undefined}
             onClick={(event) => follow(event, path)}
             className={cn(
-              '-mb-px border-b-2 px-4 py-3 text-sm font-semibold no-underline hover:no-underline',
+              '-mb-px whitespace-nowrap border-b-2 px-3 py-3 text-sm font-semibold no-underline hover:no-underline sm:px-4',
               current === path
                 ? 'border-nf-blue text-nf-blue dark:border-nf-blue-d dark:text-nf-blue-d'
                 : 'border-transparent text-slate-500 hover:border-slate-300 hover:text-slate-800 dark:text-slate-400 dark:hover:border-slate-500 dark:hover:text-slate-100',
