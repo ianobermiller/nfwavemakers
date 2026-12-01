@@ -44,6 +44,10 @@ export default defineConfig({
   use: {
     baseURL,
     colorScheme: 'dark',
+    launchOptions: {
+      args: ['--no-default-browser-check', '--no-first-run'],
+      ignoreDefaultArgs: ['--make-default-browser'],
+    },
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },

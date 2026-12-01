@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-01T21:55:45Z
-updated_at: 2026-12-01T22:20:02Z
+updated_at: 2026-12-01T22:30:56Z
 ---
 
 Reduce full-suite wall time while preserving the real PocketBase, browser coverage, assertions, and test isolation.
@@ -40,3 +40,13 @@ Median wall time falls 45.6%, from 85.269s to 46.412s. PocketBase CPU sampling s
 One original-configuration run stalled during browser/worker startup and was interrupted at 223.480s (103 passed, 20 skipped); it is excluded from successful-run timing statistics. An early eight-worker trial retried the request-count test because it also observed a late sign-in dashboard request. The test correction above addresses that race. Running 40 copies concurrently also exposed an unscoped loading locator and cross-copy realtime fixture interference; the locator is corrected and the isolated repetitions pass. All five final full-suite runs pass without retries.
 
 Raw reports and the repeatable comparison harness are under `/tmp/nfw-jdqh-*`. To limit concurrency on a smaller machine, run `npm run test:e2e -- --workers=4`.
+
+
+## Browser focus follow-up
+
+- [x] Add explicit first-run/default-browser suppression and exclude --make-default-browser
+- [x] Verify actual browser launch arguments and the full suite
+
+Playwright launchOptions now explicitly pass --no-default-browser-check and --no-first-run for all projects, and ignoreDefaultArgs excludes --make-default-browser. Actual DEBUG=pw:browser launch commands were checked for these flags. Build, check, and the full e2e suite pass. Launch logs: /tmp/nfw-jdqh-launch-flags.log.
+
+The launch-flag verification run completed with 113 direct passes, one speech-flow test passing on retry, and nine expected skips. The initial speech-flow attempt timed out waiting for the Judge a speech button; this run does not establish zero-flake behavior. All 20 browser launches had both requested suppression flags and none had --make-default-browser.
