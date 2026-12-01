@@ -51,11 +51,29 @@ for (const role of ['admin', 'student', 'judge'] as const) {
     const nav = page.getByRole('navigation', { name: 'Administration', exact: true });
     await expect(nav).toHaveCount(role === 'admin' ? 1 : 0);
     await expect(page.getByRole('heading', { name: 'Manage Debates', exact: true })).toHaveCount(0);
+    if (role !== 'student') {
+      await expect(page.getByRole('heading', { name: 'Your Debates', exact: true })).toBeVisible();
+    }
     await page.screenshot({
       path: `/tmp/nfw-arxc-${role}-${info.project.name}.png`,
       animations: 'disabled',
       scale: 'css',
     });
+    if (role !== 'student') {
+      await page.getByText('Can’t find your debate?', { exact: true }).click();
+      await expect(
+        page.getByRole('button', {
+          name: 'Add debate ballot without a scheduled debate',
+          exact: true,
+        }),
+      ).toBeVisible();
+      await page.screenshot({
+        path: `/tmp/nfw-arxc-${role}-help-${info.project.name}.png`,
+        animations: 'disabled',
+        scale: 'css',
+      });
+      await page.getByText('Can’t find your debate?', { exact: true }).click();
+    }
     if (role === 'admin') {
       for (const { label, heading } of [
         { label: 'Debates', heading: 'Manage Debates' },
