@@ -8,7 +8,26 @@ const speechBallotSchema = speechDraftSchema.extend({
   submitted_at: z.string(),
   expand: z
     .object({
-      speakers: z.array(z.object({ id: z.string(), name: z.string() })).optional(),
+      speakers: z
+        .array(
+          z
+            .object({
+              id: z.string(),
+              name: z.string(),
+              avatar: z.string().optional(),
+            })
+            .transform((speaker) => ({
+              ...speaker,
+              avatarUrl: speaker.avatar
+                ? pb.files.getURL(
+                    { id: speaker.id, collectionName: collections.users },
+                    speaker.avatar,
+                    { thumb: '100x100' },
+                  )
+                : null,
+            })),
+        )
+        .optional(),
       judge: z.object({ name: z.string() }).optional(),
     })
     .optional(),

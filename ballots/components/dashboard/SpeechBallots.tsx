@@ -3,6 +3,7 @@ import { useSpeechBallots } from '../../hooks/data.ts';
 import { SPEECH_EVENTS } from '../../lib/speech.ts';
 import type { Role } from '../../types.ts';
 import { Card } from '../ui/Card.tsx';
+import { BallotCardDetails, BallotStatus, SpeakerAvatars } from '../BallotCardDetails.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Heading } from '../ui/Heading.tsx';
 import { Muted } from '../ui/Muted.tsx';
@@ -37,21 +38,25 @@ export function SpeechBallots({
           as="button"
           interactive
           padding="sm"
-          className="flex flex-col gap-1"
+          className="flex w-full px-5 py-4"
           onClick={() => navigate(`speech/${ballot.id}`)}
         >
-          <Heading as="span" variant="name">
-            {ballot.title || (ballot.event ? SPEECH_EVENTS[ballot.event].label : 'Untitled speech')}
-          </Heading>
-          <Muted as="span" size="xs">
-            {ballot.date || 'No date'} ·{' '}
-            {ballot.event ? SPEECH_EVENTS[ballot.event].label : 'Event not selected'} ·{' '}
-            {ballot.submitted_at ? 'Submitted' : 'Draft'}
-          </Muted>
-          <Muted as="span" size="xs">
-            {ballot.expand?.speakers?.map((s) => s.name).join(' & ') || 'Student not selected'} ·
-            Judge: {ballot.expand?.judge?.name ?? '—'}
-          </Muted>
+          <BallotCardDetails
+            date={ballot.date || 'No date'}
+            event={ballot.event ? SPEECH_EVENTS[ballot.event].label : 'Event not selected'}
+            badge={<BallotStatus submitted={Boolean(ballot.submitted_at)} />}
+            participants={
+              <>
+                <SpeakerAvatars members={ballot.expand?.speakers ?? []} />
+                <span className="min-w-0 break-words">
+                  {ballot.expand?.speakers?.map((speaker) => speaker.name).join(' & ') ||
+                    'Student not selected'}
+                </span>
+              </>
+            }
+            title={ballot.title || 'Untitled speech'}
+            judgeNames={[ballot.expand?.judge?.name ?? '—']}
+          />
         </Card>
       ))}
     </section>
