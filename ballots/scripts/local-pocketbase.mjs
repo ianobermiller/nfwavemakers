@@ -1,17 +1,16 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Serves a throwaway PocketBase for the e2e suite so tests never touch the
 // production instance. Builds the custom binary from this repo (passkeys +
-// JS hooks/migrations). Data sits beside pb_hooks and pb_migrations so the
-// process finds them without extra flags.
+// JS hooks/migrations). Each run owns its database, hooks links and process.
 const ballotsRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const repoRoot = join(ballotsRoot, '..');
 const sourceDir = join(repoRoot, 'pocketbase');
 const pocketbaseTree = join(ballotsRoot, 'pocketbase');
-const dataDir = join(pocketbaseTree, '.pb-test/pb_data');
 
 const port = process.argv.includes('--port')
   ? process.argv[process.argv.indexOf('--port') + 1]
@@ -23,7 +22,6 @@ function binaryPath() {
   if (process.env.POCKETBASE_BIN) return process.env.POCKETBASE_BIN;
 
   const built = join(sourceDir, 'pocketbase');
-  if (existsSync(built)) return built;
 
   if (!existsSync(join(sourceDir, 'go.mod'))) {
     throw new Error(
@@ -31,23 +29,21 @@ function binaryPath() {
     );
   }
 
+  // Always ask Go to build: an existing ignored binary can predate new routes.
+  // Go's build cache handles unchanged source and dependencies.
   const build = spawnSync('make', ['build'], { cwd: sourceDir, stdio: 'inherit' });
   if (build.status !== 0) throw new Error(`Building PocketBase in ${sourceDir} failed`);
   return built;
 }
 
 const binary = binaryPath();
-// Old test databases were populated by API schema replay without migration history.
-// Recreate that disposable data once when enabling the real migration runtime.
-if (!existsSync(join(dataDir, '..', 'pb_migrations'))) {
-  rmSync(dataDir, { recursive: true, force: true });
-}
+const testDir = mkdtempSync(join(tmpdir(), 'nfw-pocketbase-'));
+const dataDir = join(testDir, 'pb_data');
+process.on('exit', () => rmSync(testDir, { recursive: true, force: true }));
 mkdirSync(dataDir, { recursive: true });
-// The binary resolves hooks and migrations beside pb_data, inside .pb-test.
-// Link the source trees there so tests exercise the real migration runtime.
+// Link the source trees beside pb_data so tests exercise the real migration runtime.
 for (const directory of ['pb_hooks', 'pb_migrations']) {
-  const target = join(dataDir, '..', directory);
-  if (!existsSync(target)) symlinkSync(join(pocketbaseTree, directory), target, 'dir');
+  symlinkSync(join(pocketbaseTree, directory), join(testDir, directory), 'dir');
 }
 
 const superuser = spawnSync(binary, ['superuser', 'upsert', email, password, `--dir=${dataDir}`], {
@@ -71,3 +67,7 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => server.kill(signal));
 }
 server.on('exit', (code) => process.exit(code ?? 0));
+server.on('error', (error) => {
+  console.error('Could not start the local PocketBase:', error);
+  process.exit(1);
+});
