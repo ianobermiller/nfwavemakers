@@ -9,13 +9,13 @@ export function SpeakerAvatars({
 }): React.JSX.Element | null {
   if (members.length === 0) return null;
   return (
-    <span className="flex -space-x-2 shrink-0" aria-hidden="true">
+    <span className="flex -space-x-1 shrink-0" aria-hidden="true">
       {members.map((member) => (
         <Avatar
           key={member.id}
           name={member.name ?? member.id}
           imageURL={member.avatarUrl ?? undefined}
-          size="sm"
+          size="xs"
           className="ring-2 ring-white dark:ring-slate-800"
         />
       ))}

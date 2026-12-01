@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-01T21:44:32Z
-updated_at: 2026-12-01T22:12:28Z
+updated_at: 2026-12-01T23:23:55Z
 ---
 
 Create a throwaway dark-mode comparison of three speech/debate ballot card designs. Capture screenshots for selection; do not change production cards.
@@ -31,3 +31,9 @@ User selected the combined date-first and speaker-emphasized design and authoriz
 Applied the selected design to the real speech and debate cards through a shared BallotCardDetails component: prominent date, larger speaker names and avatars, title below speakers, and a muted judge footer. Submitted ballots have matching status badges; speech drafts retain their Draft status. Debate results, action menus, expansion controls, and navigation remain available. Speech speaker photos now use the existing expanded user records without additional data requests. Removed the superseded prototype board. Captured and visually inspected real dashboard screenshots in dark mode at desktop and mobile widths, covering submitted speech, Duo draft, empty draft, and submitted debate cards. Verified that the speech card opens its submitted feedback.
 
 Production verification complete: final npm run build and npm run check passed. Full end-to-end run passed with 114 tests and 9 skipped (including two temporary desktop/mobile capture scenarios, removed after screenshots). Screenshots: /tmp/ballot-card-designs/speech-chromium.png, debate-chromium.png, implemented-mobile.png. Implementation is committed in the bean workspace and has not been landed.
+
+## Avatar size refinement
+
+Reduced the shared speech/debate speaker avatars from 32px to 20px and reduced their stack overlap from 8px to 4px. Kept speaker names prominent. Captured real dark-mode speech and debate card screenshots at desktop and mobile widths; build and code checks pass.
+
+Avatar refinement verification complete: build and code checks passed; full end-to-end suite finished with 113 passed, 9 skipped, and 3 passing on retry. Inspected dark-mode desktop/mobile screenshots for both card types. Removed the temporary capture scenario.
