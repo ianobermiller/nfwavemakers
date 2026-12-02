@@ -164,6 +164,16 @@ export function AdminUsers(): React.JSX.Element {
   });
   const listedUsers = fuzzyRank(visibleUsers, query, (user) => [user.name ?? '', user.email ?? '']);
   const searching = query.trim().length > 0;
+  const showUserTypes = view === 'pending' || view === 'archived';
+  const showUserStatuses = listedUsers.some((user) => !user.emailVerified && !user.archived);
+  const showUserDetails = showUserTypes || view === 'student' || showUserStatuses;
+  const userDetailsHeading = showUserTypes
+    ? 'Type / Status'
+    : view === 'student'
+      ? showUserStatuses
+        ? 'Category / Status'
+        : 'Category'
+      : 'Status';
 
   async function toggleArchived(userId: string, archived: boolean): Promise<void> {
     setPendingId(userId);
@@ -225,7 +235,7 @@ export function AdminUsers(): React.JSX.Element {
         label="Users"
         columns={[
           { label: 'Name / Email' },
-          { label: 'Type / Status' },
+          ...(showUserDetails ? [{ label: userDetailsHeading }] : []),
           { label: 'Actions', className: 'w-10 max-sm:text-[0px]' },
         ]}
       >
@@ -241,72 +251,74 @@ export function AdminUsers(): React.JSX.Element {
               : undefined;
           return (
             <tr key={u.id} className={u.archived ? 'opacity-70' : ''}>
-              <td>
+              <td className="w-full max-w-0 sm:w-auto">
                 <div className="flex items-start gap-3">
                   <div className="min-w-0">
                     <div className="flex min-w-0 flex-col gap-0.5">
                       <span className="break-all text-sm font-semibold text-slate-800 dark:text-slate-100">
                         {u.name?.trim() || 'Unnamed'}
                       </span>
-                  <div className="flex min-w-0 items-baseline gap-2 text-xs text-slate-500 dark:text-slate-400">
-                    <span className="truncate" title={u.email}>
-                      {u.email ?? 'no email'}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span className="shrink-0 whitespace-nowrap">
-                      {u.created ? (
-                        <>
-                          Created{' '}
-                          <time
-                            dateTime={new Date(u.created).toISOString()}
-                            title={new Date(u.created).toLocaleString()}
-                          >
-                            {new Date(u.created).toLocaleDateString(undefined, {
-                              year: 'numeric',
-                              month: 'short',
-                              day: 'numeric',
-                            })}
-                          </time>
-                        </>
-                      ) : (
-                        'Creation date unavailable'
-                      )}
-                    </span>
-                  </div>
-                      {u.role === 'student' && u.approved && (u.category === 'tp' || u.partnerId) && (
-                        <span className="break-all text-xs text-slate-500 dark:text-slate-400">
-                          {partnerLabel(u, allUsers)}
+                      <div className="flex min-w-0 items-baseline gap-2 text-xs text-slate-500 dark:text-slate-400">
+                        <span className="max-w-full truncate" title={u.email}>
+                          {u.email ?? 'no email'}
                         </span>
-                      )}
+                        <span className="shrink-0 whitespace-nowrap">
+                          {u.created ? (
+                            <>
+                              Created{' '}
+                              <time
+                                dateTime={new Date(u.created).toISOString()}
+                                title={new Date(u.created).toLocaleString()}
+                              >
+                                {new Date(u.created).toLocaleDateString(undefined, {
+                                  year: 'numeric',
+                                  month: 'short',
+                                  day: 'numeric',
+                                })}
+                              </time>
+                            </>
+                          ) : (
+                            'Creation date unavailable'
+                          )}
+                        </span>
+                      </div>
+                      {u.role === 'student' &&
+                        u.approved &&
+                        (u.category === 'tp' || u.partnerId) && (
+                          <span className="break-all text-xs text-slate-500 dark:text-slate-400">
+                            {partnerLabel(u, allUsers)}
+                          </span>
+                        )}
                     </div>
                   </div>
-
                 </div>
               </td>
-              <td>
-                <div className="flex flex-col items-start gap-1.5">
-                  {u.archived && (
-                    <span className="whitespace-nowrap px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200">
-                      archived
-                    </span>
-                  )}
-                  {!u.emailVerified && !u.archived && (
-                    <span className="whitespace-nowrap px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                      email unverified
-                    </span>
-                  )}
-                  {!pending && u.role && (
-                    <span className="whitespace-nowrap px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                      {roleLabel(u.role)}
-                    </span>
-                  )}
-                  {!pending && u.role === 'student' && (
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
-                      {STUDENT_CATEGORY_LABELS[u.category ?? 'speech']}
-                    </span>
-                  )}
-                </div>
-              </td>
+              {showUserDetails && (
+                <td>
+                  <div className="flex flex-col items-start gap-1.5">
+                    {u.archived && (
+                      <span className="whitespace-nowrap px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200">
+                        archived
+                      </span>
+                    )}
+                    {!u.emailVerified && !u.archived && (
+                      <span className="whitespace-nowrap px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                        email unverified
+                      </span>
+                    )}
+                    {showUserTypes && u.role && (
+                      <span className="whitespace-nowrap px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                        {roleLabel(u.role)}
+                      </span>
+                    )}
+                    {!pending && u.role === 'student' && (
+                      <span className="text-xs text-slate-500 dark:text-slate-400">
+                        {STUDENT_CATEGORY_LABELS[u.category ?? 'speech']}
+                      </span>
+                    )}
+                  </div>
+                </td>
+              )}
               <td>
                 <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center">
                   {!isMe && pending && (

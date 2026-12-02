@@ -45,9 +45,7 @@ test('missing partner label only appears for Team Policy students', async ({ pag
     await page.getByRole('radio', { name: 'Students', exact: true }).click();
     await page.getByRole('searchbox', { name: 'Search users' }).fill(`partner- ${suffix}`);
     for (const name of ['Team Policy Student', 'Lincoln-Douglas Student', 'Speech Student']) {
-      const row = page
-        .locator('div.rounded-xl')
-        .filter({ has: page.getByText(name, { exact: true }) });
+      const row = page.getByRole('row').filter({ has: page.getByText(name, { exact: true }) });
       await expect(row).toBeVisible();
       await expect(row.getByText('No debate partner', { exact: true })).toHaveCount(
         name === 'Team Policy Student' ? 1 : 0,

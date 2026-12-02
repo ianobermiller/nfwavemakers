@@ -1,5 +1,14 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
+
+test.beforeEach(async ({ page }) => {
+  await page.addLocatorHandler(
+    page.getByRole('dialog', { name: 'Sign in faster next time' }),
+    async () => {
+      await page.getByRole('button', { name: 'Not now', exact: true }).click();
+    },
+  );
+});
 
 test('list tables fit the viewport and retain expandable ballot details', async ({
   page,
@@ -102,8 +111,6 @@ test('list tables fit the viewport and retain expandable ballot details', async 
     await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
     await page.getByRole('button', { name: 'Sign In', exact: true }).click();
     await page.locator('#email').waitFor({ state: 'hidden' });
-    if (await page.getByRole('button', { name: 'Not now', exact: true }).isVisible())
-      await page.getByRole('button', { name: 'Not now', exact: true }).click();
     const shot = async (name: string) => {
       await expect(page.getByRole('table').first()).toBeVisible();
       await expect(page.getByRole('status')).toHaveCount(0);
@@ -249,8 +256,6 @@ test('list tables fit the viewport and retain expandable ballot details', async 
       await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
       await page.getByRole('button', { name: 'Sign In', exact: true }).click();
       await page.locator('#email').waitFor({ state: 'hidden' });
-      if (await page.getByRole('button', { name: 'Not now', exact: true }).isVisible())
-        await page.getByRole('button', { name: 'Not now', exact: true }).click();
       await expect(page.getByRole('table').first()).toBeVisible();
       await shot(name ?? 'dashboard');
     }

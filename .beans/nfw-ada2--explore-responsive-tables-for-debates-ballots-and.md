@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-02T03:14:37Z
-updated_at: 2026-12-02T04:15:06Z
+updated_at: 2026-12-02T04:32:40Z
 ---
 
 Replace card lists with responsive tables and verify desktop and mobile dark mode layouts.
@@ -31,3 +31,9 @@ Moved judge submission icons before names throughout the shared component. Build
 Removed event labels from debate rows. Speech rows now lead with the student name, followed by the title and event. Split speech Date and Judge into columns with shared widths and breakpoints matching debate tables; mobile keeps metadata beneath the student. Verified actual column alignment on desktop and tablet, plus mobile and 320px overflow checks.
 
 Build and code checks passed. Full suite completed with 120 passed, 2 passed on retry, and 9 skipped. Final focused desktop/mobile checks passed and dark-mode screenshots were refreshed.
+
+### Filtered user lists and rebase integration
+
+Rebased onto current main, preserving account creation dates and the Team Policy-only missing-partner rule. Role labels appear only in the mixed Pending and Archived views. Students show their category without the redundant Student badge; Parents/Admins omit the details column unless a status needs attention. Email/date remain on one line with truncation to keep mobile action menus visible.
+
+Integrated the layout test with isolated fixtures and removed duplicate passkey dismissal that could wait on an already-closed prompt. Updated legacy card selectors to table rows. Added coverage and dark-mode screenshots for all five user views on desktop/mobile. Build and code checks passed; full suite: 130 passed, 9 skipped. Landing remains paused for review.
