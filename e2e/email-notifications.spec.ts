@@ -494,3 +494,140 @@ test(
     expect(recovered['completed_at']).not.toBe('');
   },
 );
+
+async function signupAdmin(
+  admin: PocketBase,
+  overrides: { archived?: boolean; approved?: boolean; verified?: boolean } = {},
+) {
+  return admin.collection('users').create({
+    email: `signup-admin-${crypto.randomUUID()}@example.com`,
+    name: 'Club Admin',
+    role: 'admin',
+    approved: true,
+    verified: true,
+    password,
+    passwordConfirm: password,
+    ...overrides,
+  });
+}
+
+async function flushSignup(admin: PocketBase, source: string) {
+  await expect
+    .poll(async () => {
+      await admin.send('/api/e2e/flush-notifications', { method: 'POST' });
+      return (
+        await admin.collection('ballot_notifications').getFullList({
+          filter: admin.filter(
+            'kind = "signup" && source = {:source} && completed_at = "" && next_attempt <= @now',
+            { source },
+          ),
+        })
+      ).length;
+    })
+    .toBe(0);
+}
+
+test('completed signups email admins a working approval link and retry delivery without duplicates', async ({
+  page,
+  request,
+  f,
+}, info) => {
+  await prepareNotificationPage(page);
+  const first = await signupAdmin(f.admin);
+  const second = await signupAdmin(f.admin);
+  const archived = await signupAdmin(f.admin, { archived: true });
+  const unapproved = await signupAdmin(f.admin, { approved: false });
+  const unverified = await signupAdmin(f.admin, { verified: false });
+  const newcomer = new PocketBase(f.admin.baseURL);
+  const email = `new-member-${crypto.randomUUID()}@example.com`;
+  const account = await newcomer
+    .collection('users')
+    .create({ email, password, passwordConfirm: password });
+  await flushSignup(f.admin, account.id);
+  expect(await mail(request, first['email'])).toHaveLength(0);
+  await newcomer.collection('users').authWithPassword(email, password);
+  await newcomer.collection('users').update(account.id, { name: 'Sam <New>', role: 'parent' });
+  await flushSignup(f.admin, account.id);
+  expect(await mail(request, first['email'])).toHaveLength(0);
+  // Email verification can happen before or after profile completion.
+  await f.admin.collection('users').update(account.id, { verified: true });
+  await request.post(
+    `${process.env['MAIL_TEST_URL']}/fail-next?to=${encodeURIComponent(second['email'])}`,
+  );
+  await flushSignup(f.admin, account.id);
+  await expect.poll(async () => (await mail(request, first['email'])).length).toBe(1);
+  const failed = await f.admin.collection('ballot_notifications').getFirstListItem(
+    f.admin.filter('kind = "signup" && source = {:source} && recipient = {:recipient}', {
+      source: account.id,
+      recipient: second.id,
+    }),
+  );
+  expect(failed['last_error']).toContain('451');
+  await f.admin
+    .collection('ballot_notifications')
+    .update(failed.id, { next_attempt: '2020-01-01 00:00:00Z' });
+  await Promise.all([flushSignup(f.admin, account.id), flushSignup(f.admin, account.id)]);
+  expect(await mail(request, second['email'])).toHaveLength(1);
+  await newcomer.collection('users').update(account.id, { name: 'Sam <New> Updated' });
+  await flushSignup(f.admin, account.id);
+  expect(await mail(request, first['email'])).toHaveLength(1);
+  for (const excluded of [archived, unapproved, unverified, f.judge]) {
+    expect(await mail(request, excluded['email'])).toHaveLength(0);
+  }
+  const message = (await mail(request, first['email']))[0]!;
+  expect(message.data).toContain('Sam &lt;New&gt;');
+  expect(message.data).toContain(email);
+  expect(message.data).toContain('parent');
+  await emailScreenshot(page, message.data, 'signup-email', info.project.name);
+  const url = link(message.data, 'Review new members');
+  expect(new URL(url).pathname).toBe('/admin-users');
+  await page.goto(url);
+  await passwordSignIn(page, first['email']);
+  await expect(page.getByRole('heading', { name: 'Manage Users' })).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search users' }).fill('Sam');
+  await expect(page.getByText(email, { exact: true })).toBeVisible();
+  await screenshot(page, 'signup-review', info.project.name);
+  await page.getByRole('button', { name: 'Approve', exact: true }).click();
+  await expect
+    .poll(async () => (await f.admin.collection('users').getOne(account.id))['approved'])
+    .toBe(true);
+  await expect(page.getByRole('button', { name: 'Approve', exact: true })).toBeHidden();
+  await screenshot(page, 'signup-approved', info.project.name);
+});
+
+test(
+  'signup delivery suppresses stale approvals and former admins',
+  { tag: '@integration' },
+  async ({ request, f }) => {
+    const recipient = await signupAdmin(f.admin);
+    const demoted = await signupAdmin(f.admin);
+    const member = await f.admin.collection('users').create({
+      email: `pending-${crypto.randomUUID()}@example.com`,
+      verified: true,
+      password,
+      passwordConfirm: password,
+    });
+    // Verification before profile completion also queues the notification.
+    await f.admin
+      .collection('users')
+      .update(member.id, { name: 'Pending Student', role: 'student' });
+    await f.admin.collection('users').update(demoted.id, { role: 'parent' });
+    await flushSignup(f.admin, member.id);
+    expect(await mail(request, recipient['email'])).toHaveLength(1);
+    expect(await mail(request, demoted['email'])).toHaveLength(0);
+    for (const state of ['approved', 'archived', 'deleted']) {
+      const pending = await f.admin.collection('users').create({
+        email: `stale-${crypto.randomUUID()}@example.com`,
+        name: 'Stale Signup',
+        role: 'parent',
+        verified: true,
+        password,
+        passwordConfirm: password,
+      });
+      if (state === 'deleted') await f.admin.collection('users').delete(pending.id);
+      else await f.admin.collection('users').update(pending.id, { [state]: true });
+      await flushSignup(f.admin, pending.id);
+    }
+    expect(await mail(request, recipient['email'])).toHaveLength(1);
+  },
+);

@@ -20,6 +20,16 @@ function enqueue(app, kind, source, recipient = '', reassign = false) {
   app.save(record);
 }
 
+function needsApproval(user) {
+  return (
+    user.getBool('verified') &&
+    !user.getBool('approved') &&
+    !user.getBool('archived') &&
+    Boolean(user.getString('name').trim()) &&
+    ['student', 'parent'].includes(user.getString('role'))
+  );
+}
+
 function saveAndQueue(e) {
   const original = e.record.original();
   const name = e.record.collection().name;
@@ -31,7 +41,11 @@ function saveAndQueue(e) {
       e.app = tx;
       e.next();
       if (e.record.getString('deleted_at')) return;
-      if (name === 'debates') {
+      if (name === 'users') {
+        if (needsApproval(e.record) && !needsApproval(original)) {
+          enqueue(tx, 'signup', e.record.id);
+        }
+      } else if (name === 'debates') {
         for (const id of e.record.getStringSlice('judges')) {
           if (!before.includes(id)) enqueue(tx, 'judge', e.record.id, id, true);
         }
@@ -61,13 +75,24 @@ function escapeHtml(value) {
 }
 
 function sourceRecord(app, job) {
-  const name = { ballot: 'ballots', speech: 'speech_ballots', judge: 'debates' }[
+  const name = { ballot: 'ballots', speech: 'speech_ballots', judge: 'debates', signup: 'users' }[
     job.getString('kind')
   ];
   return app.findRecordsByFilter(name, 'id = {:id}', '', 1, 0, { id: job.getString('source') })[0];
 }
 
 function recipients(app, job, source) {
+  if (job.getString('kind') === 'signup') {
+    return app
+      .findRecordsByFilter(
+        'users',
+        'role = "admin" && archived = false && approved = true && verified = true',
+        '',
+        0,
+        0,
+      )
+      .map((user) => user.id);
+  }
   if (job.getString('kind') === 'judge') return source.getStringSlice('judges');
   if (job.getString('kind') === 'speech') return source.getStringSlice('speakers');
   return app
@@ -88,7 +113,9 @@ function process(app, job) {
   if (
     !source ||
     source.getString('deleted_at') ||
-    (kind !== 'judge' && !source.getString('submitted_at'))
+    (kind === 'signup'
+      ? !needsApproval(source)
+      : kind !== 'judge' && !source.getString('submitted_at'))
   ) {
     complete(app, job);
     return;
@@ -112,10 +139,17 @@ function process(app, job) {
   if (!/^https?:\/\//.test(base))
     throw new Error('Configure the public Application URL before sending ballot notifications.');
   const path = { judge: 'judge', ballot: 'ballot', speech: 'speech' }[kind];
-  const url = `${base}/${path}/${source.id}`;
-  const action = kind === 'judge' ? 'Judge this round' : 'View your feedback';
+  const url = kind === 'signup' ? `${base}/admin-users` : `${base}/${path}/${source.id}`;
+  const action =
+    kind === 'signup'
+      ? 'Review new members'
+      : kind === 'judge'
+        ? 'Judge this round'
+        : 'View your feedback';
   let detail = '';
-  if (kind === 'judge') {
+  if (kind === 'signup') {
+    detail = `${source.getString('name')} · ${source.email()} · ${source.getString('role')}`;
+  } else if (kind === 'judge') {
     detail = [source.getString('date'), source.getString('room')].filter(Boolean).join(' · ');
   } else if (kind === 'speech') {
     detail = [source.getString('date'), source.getString('title')].filter(Boolean).join(' · ');
@@ -124,17 +158,21 @@ function process(app, job) {
     detail = [debate.getString('date'), debate.getString('room')].filter(Boolean).join(' · ');
   }
   const introduction =
-    kind === 'judge'
-      ? 'You have been assigned to judge a round.'
-      : 'A judge has submitted a ballot. Your feedback is ready.';
+    kind === 'signup'
+      ? 'A new member has signed up and is waiting for your approval.'
+      : kind === 'judge'
+        ? 'You have been assigned to judge a round.'
+        : 'A judge has submitted a ballot. Your feedback is ready.';
   app.newMailClient().send(
     new MailerMessage({
       from: { address: meta.senderAddress, name: meta.senderName },
       to: [{ address: user.email() }],
       subject:
-        kind === 'judge'
-          ? 'Your judging assignment — NF Wavemakers'
-          : 'Your ballot feedback is ready — NF Wavemakers',
+        kind === 'signup'
+          ? 'New member awaiting approval — NF Wavemakers'
+          : kind === 'judge'
+            ? 'Your judging assignment — NF Wavemakers'
+            : 'Your ballot feedback is ready — NF Wavemakers',
       text: `Hi ${user.getString('name') || 'there'},\n\n${introduction}\n${detail}\n\n${action}: ${url}\n\nSign in with your NF Wavemakers account to continue.`,
       html: `<p>Hi ${escapeHtml(user.getString('name') || 'there')},</p><p>${introduction}</p>${detail ? `<p>${escapeHtml(detail)}</p>` : ''}<p><a href="${escapeHtml(url)}">${action}</a></p><p>Sign in with your NF Wavemakers account to continue.</p>`,
     }),
