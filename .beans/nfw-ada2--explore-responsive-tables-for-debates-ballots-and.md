@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-02T03:14:37Z
-updated_at: 2026-12-02T03:44:00Z
+updated_at: 2026-12-02T04:05:17Z
 ---
 
 Replace card lists with responsive tables and verify desktop and mobile dark mode layouts.
@@ -21,3 +21,7 @@ Verified production build and code checks. Full desktop/mobile suite: 122 passed
 Removed the Status column from debate and speech ballot tables. Each judge now has an accessible submitted check or pending clock, also shown in mobile metadata, student feedback, and stranded ballot rows. Added a read-only PocketBase metadata view and migration so statuses exclude drafts and soft-deleted ballots without fetching private feedback. A missing metadata view shows unavailable rather than an incorrect pending status.
 
 Verified mixed judges, draft/deleted ballots, live status changes, and anonymous access denial. Build and code checks passed; full end-to-end suite: 122 passed, 9 skipped. Final focused desktop/mobile screenshot checks passed. Migration included, not deployed.
+
+### Icon placement
+
+Moved judge submission icons before names throughout the shared component. Build and code checks passed; end-to-end suite: 122 passed, 9 skipped. Refreshed dark-mode desktop and mobile screenshots.

@@ -13,7 +13,6 @@ export function JudgeSubmission({
         : 'Not submitted';
   return (
     <span className="inline-flex items-center gap-1.5" title={`${name}: ${status}`}>
-      <span>{name}</span>
       <svg
         role="img"
         aria-label={`${name}: ${status}`}
@@ -38,6 +37,7 @@ export function JudgeSubmission({
           <path d="M8 4.5V8l2 1.5" />
         )}
       </svg>
+      <span>{name}</span>
     </span>
   );
 }
