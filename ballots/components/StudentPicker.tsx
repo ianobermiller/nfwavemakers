@@ -87,7 +87,7 @@ export function StudentPicker({
           <Avatar
             name={selected.name ?? selected.id}
             imageURL={avatarURLs?.[selected.id]}
-            size="sm"
+            size="xs"
           />
         </div>
       )}
@@ -102,7 +102,7 @@ export function StudentPicker({
         placeholder="Search students…"
         autoComplete="off"
         disabled={disabled}
-        className={cn(showAvatar && 'pl-12')}
+        className={cn(showAvatar && 'pl-9')}
         onChange={(e) => {
           if (disabled) return;
           setQuery(e.target.value);
