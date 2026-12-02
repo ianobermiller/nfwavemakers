@@ -185,53 +185,57 @@ test('Manage Debates uses cursor summaries and fetches ballot IDs only for delet
   }
 });
 
-test('Manage Debates loading and retry retain dark mobile layout', async ({ page }, info) => {
-  const device = info.project.use.isMobile ? 'mobile' : 'chromium';
-  await signIn(page);
-  await page.screenshot({
-    path: `/tmp/nfw-u466-${device}.png`,
-    animations: 'disabled',
-    scale: 'css',
-  });
-  await page.route('**/api/collections/admin_debate_summaries/records*', (route) =>
-    route.fulfill({ status: 503, json: { message: 'Debates are temporarily unavailable.' } }),
-  );
-  await page.reload();
-  await expect(page.getByRole('alert')).toContainText('Debates are temporarily unavailable.');
-  await page.screenshot({
-    path: `/tmp/nfw-u466-error-${device}.png`,
-    animations: 'disabled',
-    scale: 'css',
-  });
-  await page.unroute('**/api/collections/admin_debate_summaries/records*');
-  await page.getByRole('button', { name: 'Try again', exact: true }).click();
-  await expect(page.getByRole('alert')).toHaveCount(0);
-  let release = (): void => {};
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route('**/api/collections/admin_debate_summaries/records*', async (route) => {
-    await gate;
-    await route.continue();
-  });
-  await page.reload();
-  await expect(page.getByText('Loading debates…')).toBeVisible();
-  await page.screenshot({
-    path: `/tmp/nfw-u466-loading-${device}.png`,
-    animations: 'disabled',
-    scale: 'css',
-  });
-  release();
-  await expect(page.getByText('Loading debates…')).toHaveCount(0);
-  await page.unroute('**/api/collections/admin_debate_summaries/records*');
-  await page.route('**/api/collections/admin_debate_summaries/records*', (route) =>
-    route.fulfill({ json: { page: 1, perPage: 21, totalItems: -1, totalPages: -1, items: [] } }),
-  );
-  await page.reload();
-  await expect(page.getByText('No debates yet.', { exact: true })).toBeVisible();
-  await page.screenshot({
-    path: `/tmp/nfw-u466-empty-${device}.png`,
-    animations: 'disabled',
-    scale: 'css',
-  });
-});
+test(
+  'Manage Debates loading and retry retain dark mobile layout',
+  { tag: '@mobile' },
+  async ({ page }, info) => {
+    const device = info.project.use.isMobile ? 'mobile' : 'chromium';
+    await signIn(page);
+    await page.screenshot({
+      path: `/tmp/nfw-u466-${device}.png`,
+      animations: 'disabled',
+      scale: 'css',
+    });
+    await page.route('**/api/collections/admin_debate_summaries/records*', (route) =>
+      route.fulfill({ status: 503, json: { message: 'Debates are temporarily unavailable.' } }),
+    );
+    await page.reload();
+    await expect(page.getByRole('alert')).toContainText('Debates are temporarily unavailable.');
+    await page.screenshot({
+      path: `/tmp/nfw-u466-error-${device}.png`,
+      animations: 'disabled',
+      scale: 'css',
+    });
+    await page.unroute('**/api/collections/admin_debate_summaries/records*');
+    await page.getByRole('button', { name: 'Try again', exact: true }).click();
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    let release = (): void => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/api/collections/admin_debate_summaries/records*', async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.reload();
+    await expect(page.getByText('Loading debates…')).toBeVisible();
+    await page.screenshot({
+      path: `/tmp/nfw-u466-loading-${device}.png`,
+      animations: 'disabled',
+      scale: 'css',
+    });
+    release();
+    await expect(page.getByText('Loading debates…')).toHaveCount(0);
+    await page.unroute('**/api/collections/admin_debate_summaries/records*');
+    await page.route('**/api/collections/admin_debate_summaries/records*', (route) =>
+      route.fulfill({ json: { page: 1, perPage: 21, totalItems: -1, totalPages: -1, items: [] } }),
+    );
+    await page.reload();
+    await expect(page.getByText('No debates yet.', { exact: true })).toBeVisible();
+    await page.screenshot({
+      path: `/tmp/nfw-u466-empty-${device}.png`,
+      animations: 'disabled',
+      scale: 'css',
+    });
+  },
+);

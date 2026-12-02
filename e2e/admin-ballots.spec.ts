@@ -330,58 +330,66 @@ test(
   },
 );
 
-test('admin ballot views fit a phone and keep feedback inside the selected row', async ({
-  page,
-}, info) => {
-  test.skip(info.project.use.isMobile !== true, 'Responsive check uses a phone.');
-  await signIn(page);
+test(
+  'admin ballot views fit a phone and keep feedback inside the selected row',
+  { tag: '@mobile' },
+  async ({ page }, info) => {
+    test.skip(info.project.use.isMobile !== true, 'Responsive check uses a phone.');
+    await signIn(page);
 
-  const row = page.locator(`#debate-btn-${process.env['E2E_DEBATE_ID']}`);
-  await expect(page.locator('[id^="debate-btn-"]').first()).toBeVisible();
-  while ((await row.count()) === 0) {
-    await page.getByRole('button', { name: 'Load more', exact: true }).click();
+    const row = page.locator(`#debate-btn-${process.env['E2E_DEBATE_ID']}`);
+    await expect(page.locator('[id^="debate-btn-"]').first()).toBeVisible();
+    while ((await row.count()) === 0) {
+      await page.getByRole('button', { name: 'Load more', exact: true }).click();
+      await expect(page.getByText(/Loading (ballots|more)…/)).toHaveCount(0);
+    }
+    await expect(row).toBeVisible();
+    await page.screenshot({
+      path: '/tmp/nfw-ru86-debates-mobile.png',
+      fullPage: true,
+      scale: 'css',
+    });
+    await row.click();
+    await expect(
+      page.getByText('Affirmative had stronger evidence.', { exact: true }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: '/tmp/nfw-ru86-debate-open-mobile.png',
+      fullPage: true,
+      scale: 'css',
+    });
+    await page.getByRole('button', { name: 'By Student', exact: true }).click();
+    const pb = await database();
+    const seededStudent = await pb
+      .collection('users')
+      .getFirstListItem('email = "student@example.com"');
+    const student = page.locator(`#student-btn-${seededStudent.id}`);
+    await expect(page.locator('[id^="student-btn-"]').first()).toBeVisible();
+    while ((await student.count()) === 0) {
+      await page.getByRole('button', { name: 'Load more', exact: true }).click();
+      await expect(page.getByText(/Loading (ballots|more)…/)).toHaveCount(0);
+    }
+    await expect(student).toBeVisible();
+    await student.click();
+    await expect(page.locator(`#student-panel-${seededStudent.id}`)).toBeVisible();
     await expect(page.getByText(/Loading (ballots|more)…/)).toHaveCount(0);
-  }
-  await expect(row).toBeVisible();
-  await page.screenshot({ path: '/tmp/nfw-ru86-debates-mobile.png', fullPage: true, scale: 'css' });
-  await row.click();
-  await expect(page.getByText('Affirmative had stronger evidence.', { exact: true })).toBeVisible();
-  await page.screenshot({
-    path: '/tmp/nfw-ru86-debate-open-mobile.png',
-    fullPage: true,
-    scale: 'css',
-  });
-  await page.getByRole('button', { name: 'By Student', exact: true }).click();
-  const pb = await database();
-  const seededStudent = await pb
-    .collection('users')
-    .getFirstListItem('email = "student@example.com"');
-  const student = page.locator(`#student-btn-${seededStudent.id}`);
-  await expect(page.locator('[id^="student-btn-"]').first()).toBeVisible();
-  while ((await student.count()) === 0) {
-    await page.getByRole('button', { name: 'Load more', exact: true }).click();
+    await page.screenshot({
+      path: '/tmp/nfw-ru86-student-open-mobile.png',
+      fullPage: true,
+      scale: 'css',
+    });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await page.getByRole('button', { name: 'Stranded', exact: true }).click();
     await expect(page.getByText(/Loading (ballots|more)…/)).toHaveCount(0);
-  }
-  await expect(student).toBeVisible();
-  await student.click();
-  await expect(page.locator(`#student-panel-${seededStudent.id}`)).toBeVisible();
-  await expect(page.getByText(/Loading (ballots|more)…/)).toHaveCount(0);
-  await page.screenshot({
-    path: '/tmp/nfw-ru86-student-open-mobile.png',
-    fullPage: true,
-    scale: 'css',
-  });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
-    true,
-  );
-  await page.getByRole('button', { name: 'Stranded', exact: true }).click();
-  await expect(page.getByText(/Loading (ballots|more)…/)).toHaveCount(0);
-  await page.screenshot({
-    path: '/tmp/nfw-ru86-stranded-mobile.png',
-    fullPage: true,
-    scale: 'css',
-  });
-});
+    await page.screenshot({
+      path: '/tmp/nfw-ru86-stranded-mobile.png',
+      fullPage: true,
+      scale: 'css',
+    });
+  },
+);
 
 test('expanded feedback paginates and stranded ballot deletion can be undone', async ({
   page,

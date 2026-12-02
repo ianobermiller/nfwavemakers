@@ -86,9 +86,13 @@ the temporary instance's automatic scheduler is stopped.
 
 All specs import `test` from `e2e/fixtures.ts` to receive an isolated backend.
 Lint rejects direct runner imports in spec files. Backend and build checks tagged
-`@integration` run once without a browser. Browser scenarios run on desktop
-and mobile. `npm run test:e2e` includes all three projects; use
-`npm run test:e2e -- --project=integration` for backend and build checks alone.
+`@integration` run once without a browser. The desktop project runs the full
+browser behavior suite. Mobile runs only checks tagged `@mobile`: navigation,
+responsive lists, touch targets and pickers,
+and one ballot journey including the point-guide dialog, draft recovery, and
+submission. `npm run test:e2e` includes all three projects; use
+`npm run test:e2e -- --project=integration` for backend and build checks alone,
+or `npm run test:e2e -- --project=mobile` for the focused mobile checks.
 Run a smaller worker pool with `npm run test:e2e -- --workers=4`.
 See [E2E performance](docs/e2e-performance.md) for measurements and reproduction.
 

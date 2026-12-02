@@ -9,10 +9,14 @@ own origin for API calls, passkeys, realtime subscriptions, and email links.
 Frontend files are built into a separate temporary directory, so an ordinary
 `npm run build` cannot replace files that a running test uses.
 
-All admin project dependencies and serial test groups are removed. Both device
-projects use the same isolation fixture as the rest of the suite. The existing
-large refresh fixture still runs on desktop only, and the existing nine skips
-remain. Spec files import `test` from `e2e/fixtures.ts`.
+All admin project dependencies and serial test groups are removed. Both browser
+projects use the same isolation fixture as the rest of the suite. Desktop runs
+the full browser behavior suite; mobile selects the responsive and touch checks
+tagged `@mobile`. Browserless checks tagged `@integration` run once in their own
+project. Spec files import `test` from `e2e/fixtures.ts`.
+
+The recorded measurements below predate this focused mobile selection. Use
+`npm run test:e2e -- --list` to see the current suite.
 
 Flashwright is pinned to `1.64.1-flashwright.13` through the `@playwright/test`
 package alias. Strict browser isolation, animation waits, and normal assertion

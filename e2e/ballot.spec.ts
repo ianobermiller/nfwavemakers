@@ -46,7 +46,7 @@ test.describe('Auth flow', () => {
     await expect(page.getByRole('button', { name: 'Sign In', exact: true })).toBeVisible();
   });
 
-  test('home page is public with the club nav', async ({ page }) => {
+  test('home page is public with the club nav', { tag: '@mobile' }, async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: /Make Waves/ })).toBeVisible();
     const menuButton = page.getByRole('button', { name: 'Toggle navigation' });
@@ -113,26 +113,30 @@ test.describe('Auth flow', () => {
 });
 
 test.describe('Student picker', () => {
-  test('admin can search for and find a student on the debate form', async ({ page }) => {
-    const adminEmail = process.env['E2E_ADMIN_EMAIL'];
-    const studentName = process.env['E2E_STUDENT_NAME'];
-    if (!adminEmail || !studentName)
-      throw new Error('Missing e2e env vars — run full test suite with globalSetup');
+  test(
+    'admin can search for and find a student on the debate form',
+    { tag: '@mobile' },
+    async ({ page }) => {
+      const adminEmail = process.env['E2E_ADMIN_EMAIL'];
+      const studentName = process.env['E2E_STUDENT_NAME'];
+      if (!adminEmail || !studentName)
+        throw new Error('Missing e2e env vars — run full test suite with globalSetup');
 
-    await signIn(page, adminEmail);
+      await signIn(page, adminEmail);
 
-    await page.goto(`/admin/new`);
-    await page.waitForSelector('input[placeholder="Search students…"]', { timeout: 10_000 });
+      await page.goto(`/admin/new`);
+      await page.waitForSelector('input[placeholder="Search students…"]', { timeout: 10_000 });
 
-    const picker = page.locator('input[placeholder="Search students…"]').first();
-    await picker.click();
-    await picker.fill(studentName.split(' ')[0] ?? studentName);
+      const picker = page.locator('input[placeholder="Search students…"]').first();
+      await picker.click();
+      await picker.fill(studentName.split(' ')[0] ?? studentName);
 
-    await expect(page.locator(`button:has-text("${studentName}")`).first()).toBeVisible({
-      timeout: 5000,
-    });
-    await expect(page.locator('text=No students found')).not.toBeVisible();
-  });
+      await expect(page.locator(`button:has-text("${studentName}")`).first()).toBeVisible({
+        timeout: 5000,
+      });
+      await expect(page.locator('text=No students found')).not.toBeVisible();
+    },
+  );
 });
 
 test.describe('Judge ballot view', () => {
@@ -226,41 +230,43 @@ test.describe('Student ballot view', () => {
 
 test.describe('Search clear button', () => {
   for (const target of ['users', 'judges']) {
-    test(`clears ${target} from the edge of its touch target and with the keyboard`, async ({
-      page,
-    }, testInfo) => {
-      const adminEmail = process.env['E2E_ADMIN_EMAIL'];
-      if (!adminEmail) throw new Error('Missing E2E_ADMIN_EMAIL');
-      await signIn(page, adminEmail);
-      await page.goto(target === 'users' ? '/admin-users' : '/admin/new');
-      if (target === 'judges') {
-        await page.getByRole('button', { name: 'Select judges…', exact: true }).click();
-      }
-      const search = page.getByRole('searchbox', { name: `Search ${target}` });
-      const clear = page.getByRole('button', { name: 'Clear search', exact: true });
-      await expect(clear).toBeHidden();
-      await search.fill('zzzzzzzz');
-      await expect(clear).toBeVisible();
-      const box = await clear.boundingBox();
-      if (!box) throw new Error('Clear button has no bounds');
-      expect(box.width).toBeGreaterThanOrEqual(44);
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      await page.screenshot({
-        path: `/tmp/nfw-s5he-${target}-${testInfo.project.name}-search.png`,
-      });
-      await clear.click({ position: { x: 2, y: 2 } });
-      await expect(search).toHaveValue('');
-      await expect(search).toBeFocused();
-      await expect(clear).toBeHidden();
-      await page.screenshot({
-        path: `/tmp/nfw-s5he-${target}-${testInfo.project.name}-cleared.png`,
-      });
-      await search.fill('zzzzzzzz');
-      await search.press('Tab');
-      await expect(clear).toBeFocused();
-      await page.keyboard.press('Enter');
-      await expect(search).toHaveValue('');
-      await expect(search).toBeFocused();
-    });
+    test(
+      `clears ${target} from the edge of its touch target and with the keyboard`,
+      { tag: '@mobile' },
+      async ({ page }, testInfo) => {
+        const adminEmail = process.env['E2E_ADMIN_EMAIL'];
+        if (!adminEmail) throw new Error('Missing E2E_ADMIN_EMAIL');
+        await signIn(page, adminEmail);
+        await page.goto(target === 'users' ? '/admin-users' : '/admin/new');
+        if (target === 'judges') {
+          await page.getByRole('button', { name: 'Select judges…', exact: true }).click();
+        }
+        const search = page.getByRole('searchbox', { name: `Search ${target}` });
+        const clear = page.getByRole('button', { name: 'Clear search', exact: true });
+        await expect(clear).toBeHidden();
+        await search.fill('zzzzzzzz');
+        await expect(clear).toBeVisible();
+        const box = await clear.boundingBox();
+        if (!box) throw new Error('Clear button has no bounds');
+        expect(box.width).toBeGreaterThanOrEqual(44);
+        expect(box.height).toBeGreaterThanOrEqual(44);
+        await page.screenshot({
+          path: `/tmp/nfw-s5he-${target}-${testInfo.project.name}-search.png`,
+        });
+        await clear.click({ position: { x: 2, y: 2 } });
+        await expect(search).toHaveValue('');
+        await expect(search).toBeFocused();
+        await expect(clear).toBeHidden();
+        await page.screenshot({
+          path: `/tmp/nfw-s5he-${target}-${testInfo.project.name}-cleared.png`,
+        });
+        await search.fill('zzzzzzzz');
+        await search.press('Tab');
+        await expect(clear).toBeFocused();
+        await page.keyboard.press('Enter');
+        await expect(search).toHaveValue('');
+        await expect(search).toBeFocused();
+      },
+    );
   }
 });

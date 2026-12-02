@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-02T04:14:29Z
-updated_at: 2026-12-02T04:21:16Z
+updated_at: 2026-12-02T04:25:45Z
 ---
 
 Review E2E coverage and implement the authorized consolidation and testing-policy changes.
@@ -21,3 +21,15 @@ Removed the body-visible routing smoke check and redundant forced-mobile auth ch
 Updated AGENTS.md, dispatch/landing instructions, workspace startup guidance, and README. Tests now use the lowest appropriate level; screenshots apply to visual/interaction changes. Added test:unit to landing verification and included the existing landing-script tests in that command. Added a unit-failure regression proving failed unit tests leave main unchanged and preserve the workspace.
 
 Verification: npm run build and npm run check passed; all 111 unit/script tests passed; full browser/integration suite passed 113 cases with 9 skips, zero failures, and zero retries. The new unit-failure regression fails against the original landing script and passes against the updated script. Test listings decrease from 135 to 122 configured cases, eliminating 13 executions: eight through consolidation/removal and five through backend/build deduplication. Application unit coverage remains 99 cases; the unit command now also runs 12 landing-script cases. No UI implementation changed. Not landed.
+
+## Focused mobile suite
+
+- [x] Select responsive and touch scenarios; preserve desktop behavior coverage.
+- [x] Update the mobile testing rule and documentation.
+- [x] Run all required checks and report exact test counts.
+
+## Summary of Changes: focused mobile suite
+
+Mobile now selects @mobile-tagged tests only. Retained eight checks for club navigation, student picking, users/judges search touch targets, debates/ballots/users layouts, and a complete standalone ballot journey including sign-in, the point-guide dialog, saved-draft recovery, and submission. Updated AGENTS.md, README, and the E2E documentation to require a focused mobile suite and explain the current scope.
+
+Compared before/after test lists: desktop remains exactly 59 configured cases and integration exactly five, with no changed test identities. Mobile decreases from 58 configured cases to eight. Full verification passed 71 cases (58 desktop, eight mobile, five integration), with the existing phone-only check skipped on desktop, zero failures, and zero retries. This removes 42 active executions from the preceding 113-case suite; configured entries decrease from 122 to 72. Build, check, all 111 unit/script tests, and git diff --check passed. No application UI changed; no screenshots required under the updated rule. Not landed.

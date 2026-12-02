@@ -44,9 +44,8 @@ export default defineConfig({
     { name: 'chromium', grepInvert: /@integration/, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'mobile',
+      grep: /@mobile/,
       grepInvert: /@integration/,
-      // The large refresh fixture runs once, as before.
-      testIgnore: '**/admin-refresh.spec.ts',
       use: { ...devices['Pixel 7'] },
     },
   ],
