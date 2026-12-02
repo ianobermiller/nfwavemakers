@@ -68,7 +68,8 @@ export default defineConfig({
         '**/admin-ballots.spec.ts',
         '**/admin-debates.spec.ts',
       ],
-      use: { ...devices['Pixel 7'], channel: 'chrome' },
+      // Installed Chrome can activate macOS system UI; keep mobile tests in the headless shell.
+      use: { ...devices['Pixel 7'] },
     },
     {
       name: 'admin-summaries-chromium',
@@ -84,7 +85,8 @@ export default defineConfig({
       testMatch: ['**/admin-ballots.spec.ts', '**/admin-debates.spec.ts'],
       dependencies: ['admin-summaries-chromium'],
       workers: 1,
-      use: { ...devices['Pixel 7'], channel: 'chrome' },
+      // Installed Chrome can activate macOS system UI; keep mobile tests in the headless shell.
+      use: { ...devices['Pixel 7'] },
     },
     {
       name: 'admin-refresh',
