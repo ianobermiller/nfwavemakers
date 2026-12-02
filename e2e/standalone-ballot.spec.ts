@@ -85,6 +85,27 @@ test('parent uses last-resort entry, resumes a draft, and submits without a deba
       await page.locator(`#speaker-${seat}`).fill(name!);
       await page.getByRole('option', { name: name! }).click();
     }
+    const guide = page.getByRole('dialog', { name: 'Speaker Point Guide' });
+    const openCategory = async (category: string) => {
+      await page.getByRole('button', { name: category, exact: true }).first().click();
+      const heading = guide.getByRole('button', { name: category });
+      await expect(heading).toHaveAttribute('aria-expanded', 'true');
+      await expect(heading).toBeInViewport();
+    };
+    await openCategory('Evidence & Support');
+    await page.screenshot({ path: `/tmp/ballots-z3aa-${testInfo.project.name}-opened.png` });
+    if (testInfo.project.name === 'mobile') {
+      await guide.getByRole('button', { name: 'Close guide' }).click();
+    }
+    await openCategory('Conduct');
+    await page.screenshot({ path: `/tmp/ballots-z3aa-${testInfo.project.name}-moved.png` });
+    if (testInfo.project.name !== 'mobile') {
+      await guide.getByRole('button', { name: 'Conduct' }).click();
+      await openCategory('Conduct');
+    }
+    await guide.getByRole('button', { name: 'Close guide' }).click();
+    await openCategory('Conduct');
+    await guide.getByRole('button', { name: 'Close guide' }).click();
     await page.getByText('Affirmative wins', { exact: true }).click();
     await page
       .getByPlaceholder('Reason for decision…')

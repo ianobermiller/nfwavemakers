@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cn } from 'cnfast';
 import { mutedClass } from './ui/Muted.tsx';
 import { SPEAKER_GUIDE_ROWS } from '../types.ts';
@@ -10,7 +10,7 @@ const DESKTOP_GUIDE_QUERY = '(min-width: 48rem)';
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  focusCategory?: string | undefined;
+  focusCategory?: { category: string } | undefined;
 }
 
 function useDesktopGuide(): boolean {
@@ -31,12 +31,27 @@ export function SpeakerPointGuide({ isOpen, onClose, focusCategory }: Props): Re
   const desktop = useDesktopGuide();
   const initialOpenIndex =
     focusCategory !== undefined
-      ? SPEAKER_GUIDE_ROWS.findIndex((r) => r.category === focusCategory)
+      ? SPEAKER_GUIDE_ROWS.findIndex((r) => r.category === focusCategory.category)
       : 0;
 
   const [openIndex, setOpenIndex] = useState<number | null>(
     initialOpenIndex !== -1 ? initialOpenIndex : 0,
   );
+
+  const [previousCategory, setPreviousCategory] = useState(focusCategory);
+  if (previousCategory !== focusCategory) {
+    setPreviousCategory(focusCategory);
+    setOpenIndex(initialOpenIndex !== -1 ? initialOpenIndex : 0);
+  }
+  const categorySection = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen || !focusCategory) return undefined;
+    const frame = requestAnimationFrame(() => {
+      categorySection.current?.scrollIntoView({ block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isOpen, focusCategory]);
 
   function toggle(i: number): void {
     setOpenIndex((prev) => (prev === i ? null : i));
@@ -94,11 +109,13 @@ export function SpeakerPointGuide({ isOpen, onClose, focusCategory }: Props): Re
               return (
                 <div
                   key={row.category}
+                  ref={row.category === focusCategory?.category ? categorySection : undefined}
                   className="border-b border-slate-100 dark:border-slate-700 last:border-b-0"
                 >
                   <button
                     type="button"
                     onClick={() => toggle(i)}
+                    aria-expanded={isExpanded}
                     className="w-full flex items-center justify-between px-5 py-3.5 text-left cursor-pointer bg-transparent border-none hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors"
                   >
                     <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">

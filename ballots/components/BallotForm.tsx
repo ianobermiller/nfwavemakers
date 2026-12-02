@@ -96,7 +96,7 @@ function BallotFormEditor({
   initial: NonNullable<ReturnType<typeof useBallotDraftLoader>['initial']>;
 }): React.JSX.Element {
   const [guideOpen, setGuideOpen] = useState(false);
-  const [guideCategory, setGuideCategory] = useState<string | undefined>(undefined);
+  const [guideCategory, setGuideCategory] = useState<{ category: string } | undefined>(undefined);
 
   const draft = useBallotDraft({ initial, debate, debateId, judgeId, students });
   const event: DebateEvent = draft.debate?.event ?? 'tp';
@@ -310,7 +310,7 @@ function BallotFormEditor({
                     onUpdate={(patch) => draft.updateSpeaker(pos, patch)}
                     onRank={(rank) => draft.assignRank(pos, rank)}
                     onGuideOpen={(category) => {
-                      setGuideCategory(category);
+                      setGuideCategory({ category });
                       setGuideOpen(true);
                     }}
                   />
