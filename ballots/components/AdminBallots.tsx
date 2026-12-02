@@ -1,5 +1,6 @@
 import { Fragment, Suspense, useCallback, useState } from 'react';
 import { cn } from 'cnfast';
+import * as Popover from '@radix-ui/react-popover';
 import { listAdminBallots, restoreBallot, softDeleteBallot } from '../data/api.ts';
 import type { Ballot } from '../data/model.ts';
 import { useAdminBallotQuery } from '../hooks/useAdminBallotQuery.ts';
@@ -111,7 +112,7 @@ function DebateBallots({ userId }: { userId: string }): React.JSX.Element {
               { label: 'Speakers / Debate', className: 'sm:w-[44%]' },
               { label: 'Date / Room', className: 'hidden sm:table-cell sm:w-[20%]' },
               { label: 'Judge', className: 'hidden sm:table-cell' },
-              { label: 'Actions', className: 'w-24 sm:w-28' },
+              { label: 'Actions', className: 'w-16 max-sm:text-[0px] sm:w-20' },
             ]}
           >
             {[...pendingDeletes.values()].map((ballot) => (
@@ -173,14 +174,7 @@ function DebateBallots({ userId }: { userId: string }): React.JSX.Element {
                       </td>
                       <td className="hidden text-xs sm:table-cell">{judge}</td>
                       <td>
-                        <Button
-                          variant="danger"
-                          className="min-h-11 whitespace-nowrap"
-                          aria-label="Delete ballot"
-                          onClick={() => void softDelete(ballot.id, ballot)}
-                        >
-                          Delete
-                        </Button>
+                        <BallotActionsMenu onDelete={() => void softDelete(ballot.id, ballot)} />
                       </td>
                     </tr>
                     {isOpen && (
@@ -228,6 +222,44 @@ function DebateBallots({ userId }: { userId: string }): React.JSX.Element {
         </>
       )}
     </>
+  );
+}
+
+function BallotActionsMenu({ onDelete }: { onDelete: () => void }): React.JSX.Element {
+  const [open, setOpen] = useState(false);
+  return (
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger asChild>
+        <button
+          type="button"
+          aria-label="Ballot actions"
+          aria-haspopup="menu"
+          className="min-h-11 min-w-11 rounded-lg p-1.5 text-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+        >
+          <span aria-hidden="true">…</span>
+        </button>
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          role="menu"
+          align="end"
+          sideOffset={4}
+          className="z-50 min-w-36 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-800"
+        >
+          <button
+            type="button"
+            role="menuitem"
+            className="w-full px-3 py-2.5 text-left text-sm font-semibold text-red-600 hover:bg-slate-50 dark:text-red-400 dark:hover:bg-slate-700"
+            onClick={() => {
+              setOpen(false);
+              onDelete();
+            }}
+          >
+            Delete
+          </button>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
   );
 }
 

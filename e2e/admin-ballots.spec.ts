@@ -121,7 +121,21 @@ test(
       await page.getByRole('combobox', { name: 'User', exact: true }).selectOption(judge.id);
       await expect(page.locator(`#ballot-btn-${unlinked.id}`)).toBeVisible();
       const row = page.locator(`#ballot-btn-${unlinked.id}`).locator('xpath=ancestor::tr');
-      await row.getByRole('button', { name: 'Delete ballot' }).click();
+      await expect(page.getByRole('menuitem', { name: 'Delete', exact: true })).toHaveCount(0);
+      const actions = row.getByRole('button', { name: 'Ballot actions', exact: true });
+      await actions.click();
+      await expect(page.getByRole('menuitem', { name: 'Delete', exact: true })).toBeVisible();
+      await page.screenshot({
+        path: `/tmp/nfw-q064-ballot-menu-${info.project.name}.png`,
+        fullPage: true,
+        scale: 'css',
+        animations: 'disabled',
+      });
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('menuitem', { name: 'Delete', exact: true })).toHaveCount(0);
+      await expect(actions).toBeFocused();
+      await actions.click();
+      await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
       await expect(page.getByText('Ballot deleted.', { exact: true })).toBeVisible();
       await page.screenshot({
         path: `/tmp/nfw-q064-deleted-${info.project.name}.png`,
