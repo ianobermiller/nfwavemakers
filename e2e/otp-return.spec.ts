@@ -1,5 +1,5 @@
 import { reviewScreenshot } from './screenshots';
-import { test, expect } from './fixtures';
+import { poll, test, expect } from './fixtures';
 import { z } from 'zod';
 
 test.beforeEach(async ({ page }) => {
@@ -39,20 +39,18 @@ test('pending OTP survives focus, navigation and reload, and clears after sign-i
 
   const messages = z.array(z.object({ data: z.string() }));
   let code = '';
-  await expect
-    .poll(async () => {
-      const response = await request.get(
-        `${process.env['MAIL_TEST_URL']}/messages?to=${encodeURIComponent(email)}`,
-      );
-      code =
-        messages
-          .parse(await response.json())
-          .at(-1)
-          ?.data.replace(/=\r\n/g, '')
-          .match(/<strong>(\d{6})<\/strong>/)?.[1] ?? '';
-      return code;
-    })
-    .toMatch(/^\d{6}$/);
+  await poll(async () => {
+    const response = await request.get(
+      `${process.env['MAIL_TEST_URL']}/messages?to=${encodeURIComponent(email)}`,
+    );
+    code =
+      messages
+        .parse(await response.json())
+        .at(-1)
+        ?.data.replace(/=\r\n/g, '')
+        .match(/<strong>(\d{6})<\/strong>/)?.[1] ?? '';
+    return code;
+  }).toMatch(/^\d{6}$/);
   await page.locator('#code').fill(code);
   await page.getByRole('button', { name: 'Verify', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Welcome!' })).toBeVisible();

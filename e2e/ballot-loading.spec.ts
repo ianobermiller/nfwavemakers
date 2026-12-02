@@ -1,5 +1,5 @@
 import { reviewScreenshot } from './screenshots';
-import { test, expect, type Page } from './fixtures';
+import { poll, test, expect, type Page } from './fixtures';
 import PocketBase, { type RecordModel } from 'pocketbase';
 
 async function database() {
@@ -128,13 +128,11 @@ test('locked editor loads archived team members and avatars without a directory 
   await expect(page.locator('#speaker-aff1')).toBeDisabled();
   const portrait = page.locator('#speaker-aff1').locator('..').getByRole('img');
   await expect(portrait).toBeVisible();
-  await expect
-    .poll(() =>
-      portrait.evaluate(
-        (image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
-      ),
-    )
-    .toBe(true);
+  await poll(() =>
+    portrait.evaluate(
+      (image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
+    ),
+  ).toBe(true);
   expect(directoryRequests).toHaveLength(0);
   await reviewScreenshot(page, {
     path: `/tmp/nfw-eqmb-editor-${info.project.name}.png`,
@@ -200,19 +198,14 @@ test('debate detail starts independent reads together and hydrates the debate on
       },
     );
     await page.goto(`/debate/${data.debate.id}`, { waitUntil: 'domcontentloaded' });
-    await expect
-      .poll(
-        () =>
-          requests.filter((url) => url.pathname.endsWith('/collections/ballots/records')).length,
-      )
-      .toBe(1);
-    await expect
-      .poll(
-        () =>
-          requests.filter((url) => url.pathname.endsWith('/collections/speaker_evals/records'))
-            .length,
-      )
-      .toBe(1);
+    await poll(
+      () => requests.filter((url) => url.pathname.endsWith('/collections/ballots/records')).length,
+    ).toBe(1);
+    await poll(
+      () =>
+        requests.filter((url) => url.pathname.endsWith('/collections/speaker_evals/records'))
+          .length,
+    ).toBe(1);
     await expect(page.getByRole('main').locator('[aria-busy="true"]')).toBeVisible();
     await reviewScreenshot(page, {
       path: `/tmp/nfw-eqmb-detail-loading-${info.project.name}.png`,

@@ -1,6 +1,6 @@
 import { openAs } from './auth';
 import { reviewScreenshot } from './screenshots';
-import { test, expect, type Page } from './fixtures';
+import { poll, test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
 
 async function database() {
@@ -192,9 +192,9 @@ test(
     });
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(page.locator(`#ballot-btn-${unlinked.id}`)).toBeVisible();
-    await expect
-      .poll(async () => (await pb.collection('ballots').getOne(unlinked.id))['deleted_at'])
-      .toBe('');
+    await poll(async () => (await pb.collection('ballots').getOne(unlinked.id))['deleted_at']).toBe(
+      '',
+    );
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );

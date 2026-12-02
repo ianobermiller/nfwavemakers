@@ -1,5 +1,5 @@
 import { reviewScreenshot } from './screenshots';
-import { test, expect, type CDPSession } from './fixtures';
+import { poll, test, expect, type CDPSession } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
 
@@ -99,7 +99,7 @@ test('ballot realtime updates coalesce, ignore unrelated records, and survive na
     });
     const now = Date.now();
     await page.clock.install({ time: now });
-    await page.clock.pauseAt(now + 1000);
+    await page.clock.pauseAt(now + 60_000);
     const subscribed = page.waitForResponse((response) => {
       if (
         new URL(response.url()).pathname !== '/api/realtime' ||
@@ -127,7 +127,7 @@ test('ballot realtime updates coalesce, ignore unrelated records, and survive na
     await pb
       .collection('ballots')
       .update(ballot.id, { reason_for_decision: 'Ready for realtime test' });
-    await expect.poll(() => delivered.some((event) => event.id === ballot.id)).toBe(true);
+    await poll(() => delivered.some((event) => event.id === ballot.id)).toBe(true);
     await page.clock.runFor(100);
     await expect(page.getByText('Ready for realtime test', { exact: true })).toBeVisible();
     const beforeBurst = delivered.length;
@@ -141,14 +141,12 @@ test('ballot realtime updates coalesce, ignore unrelated records, and survive na
     for (let i = 0; i < 4; i++)
       batch.collection('speaker_evals').update(evaluation.id, { notes: `Burst feedback ${i}` });
     await batch.send();
-    await expect
-      .poll(
-        () =>
-          delivered
-            .slice(beforeBurst)
-            .filter((event) => event.id === ballot.id || event.id === evaluation.id).length,
-      )
-      .toBe(5);
+    await poll(
+      () =>
+        delivered
+          .slice(beforeBurst)
+          .filter((event) => event.id === ballot.id || event.id === evaluation.id).length,
+    ).toBe(5);
     // Only advance the debounce after all five actual SSE events have arrived.
     await page.clock.runFor(100);
     await expect(page.getByText('Updated decision', { exact: true })).toBeVisible();
@@ -160,25 +158,21 @@ test('ballot realtime updates coalesce, ignore unrelated records, and survive na
     });
     const beforeUnrelated = reloads;
     await pb.collection('speaker_evals').update(otherEvaluation.id, { notes: 'Unrelated edit' });
-    await expect
-      .poll(() =>
-        delivered.some(
-          (event) => event.id === otherEvaluation.id && event.notes === 'Unrelated edit',
-        ),
-      )
-      .toBe(true);
+    await poll(() =>
+      delivered.some(
+        (event) => event.id === otherEvaluation.id && event.notes === 'Unrelated edit',
+      ),
+    ).toBe(true);
     await page.clock.runFor(100);
     expect(reloads).toBe(beforeUnrelated);
     await pb
       .collection('speaker_evals')
       .update(evaluation.id, { notes: 'Latest related feedback' });
-    await expect
-      .poll(() =>
-        delivered.some(
-          (event) => event.id === evaluation.id && event.notes === 'Latest related feedback',
-        ),
-      )
-      .toBe(true);
+    await poll(() =>
+      delivered.some(
+        (event) => event.id === evaluation.id && event.notes === 'Latest related feedback',
+      ),
+    ).toBe(true);
     await page.clock.runFor(100);
     await expect(page.getByText('Latest related feedback', { exact: true })).toBeVisible();
     expect(reloads - beforeUnrelated).toBe(1);

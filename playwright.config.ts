@@ -23,7 +23,7 @@ export default defineConfig({
   globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   workers: Math.min(32, availableParallelism() * 2),
-  workersPerProcess: 4,
+  workersPerProcess: 8,
   retries: 1,
   timeout: 45_000,
   expect: { timeout: 15_000 },
@@ -40,7 +40,7 @@ export default defineConfig({
   projects: [
     {
       name: 'mobile',
-      workers: 4,
+      workers: 8,
       grep: /@mobile/,
       grepInvert: /@integration/,
       use: { ...devices['Pixel 7'] },

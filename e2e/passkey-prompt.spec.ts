@@ -1,5 +1,5 @@
 import { reviewScreenshot } from './screenshots';
-import { test, expect } from './fixtures';
+import { poll, test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
 
@@ -45,17 +45,15 @@ test('OTP offers setup only for accounts without passkeys', async ({ page, reque
     await page.getByRole('button', { name: 'Email me a code', exact: true }).click();
     await expect(page.locator('#code')).toBeVisible();
     let code: string | undefined;
-    await expect
-      .poll(async () => {
-        const response = await request.get(
-          `${process.env['MAIL_TEST_URL']}/messages?to=${encodeURIComponent(email)}`,
-        );
-        const messages = z.array(z.object({ data: z.string() })).parse(await response.json());
-        if (messages.length > mailCount)
-          code = messages.at(-1)?.data.match(/<strong>(\d{6})<\/strong>/)?.[1];
-        return code;
-      })
-      .toBeTruthy();
+    await poll(async () => {
+      const response = await request.get(
+        `${process.env['MAIL_TEST_URL']}/messages?to=${encodeURIComponent(email)}`,
+      );
+      const messages = z.array(z.object({ data: z.string() })).parse(await response.json());
+      if (messages.length > mailCount)
+        code = messages.at(-1)?.data.match(/<strong>(\d{6})<\/strong>/)?.[1];
+      return code;
+    }).toBeTruthy();
     mailCount++;
     if (!code) throw new Error('No OTP received');
     await page.locator('#code').fill(code);
@@ -76,9 +74,9 @@ test('OTP offers setup only for accounts without passkeys', async ({ page, reque
     await expect(prompt).toBeHidden();
     await signOut();
     await signIn();
-    await expect
-      .poll(() => page.evaluate(() => sessionStorage.getItem('ballots_offer_passkey')))
-      .toBeNull();
+    await poll(() =>
+      page.evaluate(() => sessionStorage.getItem('ballots_offer_passkey')),
+    ).toBeNull();
     await expect(prompt).toHaveCount(0);
     await reviewScreenshot(page, {
       path: `/tmp/nfw-5h0r-existing-passkey-${info.project.name}.png`,
@@ -88,9 +86,9 @@ test('OTP offers setup only for accounts without passkeys', async ({ page, reque
     const failed = page.waitForResponse('**/api/passkey/list');
     await signIn();
     expect((await failed).status()).toBe(503);
-    await expect
-      .poll(() => page.evaluate(() => sessionStorage.getItem('ballots_offer_passkey')))
-      .toBeNull();
+    await poll(() =>
+      page.evaluate(() => sessionStorage.getItem('ballots_offer_passkey')),
+    ).toBeNull();
     await expect(prompt).toHaveCount(0);
     await reviewScreenshot(page, { path: `/tmp/nfw-5h0r-lookup-error-${info.project.name}.png` });
   } finally {

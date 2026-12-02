@@ -1,5 +1,5 @@
 import { reviewScreenshot } from './screenshots';
-import { test, expect } from './fixtures';
+import { poll, test, expect } from './fixtures';
 
 for (const role of ['admin', 'student', 'judge'] as const) {
   test(`${role} dashboard fetches only data used by its sections @mobile`, async ({
@@ -48,9 +48,7 @@ for (const role of ['admin', 'student', 'judge'] as const) {
           exact: true,
         }),
       ).toBeVisible();
-      await expect
-        .poll(() => requests.some((url) => url.pathname.includes('/ballots/')))
-        .toBe(true);
+      await poll(() => requests.some((url) => url.pathname.includes('/ballots/'))).toBe(true);
       expect(requests.some((url) => url.pathname.includes('/debates/'))).toBe(role === 'judge');
       expect(requests.filter((url) => url.pathname.includes('/speaker_evals/'))).toHaveLength(0);
     }

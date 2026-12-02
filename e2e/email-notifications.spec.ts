@@ -1,5 +1,5 @@
 import { reviewScreenshot } from './screenshots';
-import { test as base, expect, type Page, type APIRequestContext } from './fixtures';
+import { poll, test as base, expect, type Page, type APIRequestContext } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
 
@@ -75,13 +75,11 @@ async function flush(f: Awaited<ReturnType<typeof fixture>>) {
       '(recipient = {:judge} || recipient = {:other} || recipient = {:alice} || recipient = {:bob})',
     { judge: f.judge.id, other: f.secondJudge.id, alice: f.alice.id, bob: f.bob.id },
   );
-  await expect
-    .poll(async () => {
-      // Wait for the real job to finish; the standard cron API only schedules it.
-      await f.admin.send('/api/e2e/flush-notifications', { method: 'POST' });
-      return (await f.admin.collection('ballot_notifications').getFullList({ filter })).length;
-    })
-    .toBe(0);
+  await poll(async () => {
+    // Wait for the real job to finish; the standard cron API only schedules it.
+    await f.admin.send('/api/e2e/flush-notifications', { method: 'POST' });
+    return (await f.admin.collection('ballot_notifications').getFullList({ filter })).length;
+  }).toBe(0);
 }
 
 function link(data: string, action: string): string {
@@ -141,7 +139,7 @@ test('judge assignment emails contain working links, notify only additions, and 
   await prepareNotificationPage(page);
   await f.admin.collection('debates').update(f.debate.id, { judges: [f.judge.id] });
   await flush(f);
-  await expect.poll(async () => (await mail(request, f.judge['email'])).length).toBe(1);
+  await poll(async () => (await mail(request, f.judge['email'])).length).toBe(1);
   const assignment = (await mail(request, f.judge['email']))[0]!;
   await emailScreenshot(page, assignment.data, 'assignment-email', info.project.name);
   expect(assignment.data).toContain('Room &lt;One&gt;');
@@ -171,19 +169,16 @@ test('judge assignment emails contain working links, notify only additions, and 
   const failed = await f.admin
     .collection('ballot_notifications')
     .getFirstListItem(f.admin.filter('recipient = {:id}', { id: f.secondJudge.id }));
-  await expect
-    .poll(
-      async () =>
-        (await f.admin.collection('ballot_notifications').getOne(failed.id))['last_error'],
-    )
-    .toContain('451');
+  await poll(
+    async () => (await f.admin.collection('ballot_notifications').getOne(failed.id))['last_error'],
+  ).toContain('451');
   expect((await mail(request, f.judge['email'])).length).toBe(1);
   expect((await mail(request, f.secondJudge['email'])).length).toBe(0);
   await f.admin
     .collection('ballot_notifications')
     .update(failed.id, { next_attempt: '2020-01-01 00:00:00Z' });
   await Promise.all([flush(f), flush(f)]);
-  await expect.poll(async () => (await mail(request, f.secondJudge['email'])).length).toBe(1);
+  await poll(async () => (await mail(request, f.secondJudge['email'])).length).toBe(1);
   await f.admin.collection('debates').update(f.debate.id, { room: 'Room Three' });
   await flush(f);
   expect((await mail(request, f.judge['email'])).length).toBe(1);
@@ -197,7 +192,7 @@ test('judge assignment emails contain working links, notify only additions, and 
   expect((await mail(request, f.judge['email'])).length).toBe(1);
   await f.admin.collection('debates').update(f.debate.id, { judges: [f.judge.id] });
   await flush(f);
-  await expect.poll(async () => (await mail(request, f.judge['email'])).length).toBe(2);
+  await poll(async () => (await mail(request, f.judge['email'])).length).toBe(2);
 
   const member = new PocketBase(f.admin.baseURL);
   await member.collection('users').authWithPassword(f.judge['email'], password);
@@ -258,7 +253,7 @@ test('submitted debate feedback emails survive OTP sign-in and approval gates; d
   }
   await submitted.send();
   await flush(f);
-  await expect.poll(async () => (await mail(request, f.alice['email'])).length).toBe(1);
+  await poll(async () => (await mail(request, f.alice['email'])).length).toBe(1);
   expect(await mail(request, f.bob['email'])).toHaveLength(1);
   expect(await mail(request, f.judge['email'])).toHaveLength(0);
   const feedback = (await mail(request, f.alice['email']))[0]!;
@@ -278,7 +273,7 @@ test('submitted debate feedback emails survive OTP sign-in and approval gates; d
   await page.locator('#email').fill(f.alice['email']);
   await page.getByRole('button', { name: 'Email me a code' }).click();
   await expect(page.locator('#code')).toBeVisible();
-  await expect.poll(async () => (await mail(request, f.alice['email'])).length).toBe(2);
+  await poll(async () => (await mail(request, f.alice['email'])).length).toBe(2);
   const otp = (await mail(request, f.alice['email']))
     .at(-1)!
     .data.match(/<strong>(\d{6})<\/strong>/)?.[1];
@@ -348,7 +343,7 @@ test('speech and standalone debate submissions email each participant a direct f
     .collection('speech_ballots')
     .update(speech.id, { submitted_at: new Date().toISOString() });
   await flush(f);
-  await expect.poll(async () => (await mail(request, f.alice['email'])).length).toBe(1);
+  await poll(async () => (await mail(request, f.alice['email'])).length).toBe(1);
   expect(await mail(request, f.bob['email'])).toHaveLength(1);
   const url = link((await mail(request, f.alice['email']))[0]!.data, 'View your feedback');
   expect(new URL(url).pathname).toBe(`/speech/${speech.id}`);
@@ -365,7 +360,7 @@ test('speech and standalone debate submissions email each participant a direct f
     .create({ ballot: ballot.id, speaker: f.alice.id, position: 'aff1' });
   await f.admin.collection('ballots').update(ballot.id, { submitted_at: new Date().toISOString() });
   await flush(f);
-  await expect.poll(async () => (await mail(request, f.alice['email'])).length).toBe(2);
+  await poll(async () => (await mail(request, f.alice['email'])).length).toBe(2);
   expect(
     new URL(link((await mail(request, f.alice['email']))[1]!.data, 'View your feedback')).pathname,
   ).toBe(`/ballot/${ballot.id}`);
@@ -387,7 +382,7 @@ test('a judge email destination survives an expired session and passkey sign-in'
     judges: [f.judge.id],
   });
   await flush(f);
-  await expect.poll(async () => (await mail(request, f.judge['email'])).length).toBe(1);
+  await poll(async () => (await mail(request, f.judge['email'])).length).toBe(1);
   const url = link((await mail(request, f.judge['email']))[0]!.data, 'Judge this round');
   expect(new URL(url).pathname).toBe(`/judge/${assigned.id}`);
   const cdp = await page.context().newCDPSession(page);
@@ -473,7 +468,7 @@ test(
       attempts: 1,
     });
     await flush(f);
-    await expect.poll(async () => (await mail(request, f.bob['email'])).length).toBe(1);
+    await poll(async () => (await mail(request, f.bob['email'])).length).toBe(1);
     expect(await mail(request, f.alice['email'])).toHaveLength(0);
     const recovered = await f.admin.collection('ballot_notifications').getOne(job.id);
     expect(recovered['attempts']).toBe(2);
@@ -498,19 +493,17 @@ async function signupAdmin(
 }
 
 async function flushSignup(admin: PocketBase, source: string) {
-  await expect
-    .poll(async () => {
-      await admin.send('/api/e2e/flush-notifications', { method: 'POST' });
-      return (
-        await admin.collection('ballot_notifications').getFullList({
-          filter: admin.filter(
-            'kind = "signup" && source = {:source} && completed_at = "" && next_attempt <= @now',
-            { source },
-          ),
-        })
-      ).length;
-    })
-    .toBe(0);
+  await poll(async () => {
+    await admin.send('/api/e2e/flush-notifications', { method: 'POST' });
+    return (
+      await admin.collection('ballot_notifications').getFullList({
+        filter: admin.filter(
+          'kind = "signup" && source = {:source} && completed_at = "" && next_attempt <= @now',
+          { source },
+        ),
+      })
+    ).length;
+  }).toBe(0);
 }
 
 test('completed signups email admins a working approval link and retry delivery without duplicates', async ({
@@ -541,7 +534,7 @@ test('completed signups email admins a working approval link and retry delivery 
     `${process.env['MAIL_TEST_URL']}/fail-next?to=${encodeURIComponent(second['email'])}`,
   );
   await flushSignup(f.admin, account.id);
-  await expect.poll(async () => (await mail(request, first['email'])).length).toBe(1);
+  await poll(async () => (await mail(request, first['email'])).length).toBe(1);
   const failed = await f.admin.collection('ballot_notifications').getFirstListItem(
     f.admin.filter('kind = "signup" && source = {:source} && recipient = {:recipient}', {
       source: account.id,
@@ -574,9 +567,9 @@ test('completed signups email admins a working approval link and retry delivery 
   await expect(page.getByText(email, { exact: true })).toBeVisible();
   await screenshot(page, 'signup-review', info.project.name);
   await page.getByRole('button', { name: 'Approve', exact: true }).click();
-  await expect
-    .poll(async () => (await f.admin.collection('users').getOne(account.id))['approved'])
-    .toBe(true);
+  await poll(async () => (await f.admin.collection('users').getOne(account.id))['approved']).toBe(
+    true,
+  );
   await expect(page.getByRole('button', { name: 'Approve', exact: true })).toBeHidden();
   await screenshot(page, 'signup-approved', info.project.name);
 });

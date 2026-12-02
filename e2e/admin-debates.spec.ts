@@ -1,7 +1,7 @@
 import { fixtureBatch } from './seed';
 import { openAs } from './auth';
 import { reviewScreenshot } from './screenshots';
-import { test, expect, type Page } from './fixtures';
+import { poll, test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
 
 async function database() {
@@ -176,9 +176,9 @@ test('Manage Debates uses cursor summaries and fetches ballot IDs only for delet
   });
   expect(detailRequests).toHaveLength(1);
   expect(detailRequests[0]?.searchParams.get('fields')).toBe('id');
-  await expect
-    .poll(async () => (await pb.collection('debates').getOne(target))['deleted_at'])
-    .not.toBe('');
+  await poll(async () => (await pb.collection('debates').getOne(target))['deleted_at']).not.toBe(
+    '',
+  );
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(
     page
@@ -187,9 +187,7 @@ test('Manage Debates uses cursor summaries and fetches ballot IDs only for delet
   ).toBeVisible();
   expect((await pb.collection('ballots').getOne(deleted.id))['deleted_at']).not.toBe('');
   for (const id of ballotIds.slice(0, 2))
-    await expect
-      .poll(async () => (await pb.collection('ballots').getOne(id))['deleted_at'])
-      .toBe('');
+    await poll(async () => (await pb.collection('ballots').getOne(id))['deleted_at']).toBe('');
   const student = new PocketBase(process.env['POCKETBASE_TEST_URL']);
   await student
     .collection('users')

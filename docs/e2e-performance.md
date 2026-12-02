@@ -15,8 +15,8 @@ the full browser behavior suite; mobile selects the responsive and touch checks
 tagged `@mobile`. Browserless checks tagged `@integration` run once in their own
 project. Spec files import `test` from `e2e/fixtures.ts`.
 
-The original optimization measurements below predate this focused mobile selection. Use
-`npm run test:e2e -- --list` to see the current suite.
+The current suite contains 62 desktop, 13 mobile, and six integration cases.
+`npm run test:e2e -- --list` lists the selected tests.
 
 Flashwright is pinned to `1.64.1-flashwright.13` through the `@playwright/test`
 package alias. The suite uses its speed defaults: recycled browser contexts,
@@ -24,7 +24,13 @@ no animation-frame waits before input, idle assertion failure detection,
 longest-first scheduling, and local warm browser sessions. Each test still gets
 a private PocketBase instance. `FLASHWRIGHT_SESSION=0` disables warm sessions
 for CI-style measurements. `FLASHWRIGHT_ISOLATION=strict` restores strict browser
-isolation for diagnosis.
+isolation for diagnosis. CSS and Web Animations run with `instantAnimations: true`;
+JavaScript timers remain unchanged.
+
+Concurrency is capped at 32 tests or twice the available CPU count. Eight workers
+share each Node.js process and browser, with separate contexts and worker-local
+environments. The mobile project runs first with up to eight workers so its
+longer journeys overlap desktop work. Integration checks run last.
 
 Failure screenshots and first-retry traces remain enabled. Explicit review
 screenshots use `reviewScreenshot` and run only with `E2E_SCREENSHOTS=1`, also
@@ -34,8 +40,17 @@ projects use dark mode.
 
 Autosave cases advance the browser clock through the real debounce timers,
 including the whitespace-only edit and the post-submit stale-save check.
-Network requests still go to PocketBase. The collapsed-summary case waits for
+Network requests still go to PocketBase. API polling uses intervals of 10, 25,
+50, then 100 milliseconds instead of the default backoff up to one second. The collapsed-summary case waits for
 the refresh response rather than sleeping for 400 milliseconds.
+
+Large fixtures use the real PocketBase batch API in groups of 50 requests.
+Generated IDs start with a letter because numeric-looking aggregate view fields
+can be decoded as JSON numbers. Fixture teardown discards the whole private
+database rather than deleting its records one at a time. Screen-only admin and
+history setup authenticates through the real password API and loads that storage
+state into the browser. Sign-in, OTP, passkey, signup, relogin, and complete ballot
+journeys still exercise their browser flows.
 
 The setup cache lives in `.cache/e2e/`. Build entries contain the frontend and
 custom PocketBase binary. Seed entries contain a gracefully closed database
@@ -74,20 +89,67 @@ npm run test:e2e:benchmark -- --runs=5 /path/to/baseline /path/to/candidate
 ```
 
 The script alternates complete `npm run test:e2e -- --reporter=json` commands.
-The timer includes npm and runner startup, frontend and backend builds, schema
-and seed setup, tests, and teardown. Each invocation creates fresh writable databases and private app files.
-Unchanged builds and seeds use the setup cache. Go and package caches are also
-left warm, as in normal local work. The script saves raw output, exit codes, failure and retry counts,
+The timer includes npm and runner startup, build or cache restore, seed or cache
+restore, tests, and teardown. Each invocation creates fresh writable databases and
+private app files. Go and package caches remain warm, as in normal local work.
+The script saves raw output, exit codes, failure and retry counts,
 normalized test identities and skips, database setup timings, and median and
 range summaries in a temporary results directory. It exits unsuccessfully if
 coverage differs or any run fails or needs a retry.
 
 Use one directory to measure a single revision. Set `--output=/path/to/results`
-to choose where reports are saved. Worker count can be changed for an individual test command with `--workers`.
+to choose where reports are saved. An individual test command accepts `--workers`.
 The benchmark harness accepts `--workers=8,12,16` to cycle through pool sizes
 and `--cold-cache` to bypass setup caches. It records the slowest tests and
 cache-hit metadata, and rejects empty runs, coverage changes, failures, or
-retries. It disables warm browser sessions so command times remain comparable.
+retries. Browser warm sessions are disabled for comparisons. `--warm-session`
+measures the local warm-session workflow instead. `--cold-cache` bypasses the
+setup cache without changing browser-session behavior.
+
+## Current results on the 81-test suite
+
+Complete command time fell from a median of 14.418 seconds to
+7.400 seconds, a 48.7% reduction. Five runs per side alternated
+on the same shared 16-core Mac. Every run passed the same 81 tests with no skips,
+failures, or retries. Both sides used Flashwright 1.64.1-flashwright.13.
+
+The baseline is revision `53048c5`, after the mobile reduction and table changes.
+The same eventual-persistence checks for asynchronous Undo are applied to both
+sides. The baseline otherwise uses its normal settings, including eight workers.
+The candidate uses the configuration described above and primed build/seed caches.
+Browser warm sessions are disabled on both sides, so these results also measure
+a fresh browser run. A changed build or seed input requires rebuilding that cache.
+
+| Run | Before, seconds | After, seconds |
+| --- | ---: | ---: |
+| 1 | 15.034 | 7.400 |
+| 2 | 13.605 | 6.658 |
+| 3 | 14.418 | 7.149 |
+| 4 | 16.675 | 7.421 |
+| 5 | 13.479 | 7.402 |
+
+Baseline runs ranged from 13.479 to 16.675 seconds. Candidate runs ranged
+from 6.658 to 7.421 seconds. Machine load varied during the session.
+These are whole-configuration results, including concurrency, fixture batching,
+review capture, authentication setup, clock control, and caching. They do not
+isolate the framework from the other changes.
+
+The five-second target was not reached. The remaining long cases exercise real
+browser journeys and responsive tables, plus email, passkeys, and backend writes.
+Exploratory 48- and 64-worker runs increased server-start contention and did not
+improve command time. A shared-origin proxy was discarded. Browser tests retain
+their private origins and databases.
+
+[Recorded samples and test identities](e2e-speed-defaults-results.json) contain
+all ten samples, cache-hit metadata, setup timings, and slowest-test lists. Raw
+reports remain in `/tmp/nfw-ccav-current-final/`. Earlier exploratory failures,
+retries, and suspended-network runs are excluded from this comparison and remain
+in `/tmp/nfw-ccav-*`.
+
+Verification passed the production build, static checks, all 116 unit/script
+tests, and a full 81-case run with `E2E_CACHE=0` and retries disabled. Three
+additional cases verified opt-in page and locator screenshots. Cache tests cover
+source/env invalidation, private copies, concurrent publication, and bypass.
 
 ## Original optimization results
 

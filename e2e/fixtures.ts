@@ -1,5 +1,5 @@
 import { readFileSync, rmSync } from 'node:fs';
-import { test as base } from '@playwright/test';
+import { test as base, expect as baseExpect } from '@playwright/test';
 import PocketBase from 'pocketbase';
 import { join } from 'node:path';
 import { cloneTemplate, startPocketBase } from './pocketbase';
@@ -74,3 +74,11 @@ export const test = base.extend<{ databaseURL: string }>({
     await provide(databaseURL);
   },
 });
+
+export function poll<T>(
+  actual: () => T | Promise<T>,
+  options?: Parameters<typeof baseExpect.poll>[1],
+) {
+  const settings = typeof options === 'string' ? { message: options } : options;
+  return baseExpect.poll(actual, { intervals: [10, 25, 50, 100], ...settings });
+}

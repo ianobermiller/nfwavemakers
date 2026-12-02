@@ -1,5 +1,5 @@
 import { reviewScreenshot } from './screenshots';
-import { test, expect, type Page, type Request as PlaywrightRequest } from './fixtures';
+import { poll, test, expect, type Page, type Request as PlaywrightRequest } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
 
@@ -128,14 +128,15 @@ test('autosave writes changed records only and submits after the in-flight save'
   });
   try {
     await openEditor(page, data.debate.id);
-    await page.clock.install();
-    await page.clock.pauseAt(new Date());
+    const now = Date.now();
+    await page.clock.install({ time: now });
+    await page.clock.pauseAt(now + 60_000);
     const status = page.getByRole('status', { name: 'Debate ballot save status' });
     const decision = page.getByPlaceholder('Reason for decision…');
     await expect(status).toHaveText('Saved');
     await decision.fill('Decision only');
     await page.clock.fastForward(500);
-    await expect.poll(() => batches.length).toBe(1);
+    await poll(() => batches.length).toBe(1);
     await expect(status).toHaveText('Saved');
     expect(batches[0]?.requests).toHaveLength(1);
     expect(batches[0]?.requests[0]?.url).toContain('/ballots/records');
@@ -147,7 +148,7 @@ test('autosave writes changed records only and submits after the in-flight save'
     const notes = page.getByPlaceholder('Notes…').first();
     await notes.fill('One evaluation changed');
     await page.clock.fastForward(500);
-    await expect.poll(() => batches.length).toBe(2);
+    await poll(() => batches.length).toBe(2);
     await expect(status).toHaveText('Saved');
     expect(batches[1]?.requests).toHaveLength(1);
     expect(batches[1]?.requests[0]?.url).toContain('/speaker_evals/records');
@@ -174,7 +175,7 @@ test('autosave writes changed records only and submits after the in-flight save'
     control.mode = 'hold';
     await decision.fill('First in-flight decision');
     await page.clock.fastForward(500);
-    await expect.poll(() => control.held).toBe(true);
+    await poll(() => control.held).toBe(true);
     await expect(status).toHaveText('Saving…');
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
     await reviewScreenshot(page, {
@@ -226,8 +227,9 @@ test('a lost creation response retries the same upsert IDs without remounting or
   });
 
   await openEditor(page, data.debate.id);
-  await page.clock.install();
-  await page.clock.pauseAt(new Date());
+  const now = Date.now();
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 60_000);
   const status = page.getByRole('status', { name: 'Debate ballot save status' });
   await page.getByPlaceholder('Reason for decision…').fill('Recoverable new draft');
   await page.clock.fastForward(500);

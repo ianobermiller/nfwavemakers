@@ -61,7 +61,7 @@ test(
       submitted_at: '2026-12-01 12:00:00.000Z',
     });
     speechIds.push(speech.id);
-    const stranded = await pb
+    await pb
       .collection('ballots')
       .create({ judge: judge.id, debate: '', submitted_at: '2026-12-01 12:00:00.000Z' });
 

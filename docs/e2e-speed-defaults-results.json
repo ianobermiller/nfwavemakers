@@ -1,0 +1,1171 @@
+{
+  "baselineRevision": "53048c5e6661ac4795514412829a6a47bb095dd1",
+  "baselineAdjustment": "The same eventual-persistence Undo assertions are used in both revisions; the baseline otherwise uses 53048c5.",
+  "implementationBranch": "bean/nfw-ccav",
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "logicalCores": 16,
+    "node": "v24.19.0",
+    "go": "go version go1.27.1 darwin/arm64"
+  },
+  "framework": "npm:flashwright-test@1.64.1-flashwright.13",
+  "method": "Five alternating complete npm run test:e2e -- --reporter=json commands per side. Build/seed caches primed on candidate; fresh writable databases per test. Browser warm sessions disabled on both sides. Go/package caches warm. Shared Mac with variable load. Each side uses its configured concurrency: baseline 8 workers/processes; candidate 32 workers in groups of 8, mobile capped at 8.",
+  "rawReports": "/tmp/nfw-ccav-current-final",
+  "summary": [
+    {
+      "directory": "/tmp/nfw-ccav-table-baseline",
+      "commandWallSeconds": {
+        "median": 14.418236166999996,
+        "min": 13.478928082999992,
+        "max": 16.674805540999994
+      },
+      "runnerSeconds": {
+        "median": 14.134922000000001,
+        "min": 13.184229,
+        "max": 16.203564999999998
+      },
+      "failures": 0,
+      "retries": 0,
+      "flakyTests": 0,
+      "databaseSetupMs": {
+        "cloneMs": {
+          "median": 3.287499999999909,
+          "min": 1.8959159999994881,
+          "max": 59.026792000000015
+        },
+        "startMs": {
+          "median": 50.12895899999967,
+          "min": 25.289042000000336,
+          "max": 283.1506249999993
+        },
+        "settingsMs": {
+          "median": 8.9984170000007,
+          "min": 4.072042000000238,
+          "max": 44.11812499999999
+        }
+      }
+    },
+    {
+      "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-ccav",
+      "commandWallSeconds": {
+        "median": 7.399984166999999,
+        "min": 6.657899416,
+        "max": 7.421412333
+      },
+      "runnerSeconds": {
+        "median": 7.140344999999999,
+        "min": 6.402064,
+        "max": 7.147779
+      },
+      "failures": 0,
+      "retries": 0,
+      "flakyTests": 0,
+      "databaseSetupMs": {
+        "cloneMs": {
+          "median": 3.5841669999999795,
+          "min": 1.6821249999999992,
+          "max": 65.72074999999995
+        },
+        "startMs": {
+          "median": 178.51979100000017,
+          "min": 35.94137500000005,
+          "max": 496.238708
+        },
+        "settingsMs": {
+          "median": 25.50795800000003,
+          "min": 4.47341700000004,
+          "max": 188.18087500000001
+        }
+      }
+    }
+  ],
+  "tests": [
+    {
+      "file": "admin-ballots.spec.ts",
+      "title": "admin-ballots.spec.ts > admin ballot views fit the viewport and keep feedback inside the selected row",
+      "project": "chromium"
+    },
+    {
+      "file": "admin-ballots.spec.ts",
+      "title": "admin-ballots.spec.ts > admin ballot views fit the viewport and keep feedback inside the selected row",
+      "project": "mobile"
+    },
+    {
+      "file": "admin-ballots.spec.ts",
+      "title": "admin-ballots.spec.ts > admin summaries paginate without fetching feedback until expanded",
+      "project": "chromium"
+    },
+    {
+      "file": "admin-ballots.spec.ts",
+      "title": "admin-ballots.spec.ts > ballot summary views enforce admin-only collection rules",
+      "project": "integration"
+    },
+    {
+      "file": "admin-ballots.spec.ts",
+      "title": "admin-ballots.spec.ts > expanded feedback paginates and stranded ballot deletion can be undone",
+      "project": "chromium"
+    },
+    {
+      "file": "admin-ballots.spec.ts",
+      "title": "admin-ballots.spec.ts > summary cursors handle tied sort keys and live changes at the loaded boundary",
+      "project": "chromium"
+    },
+    {
+      "file": "admin-ballots.spec.ts",
+      "title": "admin-ballots.spec.ts > switching ballot grouping keeps the current list visible while loading",
+      "project": "chromium"
+    },
+    {
+      "file": "admin-debates.spec.ts",
+      "title": "admin-debates.spec.ts > Manage Debates loading and retry retain dark mobile layout",
+      "project": "chromium"
+    },
+    {
+      "file": "admin-debates.spec.ts",
+      "title": "admin-debates.spec.ts > Manage Debates loading and retry retain dark mobile layout",
+      "project": "mobile"
+    },
+    {
+      "file": "admin-debates.spec.ts",
+      "title": "admin-debates.spec.ts > Manage Debates uses cursor summaries and fetches ballot IDs only for delete",
+      "project": "chromium"
+    },
+    {
+      "file": "admin-refresh.spec.ts",
+      "title": "admin-refresh.spec.ts > 80 loaded rows refresh with one bounded range and an id-only existence request",
+      "project": "chromium"
+    },
+    {
+      "file": "admin-users.spec.ts",
+      "title": "admin-users.spec.ts > admin lists show stored account creation dates in every view",
+      "project": "chromium"
+    },
+    {
+      "file": "admin-users.spec.ts",
+      "title": "admin-users.spec.ts > admin lists show stored account creation dates in every view",
+      "project": "mobile"
+    },
+    {
+      "file": "admin-users.spec.ts",
+      "title": "admin-users.spec.ts > missing partner label only appears for Team Policy students",
+      "project": "chromium"
+    },
+    {
+      "file": "autosave.spec.ts",
+      "title": "autosave.spec.ts > a lost creation response retries the same upsert IDs without remounting or duplicating the draft",
+      "project": "chromium"
+    },
+    {
+      "file": "autosave.spec.ts",
+      "title": "autosave.spec.ts > autosave writes changed records only and submits after the in-flight save",
+      "project": "chromium"
+    },
+    {
+      "file": "ballot-loading.spec.ts",
+      "title": "ballot-loading.spec.ts > a missing debate does not open an unlocked editor",
+      "project": "chromium"
+    },
+    {
+      "file": "ballot-loading.spec.ts",
+      "title": "ballot-loading.spec.ts > debate detail starts independent reads together and hydrates the debate once",
+      "project": "chromium"
+    },
+    {
+      "file": "ballot-loading.spec.ts",
+      "title": "ballot-loading.spec.ts > locked editor loads archived team members and avatars without a directory request",
+      "project": "chromium"
+    },
+    {
+      "file": "ballot.spec.ts",
+      "title": "ballot.spec.ts > Auth flow > home page is public with the club nav",
+      "project": "chromium"
+    },
+    {
+      "file": "ballot.spec.ts",
+      "title": "ballot.spec.ts > Auth flow > home page is public with the club nav",
+      "project": "mobile"
+    },
+    {
+      "file": "ballot.spec.ts",
+      "title": "ballot.spec.ts > Auth flow > registers and signs back in with a passkey",
+      "project": "chromium"
+    },
+    {
+      "file": "ballot.spec.ts",
+      "title": "ballot.spec.ts > Auth flow > shows sign-in form on /ballots",
+      "project": "chromium"
+    },
+    {
+      "file": "ballot.spec.ts",
+      "title": "ballot.spec.ts > Judge ballot view > judge opens dashboard feedback and can load the submitted ballot directly",
+      "project": "chromium"
+    },
+    {
+      "file": "ballot.spec.ts",
+      "title": "ballot.spec.ts > Search clear button > clears judges from the edge of its touch target and with the keyboard",
+      "project": "chromium"
+    },
+    {
+      "file": "ballot.spec.ts",
+      "title": "ballot.spec.ts > Search clear button > clears judges from the edge of its touch target and with the keyboard",
+      "project": "mobile"
+    },
+    {
+      "file": "ballot.spec.ts",
+      "title": "ballot.spec.ts > Search clear button > clears users from the edge of its touch target and with the keyboard",
+      "project": "chromium"
+    },
+    {
+      "file": "ballot.spec.ts",
+      "title": "ballot.spec.ts > Search clear button > clears users from the edge of its touch target and with the keyboard",
+      "project": "mobile"
+    },
+    {
+      "file": "ballot.spec.ts",
+      "title": "ballot.spec.ts > Student ballot view > student opens dashboard feedback and can load the full debate directly",
+      "project": "chromium"
+    },
+    {
+      "file": "ballot.spec.ts",
+      "title": "ballot.spec.ts > Student picker > admin can search for and find a student on the debate form",
+      "project": "chromium"
+    },
+    {
+      "file": "ballot.spec.ts",
+      "title": "ballot.spec.ts > Student picker > admin can search for and find a student on the debate form",
+      "project": "mobile"
+    },
+    {
+      "file": "dashboard-history.spec.ts",
+      "title": "dashboard-history.spec.ts > history initial errors retry and empty state renders in dark mode",
+      "project": "chromium"
+    },
+    {
+      "file": "dashboard-history.spec.ts",
+      "title": "dashboard-history.spec.ts > judge history is bounded and old submitted assignments never reopen",
+      "project": "chromium"
+    },
+    {
+      "file": "dashboard-history.spec.ts",
+      "title": "dashboard-history.spec.ts > same-user relogin abandons pending preloaded history",
+      "project": "chromium"
+    },
+    {
+      "file": "dashboard-history.spec.ts",
+      "title": "dashboard-history.spec.ts > student histories page whole debate groups without fetching private bodies",
+      "project": "chromium"
+    },
+    {
+      "file": "dashboard-preload.spec.ts",
+      "title": "dashboard-preload.spec.ts > admin dashboard fetches only data used by its sections @mobile",
+      "project": "chromium"
+    },
+    {
+      "file": "dashboard-preload.spec.ts",
+      "title": "dashboard-preload.spec.ts > admin dashboard fetches only data used by its sections @mobile",
+      "project": "mobile"
+    },
+    {
+      "file": "dashboard-preload.spec.ts",
+      "title": "dashboard-preload.spec.ts > judge dashboard fetches only data used by its sections @mobile",
+      "project": "chromium"
+    },
+    {
+      "file": "dashboard-preload.spec.ts",
+      "title": "dashboard-preload.spec.ts > judge dashboard fetches only data used by its sections @mobile",
+      "project": "mobile"
+    },
+    {
+      "file": "dashboard-preload.spec.ts",
+      "title": "dashboard-preload.spec.ts > student dashboard fetches only data used by its sections @mobile",
+      "project": "chromium"
+    },
+    {
+      "file": "dashboard-preload.spec.ts",
+      "title": "dashboard-preload.spec.ts > student dashboard fetches only data used by its sections @mobile",
+      "project": "mobile"
+    },
+    {
+      "file": "email-notifications.spec.ts",
+      "title": "email-notifications.spec.ts > a judge email destination survives an expired session and passkey sign-in",
+      "project": "chromium"
+    },
+    {
+      "file": "email-notifications.spec.ts",
+      "title": "email-notifications.spec.ts > completed signups email admins a working approval link and retry delivery without duplicates",
+      "project": "chromium"
+    },
+    {
+      "file": "email-notifications.spec.ts",
+      "title": "email-notifications.spec.ts > delivery suppresses deleted ballots and archived recipients, and resumes an expired worker lease",
+      "project": "integration"
+    },
+    {
+      "file": "email-notifications.spec.ts",
+      "title": "email-notifications.spec.ts > judge assignment emails contain working links, notify only additions, and retry SMTP failures",
+      "project": "chromium"
+    },
+    {
+      "file": "email-notifications.spec.ts",
+      "title": "email-notifications.spec.ts > signup delivery suppresses stale approvals and former admins",
+      "project": "integration"
+    },
+    {
+      "file": "email-notifications.spec.ts",
+      "title": "email-notifications.spec.ts > speech and standalone debate submissions email each participant a direct feedback link",
+      "project": "chromium"
+    },
+    {
+      "file": "email-notifications.spec.ts",
+      "title": "email-notifications.spec.ts > submitted debate feedback emails survive OTP sign-in and approval gates; drafts, edits and rolled-back batches stay silent",
+      "project": "chromium"
+    },
+    {
+      "file": "lessons.spec.ts",
+      "title": "lessons.spec.ts > Lessons > admins manage lessons from the lessons page",
+      "project": "chromium"
+    },
+    {
+      "file": "lessons.spec.ts",
+      "title": "lessons.spec.ts > Lessons > an article renders while navigation metadata is pending",
+      "project": "chromium"
+    },
+    {
+      "file": "lessons.spec.ts",
+      "title": "lessons.spec.ts > Lessons > asks visitors to sign in before showing lesson notes",
+      "project": "chromium"
+    },
+    {
+      "file": "lessons.spec.ts",
+      "title": "lessons.spec.ts > Lessons > lesson bodies are not shipped in the public client bundle",
+      "project": "integration"
+    },
+    {
+      "file": "lessons.spec.ts",
+      "title": "lessons.spec.ts > Lessons > lesson listings request metadata without downloading bodies",
+      "project": "chromium"
+    },
+    {
+      "file": "lessons.spec.ts",
+      "title": "lessons.spec.ts > Lessons > navigation failure can retry without hiding the article",
+      "project": "chromium"
+    },
+    {
+      "file": "lessons.spec.ts",
+      "title": "lessons.spec.ts > Lessons > signed-in members can open a lesson from the index",
+      "project": "chromium"
+    },
+    {
+      "file": "live-query.spec.ts",
+      "title": "live-query.spec.ts > ballot realtime updates coalesce, ignore unrelated records, and survive navigation and logout",
+      "project": "chromium"
+    },
+    {
+      "file": "otp-return.spec.ts",
+      "title": "otp-return.spec.ts > choosing another email abandons the pending OTP across reloads",
+      "project": "chromium"
+    },
+    {
+      "file": "otp-return.spec.ts",
+      "title": "otp-return.spec.ts > pending OTP survives focus, navigation and reload, and clears after sign-in",
+      "project": "chromium"
+    },
+    {
+      "file": "passkey-prompt.spec.ts",
+      "title": "passkey-prompt.spec.ts > OTP offers setup only for accounts without passkeys",
+      "project": "chromium"
+    },
+    {
+      "file": "passkeys.spec.ts",
+      "title": "passkeys.spec.ts > profile lists, adds, and removes only the signed-in user\u2019s passkeys",
+      "project": "chromium"
+    },
+    {
+      "file": "route-loading.spec.ts",
+      "title": "route-loading.spec.ts > a failed route import recovers through a document reload",
+      "project": "chromium"
+    },
+    {
+      "file": "route-loading.spec.ts",
+      "title": "route-loading.spec.ts > cold admin and lesson routes load their own screens and retain titles",
+      "project": "chromium"
+    },
+    {
+      "file": "route-loading.spec.ts",
+      "title": "route-loading.spec.ts > cold route loads retain a visible skeleton until its module arrives",
+      "project": "chromium"
+    },
+    {
+      "file": "route-loading.spec.ts",
+      "title": "route-loading.spec.ts > in-app navigation retains the current page and reuses warm route modules",
+      "project": "chromium"
+    },
+    {
+      "file": "route-loading.spec.ts",
+      "title": "route-loading.spec.ts > member and sign-in gates do not download unauthorized screen modules",
+      "project": "chromium"
+    },
+    {
+      "file": "route-loading.spec.ts",
+      "title": "route-loading.spec.ts > public entry defers member, editor and lesson screen chunks",
+      "project": "chromium"
+    },
+    {
+      "file": "speaker-order.spec.ts",
+      "title": "speaker-order.spec.ts > judges choose and change order without moving feedback between students",
+      "project": "chromium"
+    },
+    {
+      "file": "speaker-order.spec.ts",
+      "title": "speaker-order.spec.ts > Lincoln-Douglas needs no speaking-order choices",
+      "project": "chromium"
+    },
+    {
+      "file": "speaker-order.spec.ts",
+      "title": "speaker-order.spec.ts > setup leaves speaker positions to the judge",
+      "project": "chromium"
+    },
+    {
+      "file": "speech.spec.ts",
+      "title": "speech.spec.ts > admin My Judging shows only own speeches while Ballots shows every judge",
+      "project": "chromium"
+    },
+    {
+      "file": "speech.spec.ts",
+      "title": "speech.spec.ts > API rejects unauthorized writes and incomplete speech submissions",
+      "project": "integration"
+    },
+    {
+      "file": "speech.spec.ts",
+      "title": "speech.spec.ts > Duo uses interpretation criteria, resets event scores, and shares feedback with both students",
+      "project": "chromium"
+    },
+    {
+      "file": "speech.spec.ts",
+      "title": "speech.spec.ts > judge starts a blank speech, recovers and saves a draft, submits, and student reads feedback",
+      "project": "chromium"
+    },
+    {
+      "file": "speech.spec.ts",
+      "title": "speech.spec.ts > student cannot judge themselves or a Duo including themselves, but can manage their own peer draft",
+      "project": "integration"
+    },
+    {
+      "file": "speech.spec.ts",
+      "title": "speech.spec.ts > student searches for a peer, saves a private draft, submits and shares final feedback",
+      "project": "chromium"
+    },
+    {
+      "file": "standalone-ballot.spec.ts",
+      "title": "standalone-ballot.spec.ts > parent uses last-resort entry, resumes a draft, and submits without a debate",
+      "project": "chromium"
+    },
+    {
+      "file": "standalone-ballot.spec.ts",
+      "title": "standalone-ballot.spec.ts > parent uses last-resort entry, resumes a draft, and submits without a debate",
+      "project": "mobile"
+    },
+    {
+      "file": "table-layout.spec.ts",
+      "title": "table-layout.spec.ts > list tables fit the viewport and retain expandable ballot details",
+      "project": "chromium"
+    },
+    {
+      "file": "table-layout.spec.ts",
+      "title": "table-layout.spec.ts > list tables fit the viewport and retain expandable ballot details",
+      "project": "mobile"
+    },
+    {
+      "file": "user-table-types.spec.ts",
+      "title": "user-table-types.spec.ts > user types appear only in mixed-role lists",
+      "project": "chromium"
+    },
+    {
+      "file": "user-table-types.spec.ts",
+      "title": "user-table-types.spec.ts > user types appear only in mixed-role lists",
+      "project": "mobile"
+    }
+  ],
+  "samples": [
+    {
+      "variant": "before",
+      "run": 1,
+      "configuredWorkers": 8,
+      "warmSession": false,
+      "code": 0,
+      "wallSeconds": 15.034440292,
+      "stats": {
+        "startTime": "2026-12-02T13:45:36.666Z",
+        "duration": 14741.748,
+        "expected": 81,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "sameCoverage": true,
+      "preparation": {
+        "buildMs": 1859.7640419999998,
+        "templateMs": 1185.3692910000004,
+        "databaseFileBytes": 380928
+      },
+      "retries": 0,
+      "slowestTests": [
+        {
+          "key": "autosave.spec.ts: autosave writes changed records only and submits after the in-flight save (chromium)",
+          "durationMs": 5632
+        },
+        {
+          "key": "admin-refresh.spec.ts: 80 loaded rows refresh with one bounded range and an id-only existence request (chromium)",
+          "durationMs": 3696
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (chromium)",
+          "durationMs": 3515
+        },
+        {
+          "key": "admin-ballots.spec.ts: admin summaries paginate without fetching feedback until expanded (chromium)",
+          "durationMs": 3376
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (mobile)",
+          "durationMs": 2651
+        },
+        {
+          "key": "dashboard-history.spec.ts: student histories page whole debate groups without fetching private bodies (chromium)",
+          "durationMs": 2037
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (chromium)",
+          "durationMs": 1978
+        },
+        {
+          "key": "speaker-order.spec.ts: judges choose and change order without moving feedback between students (chromium)",
+          "durationMs": 1916
+        },
+        {
+          "key": "admin-ballots.spec.ts: summary cursors handle tied sort keys and live changes at the loaded boundary (chromium)",
+          "durationMs": 1762
+        },
+        {
+          "key": "ballot-loading.spec.ts: locked editor loads archived team members and avatars without a directory request (chromium)",
+          "durationMs": 1750
+        }
+      ]
+    },
+    {
+      "variant": "after",
+      "run": 1,
+      "configuredWorkers": 32,
+      "warmSession": false,
+      "code": 0,
+      "wallSeconds": 7.399984166999999,
+      "stats": {
+        "startTime": "2026-12-02T13:45:51.674Z",
+        "duration": 7140.344999999999,
+        "expected": 81,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "sameCoverage": true,
+      "preparation": {
+        "buildMs": 57.303499999999985,
+        "templateMs": 22.435167000000035,
+        "buildCacheHit": true,
+        "seedCacheHit": true,
+        "databaseFileBytes": 380928
+      },
+      "retries": 0,
+      "slowestTests": [
+        {
+          "key": "admin-refresh.spec.ts: 80 loaded rows refresh with one bounded range and an id-only existence request (chromium)",
+          "durationMs": 5296
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (chromium)",
+          "durationMs": 5292
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (chromium)",
+          "durationMs": 5194
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (mobile)",
+          "durationMs": 5096
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (mobile)",
+          "durationMs": 4925
+        },
+        {
+          "key": "ballot-loading.spec.ts: locked editor loads archived team members and avatars without a directory request (chromium)",
+          "durationMs": 4642
+        },
+        {
+          "key": "speaker-order.spec.ts: judges choose and change order without moving feedback between students (chromium)",
+          "durationMs": 4574
+        },
+        {
+          "key": "email-notifications.spec.ts: submitted debate feedback emails survive OTP sign-in and approval gates; drafts, edits and rolled-back batches stay silent (chromium)",
+          "durationMs": 4260
+        },
+        {
+          "key": "admin-ballots.spec.ts: admin summaries paginate without fetching feedback until expanded (chromium)",
+          "durationMs": 4231
+        },
+        {
+          "key": "dashboard-history.spec.ts: student histories page whole debate groups without fetching private bodies (chromium)",
+          "durationMs": 4123
+        }
+      ]
+    },
+    {
+      "variant": "before",
+      "run": 2,
+      "configuredWorkers": 8,
+      "warmSession": false,
+      "code": 0,
+      "wallSeconds": 13.604870707999995,
+      "stats": {
+        "startTime": "2026-12-02T13:45:59.090Z",
+        "duration": 13330.933,
+        "expected": 81,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "sameCoverage": true,
+      "preparation": {
+        "buildMs": 1215.8772920000001,
+        "templateMs": 1277.2144580000001,
+        "databaseFileBytes": 380928
+      },
+      "retries": 0,
+      "slowestTests": [
+        {
+          "key": "autosave.spec.ts: autosave writes changed records only and submits after the in-flight save (chromium)",
+          "durationMs": 5740
+        },
+        {
+          "key": "admin-refresh.spec.ts: 80 loaded rows refresh with one bounded range and an id-only existence request (chromium)",
+          "durationMs": 3623
+        },
+        {
+          "key": "admin-ballots.spec.ts: admin summaries paginate without fetching feedback until expanded (chromium)",
+          "durationMs": 3045
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (mobile)",
+          "durationMs": 2536
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (chromium)",
+          "durationMs": 2290
+        },
+        {
+          "key": "dashboard-history.spec.ts: student histories page whole debate groups without fetching private bodies (chromium)",
+          "durationMs": 1929
+        },
+        {
+          "key": "speaker-order.spec.ts: judges choose and change order without moving feedback between students (chromium)",
+          "durationMs": 1845
+        },
+        {
+          "key": "admin-ballots.spec.ts: summary cursors handle tied sort keys and live changes at the loaded boundary (chromium)",
+          "durationMs": 1757
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (mobile)",
+          "durationMs": 1697
+        },
+        {
+          "key": "ballot-loading.spec.ts: locked editor loads archived team members and avatars without a directory request (chromium)",
+          "durationMs": 1670
+        }
+      ]
+    },
+    {
+      "variant": "after",
+      "run": 2,
+      "configuredWorkers": 32,
+      "warmSession": false,
+      "code": 0,
+      "wallSeconds": 6.657899416,
+      "stats": {
+        "startTime": "2026-12-02T13:46:12.678Z",
+        "duration": 6402.064,
+        "expected": 81,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "sameCoverage": true,
+      "preparation": {
+        "buildMs": 64.01920799999999,
+        "templateMs": 19.322167000000036,
+        "buildCacheHit": true,
+        "seedCacheHit": true,
+        "databaseFileBytes": 380928
+      },
+      "retries": 0,
+      "slowestTests": [
+        {
+          "key": "admin-ballots.spec.ts: admin summaries paginate without fetching feedback until expanded (chromium)",
+          "durationMs": 5847
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (chromium)",
+          "durationMs": 5179
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (chromium)",
+          "durationMs": 5109
+        },
+        {
+          "key": "admin-refresh.spec.ts: 80 loaded rows refresh with one bounded range and an id-only existence request (chromium)",
+          "durationMs": 5074
+        },
+        {
+          "key": "speaker-order.spec.ts: judges choose and change order without moving feedback between students (chromium)",
+          "durationMs": 4796
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (mobile)",
+          "durationMs": 4415
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (mobile)",
+          "durationMs": 4349
+        },
+        {
+          "key": "dashboard-history.spec.ts: student histories page whole debate groups without fetching private bodies (chromium)",
+          "durationMs": 3947
+        },
+        {
+          "key": "ballot-loading.spec.ts: locked editor loads archived team members and avatars without a directory request (chromium)",
+          "durationMs": 3792
+        },
+        {
+          "key": "dashboard-preload.spec.ts: admin dashboard fetches only data used by its sections @mobile (chromium)",
+          "durationMs": 3573
+        }
+      ]
+    },
+    {
+      "variant": "before",
+      "run": 3,
+      "configuredWorkers": 8,
+      "warmSession": false,
+      "code": 0,
+      "wallSeconds": 14.418236166999996,
+      "stats": {
+        "startTime": "2026-12-02T13:46:19.364Z",
+        "duration": 14134.922,
+        "expected": 81,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "sameCoverage": true,
+      "preparation": {
+        "buildMs": 1150.013875,
+        "templateMs": 1112.4767919999997,
+        "databaseFileBytes": 380928
+      },
+      "retries": 0,
+      "slowestTests": [
+        {
+          "key": "autosave.spec.ts: autosave writes changed records only and submits after the in-flight save (chromium)",
+          "durationMs": 5599
+        },
+        {
+          "key": "admin-refresh.spec.ts: 80 loaded rows refresh with one bounded range and an id-only existence request (chromium)",
+          "durationMs": 3856
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (mobile)",
+          "durationMs": 3213
+        },
+        {
+          "key": "admin-ballots.spec.ts: admin summaries paginate without fetching feedback until expanded (chromium)",
+          "durationMs": 3119
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (chromium)",
+          "durationMs": 2885
+        },
+        {
+          "key": "dashboard-history.spec.ts: student histories page whole debate groups without fetching private bodies (chromium)",
+          "durationMs": 2307
+        },
+        {
+          "key": "speaker-order.spec.ts: judges choose and change order without moving feedback between students (chromium)",
+          "durationMs": 1861
+        },
+        {
+          "key": "admin-ballots.spec.ts: summary cursors handle tied sort keys and live changes at the loaded boundary (chromium)",
+          "durationMs": 1852
+        },
+        {
+          "key": "ballot-loading.spec.ts: locked editor loads archived team members and avatars without a directory request (chromium)",
+          "durationMs": 1788
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (mobile)",
+          "durationMs": 1762
+        }
+      ]
+    },
+    {
+      "variant": "after",
+      "run": 3,
+      "configuredWorkers": 32,
+      "warmSession": false,
+      "code": 0,
+      "wallSeconds": 7.148541499999999,
+      "stats": {
+        "startTime": "2026-12-02T13:46:33.766Z",
+        "duration": 6880.444,
+        "expected": 81,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "sameCoverage": true,
+      "preparation": {
+        "buildMs": 57.19358299999999,
+        "templateMs": 19.697249999999997,
+        "buildCacheHit": true,
+        "seedCacheHit": true,
+        "databaseFileBytes": 380928
+      },
+      "retries": 0,
+      "slowestTests": [
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (chromium)",
+          "durationMs": 5438
+        },
+        {
+          "key": "admin-refresh.spec.ts: 80 loaded rows refresh with one bounded range and an id-only existence request (chromium)",
+          "durationMs": 5379
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (chromium)",
+          "durationMs": 5341
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (mobile)",
+          "durationMs": 5026
+        },
+        {
+          "key": "admin-ballots.spec.ts: admin summaries paginate without fetching feedback until expanded (chromium)",
+          "durationMs": 4896
+        },
+        {
+          "key": "speaker-order.spec.ts: judges choose and change order without moving feedback between students (chromium)",
+          "durationMs": 4608
+        },
+        {
+          "key": "passkeys.spec.ts: profile lists, adds, and removes only the signed-in user\u2019s passkeys (chromium)",
+          "durationMs": 4335
+        },
+        {
+          "key": "speech.spec.ts: student searches for a peer, saves a private draft, submits and shares final feedback (chromium)",
+          "durationMs": 4312
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (mobile)",
+          "durationMs": 4267
+        },
+        {
+          "key": "dashboard-preload.spec.ts: admin dashboard fetches only data used by its sections @mobile (mobile)",
+          "durationMs": 4246
+        }
+      ]
+    },
+    {
+      "variant": "before",
+      "run": 4,
+      "configuredWorkers": 8,
+      "warmSession": false,
+      "code": 0,
+      "wallSeconds": 16.674805540999994,
+      "stats": {
+        "startTime": "2026-12-02T13:46:41.121Z",
+        "duration": 16203.564999999999,
+        "expected": 81,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "sameCoverage": true,
+      "preparation": {
+        "buildMs": 2204.0908329999997,
+        "templateMs": 1536.508417,
+        "databaseFileBytes": 380928
+      },
+      "retries": 0,
+      "slowestTests": [
+        {
+          "key": "autosave.spec.ts: autosave writes changed records only and submits after the in-flight save (chromium)",
+          "durationMs": 5716
+        },
+        {
+          "key": "admin-refresh.spec.ts: 80 loaded rows refresh with one bounded range and an id-only existence request (chromium)",
+          "durationMs": 4397
+        },
+        {
+          "key": "admin-ballots.spec.ts: admin summaries paginate without fetching feedback until expanded (chromium)",
+          "durationMs": 3586
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (chromium)",
+          "durationMs": 3389
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (mobile)",
+          "durationMs": 2876
+        },
+        {
+          "key": "speaker-order.spec.ts: judges choose and change order without moving feedback between students (chromium)",
+          "durationMs": 2179
+        },
+        {
+          "key": "ballot-loading.spec.ts: locked editor loads archived team members and avatars without a directory request (chromium)",
+          "durationMs": 2075
+        },
+        {
+          "key": "dashboard-history.spec.ts: student histories page whole debate groups without fetching private bodies (chromium)",
+          "durationMs": 2040
+        },
+        {
+          "key": "admin-ballots.spec.ts: summary cursors handle tied sort keys and live changes at the loaded boundary (chromium)",
+          "durationMs": 2030
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (chromium)",
+          "durationMs": 1923
+        }
+      ]
+    },
+    {
+      "variant": "after",
+      "run": 4,
+      "configuredWorkers": 32,
+      "warmSession": false,
+      "code": 0,
+      "wallSeconds": 7.421412333,
+      "stats": {
+        "startTime": "2026-12-02T13:46:57.605Z",
+        "duration": 7141.228,
+        "expected": 81,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "sameCoverage": true,
+      "preparation": {
+        "buildMs": 55.548,
+        "templateMs": 21.077292,
+        "buildCacheHit": true,
+        "seedCacheHit": true,
+        "databaseFileBytes": 380928
+      },
+      "retries": 0,
+      "slowestTests": [
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (chromium)",
+          "durationMs": 6580
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (chromium)",
+          "durationMs": 5545
+        },
+        {
+          "key": "speaker-order.spec.ts: judges choose and change order without moving feedback between students (chromium)",
+          "durationMs": 5377
+        },
+        {
+          "key": "admin-refresh.spec.ts: 80 loaded rows refresh with one bounded range and an id-only existence request (chromium)",
+          "durationMs": 5321
+        },
+        {
+          "key": "admin-ballots.spec.ts: admin summaries paginate without fetching feedback until expanded (chromium)",
+          "durationMs": 5058
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (mobile)",
+          "durationMs": 4892
+        },
+        {
+          "key": "dashboard-history.spec.ts: student histories page whole debate groups without fetching private bodies (chromium)",
+          "durationMs": 4396
+        },
+        {
+          "key": "ballot-loading.spec.ts: locked editor loads archived team members and avatars without a directory request (chromium)",
+          "durationMs": 4230
+        },
+        {
+          "key": "email-notifications.spec.ts: submitted debate feedback emails survive OTP sign-in and approval gates; drafts, edits and rolled-back batches stay silent (chromium)",
+          "durationMs": 4206
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (mobile)",
+          "durationMs": 4139
+        }
+      ]
+    },
+    {
+      "variant": "before",
+      "run": 5,
+      "configuredWorkers": 8,
+      "warmSession": false,
+      "code": 0,
+      "wallSeconds": 13.478928082999992,
+      "stats": {
+        "startTime": "2026-12-02T13:47:05.044Z",
+        "duration": 13184.229,
+        "expected": 81,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "sameCoverage": true,
+      "preparation": {
+        "buildMs": 1175.28625,
+        "templateMs": 1119.1541670000001,
+        "databaseFileBytes": 380928
+      },
+      "retries": 0,
+      "slowestTests": [
+        {
+          "key": "autosave.spec.ts: autosave writes changed records only and submits after the in-flight save (chromium)",
+          "durationMs": 5656
+        },
+        {
+          "key": "admin-refresh.spec.ts: 80 loaded rows refresh with one bounded range and an id-only existence request (chromium)",
+          "durationMs": 3789
+        },
+        {
+          "key": "admin-ballots.spec.ts: admin summaries paginate without fetching feedback until expanded (chromium)",
+          "durationMs": 3072
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (chromium)",
+          "durationMs": 2833
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (mobile)",
+          "durationMs": 2724
+        },
+        {
+          "key": "speaker-order.spec.ts: judges choose and change order without moving feedback between students (chromium)",
+          "durationMs": 1911
+        },
+        {
+          "key": "dashboard-history.spec.ts: student histories page whole debate groups without fetching private bodies (chromium)",
+          "durationMs": 1869
+        },
+        {
+          "key": "ballot-loading.spec.ts: locked editor loads archived team members and avatars without a directory request (chromium)",
+          "durationMs": 1839
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (chromium)",
+          "durationMs": 1753
+        },
+        {
+          "key": "passkeys.spec.ts: profile lists, adds, and removes only the signed-in user\u2019s passkeys (chromium)",
+          "durationMs": 1745
+        }
+      ]
+    },
+    {
+      "variant": "after",
+      "run": 5,
+      "configuredWorkers": 32,
+      "warmSession": false,
+      "code": 0,
+      "wallSeconds": 7.401974749999994,
+      "stats": {
+        "startTime": "2026-12-02T13:47:18.483Z",
+        "duration": 7147.7789999999995,
+        "expected": 81,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "sameCoverage": true,
+      "preparation": {
+        "buildMs": 50.971000000000004,
+        "templateMs": 19.302459,
+        "buildCacheHit": true,
+        "seedCacheHit": true,
+        "databaseFileBytes": 380928
+      },
+      "retries": 0,
+      "slowestTests": [
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (chromium)",
+          "durationMs": 6566
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (chromium)",
+          "durationMs": 5627
+        },
+        {
+          "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (mobile)",
+          "durationMs": 5470
+        },
+        {
+          "key": "admin-ballots.spec.ts: admin summaries paginate without fetching feedback until expanded (chromium)",
+          "durationMs": 5447
+        },
+        {
+          "key": "admin-refresh.spec.ts: 80 loaded rows refresh with one bounded range and an id-only existence request (chromium)",
+          "durationMs": 5380
+        },
+        {
+          "key": "speaker-order.spec.ts: judges choose and change order without moving feedback between students (chromium)",
+          "durationMs": 5102
+        },
+        {
+          "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (mobile)",
+          "durationMs": 4370
+        },
+        {
+          "key": "dashboard-history.spec.ts: student histories page whole debate groups without fetching private bodies (chromium)",
+          "durationMs": 4270
+        },
+        {
+          "key": "ballot-loading.spec.ts: locked editor loads archived team members and avatars without a directory request (chromium)",
+          "durationMs": 4109
+        },
+        {
+          "key": "admin-users.spec.ts: admin lists show stored account creation dates in every view (mobile)",
+          "durationMs": 4107
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "build": "passed",
+    "check": "passed",
+    "unitTests": 116,
+    "unitFailures": 0,
+    "cacheBypass": {
+      "tests": 81,
+      "failures": 0,
+      "retries": 0,
+      "buildCacheHit": false,
+      "seedCacheHit": false
+    },
+    "reviewCaptures": {
+      "tests": 3,
+      "failures": 0,
+      "pageAndLocatorCaptures": true,
+      "colorScheme": "dark"
+    }
+  }
+}

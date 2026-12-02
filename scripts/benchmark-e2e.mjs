@@ -115,6 +115,7 @@ for (let run = 1; run <= runs; run++) {
     const result = {
       directory,
       workers,
+      configuredWorkers: report.config.workers,
       warmSession: args.includes('--warm-session'),
       run,
       code,
