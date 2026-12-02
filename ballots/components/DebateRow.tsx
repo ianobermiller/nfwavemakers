@@ -1,6 +1,6 @@
 import type { Debate, User, SubmittedBallotSummary } from '../data/model.ts';
 import { useDebateCard } from '../hooks/data.ts';
-import { DEBATE_EVENT_LABELS, type Winner } from '../types.ts';
+import type { Winner } from '../types.ts';
 import { formatLocalYmd } from '../lib/dates.ts';
 import { compareByLastName, formatTeam } from '../utils/format.ts';
 import { JudgeSubmission } from './JudgeSubmission.tsx';
@@ -48,9 +48,6 @@ function DebateRowShell({
   ));
   const label = (
     <>
-      <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
-        {debate ? DEBATE_EVENT_LABELS[debate.event] : 'Debate'}
-      </span>
       <span className="flex min-w-0 items-baseline gap-1 font-semibold">
         {affTeam.length || negTeam.length ? (
           <>
@@ -126,7 +123,7 @@ function DebateRowShell({
           <div>{label}</div>
         )}
         {judges.length > 0 && (
-          <span className="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400 md:hidden">
+          <span className="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400 sm:hidden">
             Judge{judges.length === 1 ? '' : 's'}:{' '}
             <span className="inline-flex flex-wrap gap-x-3 gap-y-1 align-middle">{judgeNames}</span>
           </span>
@@ -136,7 +133,7 @@ function DebateRowShell({
         <span className="block font-medium">{debate?.date || 'No date'}</span>
         <span className="text-slate-500 dark:text-slate-400">{debate?.room || '—'}</span>
       </td>
-      <td className="hidden text-xs md:table-cell">
+      <td className="hidden text-xs sm:table-cell">
         <span className="sr-only">Judge{judges.length === 1 ? '' : 's'}: </span>
         <span className="flex flex-col items-start gap-1">{judges.length ? judgeNames : '—'}</span>
       </td>

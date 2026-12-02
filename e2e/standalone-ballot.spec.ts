@@ -138,7 +138,7 @@ test(
       expect(ballot['reason_for_decision']).toBe('Standalone feedback survives reload.');
       await expect(page.locator(`[id="history-ballot-${ballot.id}"]`)).toBeVisible();
       const submittedCard = page.locator(`[id="history-ballot-${ballot.id}"]`);
-      await expect(submittedCard).toContainText('Team Policy');
+      await expect(submittedCard).not.toContainText('Team Policy');
       await expect(submittedCard).toContainText('Judge: Fallback Parent');
       await expect(submittedCard).toContainText('Affirmative wins');
       for (const name of [affName, negName, affPartner, negPartner]) {

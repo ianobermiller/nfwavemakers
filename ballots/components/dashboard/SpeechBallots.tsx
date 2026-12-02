@@ -35,43 +35,48 @@ export function SpeechBallots({
       {ballots.length > 0 && (
         <ListTable
           label="Speech ballots"
+          className="sm:table-fixed"
           columns={[
-            { label: 'Speech / Speaker' },
-            { label: 'Date / Judge', className: 'hidden sm:table-cell' },
+            { label: 'Student / Speech', className: 'sm:w-[48%]' },
+            { label: 'Date', className: 'hidden sm:table-cell sm:w-[20%]' },
+            { label: 'Judge', className: 'hidden sm:table-cell' },
           ]}
         >
           {ballots.map((ballot) => (
             <tr key={ballot.id}>
-              <td>
+              <td className="w-full max-w-0 sm:w-[48%]">
                 <button
                   className="min-h-11 w-full text-left"
                   onClick={() => navigate(`speech/${ballot.id}`)}
                 >
-                  <span className="block text-xs text-slate-500 dark:text-slate-400">
-                    {ballot.event ? SPEECH_EVENTS[ballot.event].label : 'Event not selected'}
-                  </span>
-                  <span className="block font-semibold">{ballot.title || 'Untitled speech'}</span>
-                  <span className="block text-xs">
+                  <span className="block font-semibold">
                     {ballot.expand?.speakers?.map((speaker) => speaker.name).join(' & ') ||
                       'Student not selected'}
                   </span>
+                  <span className="block text-xs text-slate-500 dark:text-slate-400">
+                    {ballot.title || 'Untitled speech'} ·{' '}
+                    {ballot.event ? SPEECH_EVENTS[ballot.event].label : 'Event not selected'}
+                  </span>
                   <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400 sm:hidden">
-                    {ballot.date || 'No date'} · Judge:{' '}
-                    <JudgeSubmission
-                      name={ballot.expand?.judge?.name ?? '—'}
-                      submitted={Boolean(ballot.submitted_at)}
-                    />
+                    {ballot.date || 'No date'}
                   </span>
                 </button>
-              </td>
-              <td className="hidden text-xs sm:table-cell">
-                <span className="block">{ballot.date || 'No date'}</span>
-                <span className="text-slate-500 dark:text-slate-400">
+                <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400 sm:hidden">
+                  Judge:{' '}
                   <JudgeSubmission
                     name={ballot.expand?.judge?.name ?? '—'}
                     submitted={Boolean(ballot.submitted_at)}
                   />
                 </span>
+              </td>
+              <td className="hidden whitespace-nowrap text-xs sm:table-cell">
+                <span className="block font-medium">{ballot.date || 'No date'}</span>
+              </td>
+              <td className="hidden text-xs sm:table-cell">
+                <JudgeSubmission
+                  name={ballot.expand?.judge?.name ?? '—'}
+                  submitted={Boolean(ballot.submitted_at)}
+                />
               </td>
             </tr>
           ))}

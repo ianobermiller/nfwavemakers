@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-02T03:14:37Z
-updated_at: 2026-12-02T04:05:17Z
+updated_at: 2026-12-02T04:15:06Z
 ---
 
 Replace card lists with responsive tables and verify desktop and mobile dark mode layouts.
@@ -25,3 +25,9 @@ Verified mixed judges, draft/deleted ballots, live status changes, and anonymous
 ### Icon placement
 
 Moved judge submission icons before names throughout the shared component. Build and code checks passed; end-to-end suite: 122 passed, 9 skipped. Refreshed dark-mode desktop and mobile screenshots.
+
+### Debate and speech row hierarchy
+
+Removed event labels from debate rows. Speech rows now lead with the student name, followed by the title and event. Split speech Date and Judge into columns with shared widths and breakpoints matching debate tables; mobile keeps metadata beneath the student. Verified actual column alignment on desktop and tablet, plus mobile and 320px overflow checks.
+
+Build and code checks passed. Full suite completed with 120 passed, 2 passed on retry, and 9 skipped. Final focused desktop/mobile checks passed and dark-mode screenshots were refreshed.

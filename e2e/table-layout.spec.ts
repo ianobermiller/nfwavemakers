@@ -75,26 +75,22 @@ test('list tables fit the viewport and retain expandable ballot details', async 
       const debate = debates[index];
       if (!debate) throw new Error('Missing fixture debate');
       for (const person of [judge, admin]) {
-        const ballot = await pb
-          .collection('ballots')
-          .create({
-            debate: debate.id,
-            judge: person.id,
-            submitted_at: person.id === submittedJudge ? '2026-12-01 12:00:00.000Z' : '',
-          });
+        const ballot = await pb.collection('ballots').create({
+          debate: debate.id,
+          judge: person.id,
+          submitted_at: person.id === submittedJudge ? '2026-12-01 12:00:00.000Z' : '',
+        });
         ballotIds.push(ballot.id);
       }
     }
     const third = debates[2];
     if (!third) throw new Error('Missing fixture debate');
-    const deleted = await pb
-      .collection('ballots')
-      .create({
-        debate: third.id,
-        judge: judge.id,
-        submitted_at: '2026-12-01 12:00:00.000Z',
-        deleted_at: '2026-12-01 13:00:00.000Z',
-      });
+    const deleted = await pb.collection('ballots').create({
+      debate: third.id,
+      judge: judge.id,
+      submitted_at: '2026-12-01 12:00:00.000Z',
+      deleted_at: '2026-12-01 13:00:00.000Z',
+    });
     ballotIds.push(deleted.id);
     const anonymous = new PocketBase(process.env['POCKETBASE_TEST_URL']);
     await expect(
@@ -167,8 +163,8 @@ test('list tables fit the viewport and retain expandable ballot details', async 
       firstRow.getByRole('img', { name: 'Bob Judge: Submitted', exact: true }),
     ).toBeVisible();
     await shot('debates');
-    const aff = page.getByTitle('Maya Chen / Oliver Brooks', { exact: true }).first();
-    const neg = page.getByTitle('Sofia Martinez / Ethan Williams', { exact: true }).first();
+    const aff = firstRow.getByTitle('Maya Chen / Oliver Brooks', { exact: true });
+    const neg = firstRow.getByTitle('Sofia Martinez / Ethan Williams', { exact: true });
     expect((await aff.boundingBox())?.y).toBe((await neg.boundingBox())?.y);
 
     await page
@@ -180,8 +176,41 @@ test('list tables fit the viewport and retain expandable ballot details', async 
     await page.keyboard.press('Escape');
     await page.goto('/admin-ballots');
     await expect(page.locator('[id^="debate-btn-"]').first()).toBeVisible();
+    const speechTable = page.getByRole('table', { name: 'Speech ballots', exact: true });
+    const debateTable = page.getByRole('table', { name: 'Debates and ballots', exact: true });
+    await expect(debateTable).not.toContainText('Team Policy');
+    const expectAlignedColumns = async () => {
+      const debateDate = await debateTable
+        .getByRole('columnheader', { name: 'Date / Room', exact: true })
+        .boundingBox();
+      const speechDate = await speechTable
+        .getByRole('columnheader', { name: 'Date', exact: true })
+        .boundingBox();
+      const debateJudge = await debateTable
+        .getByRole('columnheader', { name: 'Judges', exact: true })
+        .boundingBox();
+      const speechJudge = await speechTable
+        .getByRole('columnheader', { name: 'Judge', exact: true })
+        .boundingBox();
+      expect(speechDate?.x).toBe(debateDate?.x);
+      expect(speechJudge?.x).toBe(debateJudge?.x);
+    };
+    if (!info.project.use.isMobile) await expectAlignedColumns();
     await shot('ballots');
+    if (!info.project.use.isMobile) {
+      const viewport = page.viewportSize();
+      await page.setViewportSize({ width: 640, height: 900 });
+      await expectAlignedColumns();
+      await expect(
+        speechTable.getByRole('img', { name: 'Bob Judge: Submitted', exact: true }),
+      ).toBeVisible();
+      await shot('ballots-tablet');
+      if (viewport) await page.setViewportSize(viewport);
+    }
+
     const row = page.locator(`#debate-btn-${process.env['E2E_DEBATE_ID']}`);
+    const loadMore = page.getByRole('button', { name: 'Load more', exact: true });
+    while (!(await row.count()) && (await loadMore.isVisible())) await loadMore.click();
     await row.focus();
     await page.keyboard.press('Enter');
     await expect(row).toHaveAttribute('aria-expanded', 'true');
