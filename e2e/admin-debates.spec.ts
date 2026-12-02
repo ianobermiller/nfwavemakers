@@ -79,7 +79,11 @@ test('Manage Debates uses cursor summaries and fetches ballot IDs only for delet
     expect(
       await rows.evaluateAll((nodes) => nodes.map((node) => node.id.replace('manage-debate-', ''))),
     ).toEqual(sorted.slice(0, 20));
-    await expect(page.locator(`[id="manage-debate-${target}"]`)).toContainText('2 ballots');
+    await expect(
+      page
+        .locator(`[id="manage-debate-${target}"]`)
+        .getByRole('img', { name: 'Bob Judge: Submitted', exact: true }),
+    ).toBeVisible();
     expect(detailRequests).toHaveLength(0);
     expect(summaryRequests.length).toBeGreaterThan(0);
     for (const request of summaryRequests) {
@@ -141,13 +145,21 @@ test('Manage Debates uses cursor summaries and fetches ballot IDs only for delet
     ).toEqual(sorted);
     expect(detailRequests).toHaveLength(0);
 
-    // Live count changes include drafts without fetching ballot bodies.
+    // Draft deletion and restoration preserve the submitted judge indicator without fetching feedback.
     await pb
       .collection('ballots')
       .update(ballotIds[1] ?? '', { deleted_at: '2042-01-01 12:00:00.000Z' });
-    await expect(page.locator(`[id="manage-debate-${target}"]`)).toContainText('1 ballot');
+    await expect(
+      page
+        .locator(`[id="manage-debate-${target}"]`)
+        .getByRole('img', { name: 'Bob Judge: Submitted', exact: true }),
+    ).toBeVisible();
     await pb.collection('ballots').update(ballotIds[1] ?? '', { deleted_at: '' });
-    await expect(page.locator(`[id="manage-debate-${target}"]`)).toContainText('2 ballots');
+    await expect(
+      page
+        .locator(`[id="manage-debate-${target}"]`)
+        .getByRole('img', { name: 'Bob Judge: Submitted', exact: true }),
+    ).toBeVisible();
     expect(detailRequests).toHaveLength(0);
 
     await page
@@ -164,7 +176,11 @@ test('Manage Debates uses cursor summaries and fetches ballot IDs only for delet
       .poll(async () => (await pb.collection('debates').getOne(target))['deleted_at'])
       .not.toBe('');
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
-    await expect(page.locator(`[id="manage-debate-${target}"]`)).toContainText('2 ballots');
+    await expect(
+      page
+        .locator(`[id="manage-debate-${target}"]`)
+        .getByRole('img', { name: 'Bob Judge: Submitted', exact: true }),
+    ).toBeVisible();
     expect((await pb.collection('ballots').getOne(deleted.id))['deleted_at']).not.toBe('');
     for (const id of ballotIds.slice(0, 2))
       expect((await pb.collection('ballots').getOne(id))['deleted_at']).toBe('');

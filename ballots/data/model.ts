@@ -28,6 +28,7 @@ export interface Debate {
   affTeam: User[];
   negTeam: User[];
   judges: User[];
+  submittedJudgeIds: string[] | null;
 }
 
 export interface SpeakerEval {

@@ -1,3 +1,4 @@
+import { JudgeSubmission } from '../JudgeSubmission.tsx';
 import { useStudentFeedback } from '../../hooks/useDashboardHistory.ts';
 import { HistoryControls } from './HistoryControls.tsx';
 import { navigate } from '@/hooks/useHashRoute.ts';
@@ -54,7 +55,7 @@ export function StudentDashboard({ userId: _userId }: { userId: string }): React
               <td>
                 {judgeNames.map((name) => (
                   <Muted key={name} as="span" size="xs" className="italic">
-                    Judge: {name}
+                    Judge: <JudgeSubmission name={name} submitted />
                   </Muted>
                 ))}
               </td>

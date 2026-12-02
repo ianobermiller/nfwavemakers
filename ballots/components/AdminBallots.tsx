@@ -1,3 +1,4 @@
+import { JudgeSubmission } from './JudgeSubmission.tsx';
 import { DebateTable, ListTable } from './ui/ListTable.tsx';
 import { Fragment, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { cn } from 'cnfast';
@@ -205,7 +206,7 @@ function ByDebate({ onReady }: ViewProps): React.JSX.Element {
         <>
           {data.items.length === 0 && !data.hasMore && <Empty>No debates yet.</Empty>}
           <DebateTable>
-            {data.items.map(({ debate, ballotCount }) => {
+            {data.items.map(({ debate }) => {
               const isOpen = expanded === debate.id;
               return (
                 <Fragment key={debate.id}>
@@ -213,14 +214,13 @@ function ByDebate({ onReady }: ViewProps): React.JSX.Element {
                     id={`debate-btn-${debate.id}`}
                     debateId={debate.id}
                     debate={debate}
-                    badge={`${ballotCount} ballot${ballotCount === 1 ? '' : 's'}`}
                     isExpanded={isOpen}
                     onClick={() => setExpanded(isOpen ? null : debate.id)}
                     ariaControls={`debate-panel-${debate.id}`}
                   />
                   {isOpen && (
                     <tr>
-                      <td colSpan={5}>
+                      <td colSpan={4}>
                         <div
                           id={`debate-panel-${debate.id}`}
                           role="region"
@@ -453,7 +453,10 @@ function StrandedPage({
                   <td>
                     <div className="flex min-w-0 items-center gap-3">
                       <div className="text-sm text-slate-800 dark:text-slate-100">
-                        {ballot.judge?.name ?? 'Unknown judge'}
+                        <JudgeSubmission
+                          name={ballot.judge?.name ?? 'Unknown judge'}
+                          submitted={ballot.submittedAt !== undefined}
+                        />
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                           Submitted{' '}
                           {ballot.submittedAt

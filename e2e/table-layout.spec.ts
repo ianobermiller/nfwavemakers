@@ -16,6 +16,7 @@ test('list tables fit the viewport and retain expandable ballot details', async 
   const people = [];
   const debates = [];
   const speechIds: string[] = [];
+  const ballotIds: string[] = [];
   for (const name of ['Maya Chen', 'Oliver Brooks', 'Sofia Martinez', 'Ethan Williams']) {
     people.push(
       await pb.collection('users').create({
@@ -31,6 +32,7 @@ test('list tables fit the viewport and retain expandable ballot details', async 
     );
   }
   const judge = await pb.collection('users').getFirstListItem('email="judge@example.com"');
+  const admin = await pb.collection('users').getFirstListItem('email="admin@example.com"');
   const student = await pb.collection('users').getFirstListItem('email="student@example.com"');
   const speech = await pb.collection('speech_ballots').create({
     judge: judge.id,
@@ -65,10 +67,39 @@ test('list tables fit the viewport and retain expandable ballot details', async 
           resolution: title,
           aff_team: people.slice(0, 2).map((p) => p.id),
           neg_team: people.slice(2).map((p) => p.id),
-          judges: [judge.id],
+          judges: [judge.id, admin.id],
         }),
       );
     }
+    for (const [index, submittedJudge] of [judge.id, admin.id].entries()) {
+      const debate = debates[index];
+      if (!debate) throw new Error('Missing fixture debate');
+      for (const person of [judge, admin]) {
+        const ballot = await pb
+          .collection('ballots')
+          .create({
+            debate: debate.id,
+            judge: person.id,
+            submitted_at: person.id === submittedJudge ? '2026-12-01 12:00:00.000Z' : '',
+          });
+        ballotIds.push(ballot.id);
+      }
+    }
+    const third = debates[2];
+    if (!third) throw new Error('Missing fixture debate');
+    const deleted = await pb
+      .collection('ballots')
+      .create({
+        debate: third.id,
+        judge: judge.id,
+        submitted_at: '2026-12-01 12:00:00.000Z',
+        deleted_at: '2026-12-01 13:00:00.000Z',
+      });
+    ballotIds.push(deleted.id);
+    const anonymous = new PocketBase(process.env['POCKETBASE_TEST_URL']);
+    await expect(
+      anonymous.collection('debate_judge_status').getOne(third.id),
+    ).rejects.toMatchObject({ status: 404 });
     await page.goto('/admin');
     await page.getByRole('button', { name: 'Use a password' }).click();
     await page.locator('#email').fill(process.env['E2E_ADMIN_EMAIL'] ?? '');
@@ -100,6 +131,41 @@ test('list tables fit the viewport and retain expandable ballot details', async 
     };
     await page.goto('/admin');
     await expect(page.locator('[id^="manage-debate-"]').first()).toBeVisible();
+    await expect(page.getByRole('columnheader', { name: 'Status', exact: true })).toHaveCount(0);
+    const firstDebate = debates[0];
+    const secondDebate = debates[1];
+    const submittedBallot = ballotIds[0];
+    if (!firstDebate || !secondDebate || !submittedBallot)
+      throw new Error('Missing mixed-status fixtures');
+    const firstRow = page.locator(`[id="manage-debate-${firstDebate.id}"]`);
+    const secondRow = page.locator(`[id="manage-debate-${secondDebate.id}"]`);
+    await expect(
+      firstRow.getByRole('img', { name: 'Bob Judge: Submitted', exact: true }),
+    ).toBeVisible();
+    await expect(
+      firstRow.getByRole('img', { name: 'Carol Admin: Not submitted', exact: true }),
+    ).toBeVisible();
+    await expect(
+      secondRow.getByRole('img', { name: 'Bob Judge: Not submitted', exact: true }),
+    ).toBeVisible();
+    await expect(
+      secondRow.getByRole('img', { name: 'Carol Admin: Submitted', exact: true }),
+    ).toBeVisible();
+    await expect(
+      page
+        .locator(`[id="manage-debate-${third.id}"]`)
+        .getByRole('img', { name: 'Bob Judge: Not submitted', exact: true }),
+    ).toBeVisible();
+    await pb.collection('ballots').update(submittedBallot, { submitted_at: '' });
+    await expect(
+      firstRow.getByRole('img', { name: 'Bob Judge: Not submitted', exact: true }),
+    ).toBeVisible();
+    await pb
+      .collection('ballots')
+      .update(submittedBallot, { submitted_at: '2026-12-01 12:00:00.000Z' });
+    await expect(
+      firstRow.getByRole('img', { name: 'Bob Judge: Submitted', exact: true }),
+    ).toBeVisible();
     await shot('debates');
     const aff = page.getByTitle('Maya Chen / Oliver Brooks', { exact: true }).first();
     const neg = page.getByTitle('Sofia Martinez / Ethan Williams', { exact: true }).first();
@@ -160,6 +226,7 @@ test('list tables fit the viewport and retain expandable ballot details', async 
       await shot(name ?? 'dashboard');
     }
   } finally {
+    for (const id of ballotIds) await pb.collection('ballots').delete(id);
     await pb.collection('ballots').delete(stranded.id);
     for (const id of speechIds) await pb.collection('speech_ballots').delete(id);
     for (const debate of debates) await pb.collection('debates').delete(debate.id);

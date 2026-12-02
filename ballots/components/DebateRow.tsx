@@ -3,14 +3,23 @@ import { useDebateCard } from '../hooks/data.ts';
 import { DEBATE_EVENT_LABELS, type Winner } from '../types.ts';
 import { formatLocalYmd } from '../lib/dates.ts';
 import { compareByLastName, formatTeam } from '../utils/format.ts';
-import { BallotStatus } from './BallotStatus.tsx';
+import { JudgeSubmission } from './JudgeSubmission.tsx';
 
 interface DebateRowShellProps {
   debate:
-    | Pick<Debate, 'date' | 'room' | 'event' | 'caseTitle' | 'affTeam' | 'negTeam' | 'judges'>
+    | Pick<
+        Debate,
+        | 'date'
+        | 'room'
+        | 'event'
+        | 'caseTitle'
+        | 'affTeam'
+        | 'negTeam'
+        | 'judges'
+        | 'submittedJudgeIds'
+      >
     | undefined;
   winnerBadge: string | null;
-  badge?: React.ReactNode | undefined;
   actions?: React.ReactNode | undefined;
   isExpanded?: boolean | undefined;
   onClick?: (() => void) | undefined;
@@ -21,7 +30,6 @@ interface DebateRowShellProps {
 function DebateRowShell({
   debate,
   winnerBadge,
-  badge,
   actions,
   isExpanded,
   onClick,
@@ -31,7 +39,13 @@ function DebateRowShell({
   const affTeam = debate?.affTeam ?? [];
   const negTeam = debate?.negTeam ?? [];
   const judges = [...(debate?.judges ?? [])].sort(compareByLastName);
-  const judgeNames = judges.map((u) => u.name ?? '?').join(', ');
+  const judgeNames = judges.map((judge) => (
+    <JudgeSubmission
+      key={judge.id}
+      name={judge.name ?? '?'}
+      submitted={debate?.submittedJudgeIds?.includes(judge.id) ?? null}
+    />
+  ));
   const label = (
     <>
       <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
@@ -58,6 +72,11 @@ function DebateRowShell({
           'Speakers not selected'
         )}
       </span>
+      {winnerBadge && (
+        <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
+          {winnerBadge}
+        </span>
+      )}
       {debate?.caseTitle && (
         <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
           {debate.caseTitle}
@@ -67,11 +86,6 @@ function DebateRowShell({
         {debate?.date || 'No date'}
         {debate?.room && ` · ${debate.room}`}
       </span>
-      {judgeNames && (
-        <span className="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400 md:hidden">
-          Judge{judges.length === 1 ? '' : 's'}: {judgeNames}
-        </span>
-      )}
     </>
   );
   return (
@@ -111,6 +125,12 @@ function DebateRowShell({
         ) : (
           <div>{label}</div>
         )}
+        {judges.length > 0 && (
+          <span className="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400 md:hidden">
+            Judge{judges.length === 1 ? '' : 's'}:{' '}
+            <span className="inline-flex flex-wrap gap-x-3 gap-y-1 align-middle">{judgeNames}</span>
+          </span>
+        )}
       </td>
       <td className="hidden whitespace-nowrap text-xs sm:table-cell">
         <span className="block font-medium">{debate?.date || 'No date'}</span>
@@ -118,14 +138,8 @@ function DebateRowShell({
       </td>
       <td className="hidden text-xs md:table-cell">
         <span className="sr-only">Judge{judges.length === 1 ? '' : 's'}: </span>
-        {judgeNames || '—'}
+        <span className="flex flex-col items-start gap-1">{judges.length ? judgeNames : '—'}</span>
       </td>
-      {(badge != null || winnerBadge != null) && (
-        <td className="text-xs">
-          <span className="block whitespace-nowrap">{badge}</span>
-          {winnerBadge && <span className="mt-1 block">{winnerBadge}</span>}
-        </td>
-      )}
       {(actions != null || isExpanded !== undefined) && (
         <td onClick={(event) => event.stopPropagation()}>
           {actions ??
@@ -161,8 +175,7 @@ interface DebateRowProps {
   /** Winner label when judgeId is set; used with a provided debate (no second fetch). */
   winner?: Winner | undefined;
   judgeId?: string | undefined;
-  badge?: React.ReactNode | undefined;
-  /** Trailing control rendered inside the card on the right (e.g. kebab menu). */
+  /** Trailing control rendered inside the row on the right (e.g. kebab menu). */
   actions?: React.ReactNode | undefined;
   isExpanded?: boolean | undefined;
   onClick?: (() => void) | undefined;
@@ -175,7 +188,6 @@ function DebateRowLoaded({
   debate: debateProp,
   winner: winnerProp,
   judgeId,
-  badge,
   actions,
   isExpanded,
   onClick,
@@ -191,7 +203,6 @@ function DebateRowLoaded({
     <DebateRowShell
       debate={debate}
       winnerBadge={winnerBadge}
-      badge={badge}
       actions={actions}
       isExpanded={isExpanded}
       onClick={onClick}
@@ -202,7 +213,7 @@ function DebateRowLoaded({
 }
 
 export function DebateRow(props: DebateRowProps): React.JSX.Element {
-  const { debate, winner, judgeId, badge, actions, isExpanded, onClick, id, ariaControls } = props;
+  const { debate, winner, judgeId, actions, isExpanded, onClick, id, ariaControls } = props;
 
   // Callers that already have the debate paint immediately; no second fetch.
   if (debate !== undefined) {
@@ -210,7 +221,6 @@ export function DebateRow(props: DebateRowProps): React.JSX.Element {
       <DebateRowShell
         debate={debate}
         winnerBadge={judgeId != null ? winnerLabel(winner) : null}
-        badge={badge}
         actions={actions}
         isExpanded={isExpanded}
         onClick={onClick}
@@ -246,9 +256,9 @@ export function SubmittedBallotRow({
           affTeam: team('aff'),
           negTeam: team('neg'),
           judges: ballot.judge ? [ballot.judge] : [],
+          submittedJudgeIds: ballot.judge ? [ballot.judge.id] : [],
         }
       }
-      badge={<BallotStatus submitted />}
       winnerBadge={winnerLabel(ballot.winner)}
       onClick={onClick}
     />

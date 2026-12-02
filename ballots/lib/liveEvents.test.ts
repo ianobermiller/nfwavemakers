@@ -22,6 +22,7 @@ const debate: Debate = {
   affTeam: [user],
   negTeam: [],
   judges: [],
+  submittedJudgeIds: [],
 };
 const ballot: Ballot = {
   id: 'ballot',

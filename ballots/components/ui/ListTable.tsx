@@ -33,11 +33,9 @@ export function ListTable({
 
 export function DebateTable({
   children,
-  status = true,
   actions = true,
 }: {
   children: ReactNode;
-  status?: boolean;
   actions?: boolean;
 }): React.JSX.Element {
   return (
@@ -47,7 +45,6 @@ export function DebateTable({
         { label: 'Debate' },
         { label: 'Date / Room', className: 'hidden sm:table-cell' },
         { label: 'Judges', className: 'hidden md:table-cell' },
-        ...(status ? [{ label: 'Status' }] : []),
         ...(actions ? [{ label: 'Actions', className: 'w-10 max-sm:text-[0px]' }] : []),
       ]}
     >

@@ -3,7 +3,7 @@ import { useSpeechBallots } from '../../hooks/data.ts';
 import { SPEECH_EVENTS } from '../../lib/speech.ts';
 import type { Role } from '../../types.ts';
 import { ListTable } from '../ui/ListTable.tsx';
-import { BallotStatus } from '../BallotStatus.tsx';
+import { JudgeSubmission } from '../JudgeSubmission.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Heading } from '../ui/Heading.tsx';
 import { Muted } from '../ui/Muted.tsx';
@@ -38,7 +38,6 @@ export function SpeechBallots({
           columns={[
             { label: 'Speech / Speaker' },
             { label: 'Date / Judge', className: 'hidden sm:table-cell' },
-            { label: 'Status' },
           ]}
         >
           {ballots.map((ballot) => (
@@ -57,18 +56,22 @@ export function SpeechBallots({
                       'Student not selected'}
                   </span>
                   <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400 sm:hidden">
-                    {ballot.date || 'No date'} · Judge: {ballot.expand?.judge?.name ?? '—'}
+                    {ballot.date || 'No date'} · Judge:{' '}
+                    <JudgeSubmission
+                      name={ballot.expand?.judge?.name ?? '—'}
+                      submitted={Boolean(ballot.submitted_at)}
+                    />
                   </span>
                 </button>
               </td>
               <td className="hidden text-xs sm:table-cell">
                 <span className="block">{ballot.date || 'No date'}</span>
                 <span className="text-slate-500 dark:text-slate-400">
-                  {ballot.expand?.judge?.name ?? '—'}
+                  <JudgeSubmission
+                    name={ballot.expand?.judge?.name ?? '—'}
+                    submitted={Boolean(ballot.submitted_at)}
+                  />
                 </span>
-              </td>
-              <td>
-                <BallotStatus submitted={Boolean(ballot.submitted_at)} />
               </td>
             </tr>
           ))}

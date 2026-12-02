@@ -18,7 +18,7 @@ export function ParentDashboard(): React.JSX.Element {
     <div className="flex flex-col gap-6">
       <section>
         <Heading>Upcoming Debates</Heading>
-        <DebateTable status={false} actions={false}>
+        <DebateTable actions={false}>
           {openDebates.map((d) => (
             <DebateRow
               key={d.id}

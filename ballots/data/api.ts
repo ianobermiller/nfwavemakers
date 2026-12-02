@@ -68,6 +68,7 @@ interface DebateRecord extends RecordModel {
     aff_team?: UserRecord[];
     judges?: UserRecord[];
     neg_team?: UserRecord[];
+    debate_judge_status_via_debate?: { submitted_judge_ids: string }[];
   };
 }
 
@@ -209,6 +210,11 @@ function mapDebate(record: DebateRecord): Debate {
     affTeam: (record.expand?.aff_team ?? []).map(mapUser),
     negTeam: (record.expand?.neg_team ?? []).map(mapUser),
     judges: (record.expand?.judges ?? []).map(mapUser),
+    submittedJudgeIds: record.expand?.debate_judge_status_via_debate?.[0]
+      ? record.expand.debate_judge_status_via_debate[0].submitted_judge_ids
+          .split(',')
+          .filter(Boolean)
+      : null,
   };
 }
 
@@ -228,7 +234,11 @@ function mapEval(record: SpeakerEvalRecord): SpeakerEval {
   };
 }
 
-const debateExpand = 'aff_team,neg_team,judges';
+const debateExpand = 'aff_team,neg_team,judges,debate_judge_status_via_debate';
+const summaryDebateExpand = debateExpand
+  .split(',')
+  .map((field) => `debate.${field}`)
+  .join(',');
 
 async function getDebateOrNull(id: string): Promise<Debate | null> {
   try {
@@ -545,7 +555,7 @@ export async function listUpcomingDebates(today: string): Promise<Debate[]> {
 export async function listOpenAssignedDebates(): Promise<Debate[]> {
   const records = await pb.collection<OpenDebateRecord>('judge_open_debates').getFullList({
     filter: pb.filter('judge = {:judge}', { judge: currentUserId() }),
-    expand: 'debate.aff_team,debate.neg_team,debate.judges',
+    expand: summaryDebateExpand,
     sort: 'date,id',
   });
   return records.flatMap((record) =>
@@ -566,7 +576,7 @@ export async function listAdminDebates({
     .collection<DebateSummaryRecord>('admin_debate_summaries')
     .getList(1, pageSize + 1, {
       filter: debateSummaryFilter({ after, through }),
-      expand: 'debate.aff_team,debate.neg_team,debate.judges',
+      expand: summaryDebateExpand,
       sort: '-date,-id',
       skipTotal: true,
     });
@@ -855,7 +865,7 @@ export async function listAdminBallotDebates({
     .collection<DebateSummaryRecord>('admin_ballot_debates')
     .getList(1, pageSize + 1, {
       filter: debateSummaryFilter({ after, through }),
-      expand: 'debate.aff_team,debate.neg_team,debate.judges',
+      expand: summaryDebateExpand,
       sort: '-date,-id',
       skipTotal: true,
     });

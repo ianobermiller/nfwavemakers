@@ -118,7 +118,7 @@ export function useDebate(debateId?: string) {
 
 export function useUpcomingDebates(today: string) {
   const load = useCallback(async () => await listUpcomingDebates(today), [today]);
-  return useLiveData(`upcoming:${today}`, load, debateCollections);
+  return useLiveData(`upcoming:${today}`, load, [...debateCollections, collections.ballots]);
 }
 
 export function useOpenAssignedDebates() {
@@ -127,9 +127,11 @@ export function useOpenAssignedDebates() {
     'open-assigned-debates',
     load,
     ballotCollections,
-    (collection, record) =>
+    (collection, record, debates) =>
       collection !== collections.speakerEvals &&
-      (collection !== collections.ballots || record['judge'] === pb.authStore.record?.id),
+      (collection !== collections.ballots ||
+        record['judge'] === pb.authStore.record?.id ||
+        debates.some((debate) => debate.id === record['debate'])),
   );
 }
 

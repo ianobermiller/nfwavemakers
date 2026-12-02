@@ -113,7 +113,6 @@ export function AdminDebates(): React.JSX.Element {
               key={d.id}
               debateId={d.id}
               debate={d}
-              ballotCount={d.ballotCount}
               onDelete={() => void handleDelete(d.id)}
             />
           ))}

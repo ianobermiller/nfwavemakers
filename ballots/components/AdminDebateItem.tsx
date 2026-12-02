@@ -15,23 +15,16 @@ export function AdminDebateItem({
   debateId,
   debate,
   onDelete,
-  ballotCount,
 }: {
   debateId: string;
   debate?: Debate | undefined;
   onDelete: () => void;
-  ballotCount?: number;
 }): React.JSX.Element {
   return (
     <DebateRow
       id={`manage-debate-${debateId}`}
       debateId={debateId}
       debate={debate}
-      badge={
-        ballotCount === undefined
-          ? undefined
-          : `${ballotCount} ballot${ballotCount === 1 ? '' : 's'}`
-      }
       onClick={() => navigate(`admin/${debateId}`)}
       actions={
         <DebateActionsMenu onEdit={() => navigate(`admin/${debateId}`)} onDelete={onDelete} />
@@ -109,7 +102,7 @@ export function UndoDebateRow({
       : '';
   return (
     <tr>
-      <td colSpan={5}>
+      <td colSpan={4}>
         <UndoNotice onUndo={onUndo}>Debate{ballotNote} deleted.</UndoNotice>
       </td>
     </tr>

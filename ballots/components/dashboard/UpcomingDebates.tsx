@@ -38,7 +38,7 @@ export function UpcomingDebates({ role }: { role: Role }): React.JSX.Element {
   return (
     <section>
       <Heading>Upcoming Debates</Heading>
-      <DebateTable status={false} actions={isAdmin}>
+      <DebateTable actions={isAdmin}>
         {pendingList.map((pd) => (
           <UndoDebateRow key={pd.id} payload={pd} onUndo={() => undo(pd.id)} />
         ))}
