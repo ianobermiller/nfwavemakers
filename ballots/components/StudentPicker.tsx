@@ -83,11 +83,11 @@ export function StudentPicker({
   return (
     <div ref={containerRef} className="relative">
       {showAvatar && (
-        <div className="absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none">
+        <div className="absolute left-1.5 top-1/2 -translate-y-1/2 pointer-events-none">
           <Avatar
             name={selected.name ?? selected.id}
             imageURL={avatarURLs?.[selected.id]}
-            size="xs"
+            size="sm"
           />
         </div>
       )}
@@ -102,7 +102,7 @@ export function StudentPicker({
         placeholder="Search students…"
         autoComplete="off"
         disabled={disabled}
-        className={cn(showAvatar && 'pl-9')}
+        className={cn(showAvatar && 'pl-11')}
         onChange={(e) => {
           if (disabled) return;
           setQuery(e.target.value);
