@@ -252,7 +252,7 @@ export function AdminUsers(): React.JSX.Element {
                   <span className="truncate text-xs text-slate-500 dark:text-slate-400">
                     {u.email ?? 'no email'}
                   </span>
-                  {u.role === 'student' && u.approved && (
+                  {u.role === 'student' && u.approved && (u.category === 'tp' || u.partnerId) && (
                     <span className="truncate text-xs text-slate-500 dark:text-slate-400">
                       {partnerLabel(u, allUsers)}
                     </span>
