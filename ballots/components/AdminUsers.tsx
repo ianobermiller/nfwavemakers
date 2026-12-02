@@ -236,7 +236,11 @@ export function AdminUsers(): React.JSX.Element {
         columns={[
           { label: 'Name / Email' },
           ...(showUserDetails ? [{ label: userDetailsHeading }] : []),
-          { label: 'Actions', className: 'w-10 max-sm:text-[0px]' },
+          {
+            label: 'Actions',
+            className:
+              view === 'pending' ? 'w-28 sm:w-40 max-sm:text-[0px]' : 'w-10 max-sm:text-[0px]',
+          },
         ]}
       >
         {listedUsers.map((u) => {
@@ -323,7 +327,7 @@ export function AdminUsers(): React.JSX.Element {
                 <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center">
                   {!isMe && pending && (
                     <button
-                      className="inline-flex h-11 items-center justify-center px-3 text-sm font-semibold rounded-lg bg-nf-blue dark:bg-nf-blue-d text-white enabled:hover:bg-nf-blue-mid disabled:opacity-50 disabled:cursor-not-allowed sm:h-9"
+                      className="inline-flex h-11 shrink-0 whitespace-nowrap items-center justify-center px-3 text-sm font-semibold rounded-lg bg-nf-blue dark:bg-nf-blue-d text-white enabled:hover:bg-nf-blue-mid disabled:opacity-50 disabled:cursor-not-allowed sm:h-9"
                       disabled={busy || !canApprove}
                       onClick={() => void approve(u)}
                       title={approveHint}
