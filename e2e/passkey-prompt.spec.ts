@@ -70,6 +70,8 @@ test('OTP offers setup only for accounts without passkeys', async ({ page, reque
   try {
     await signIn();
     await expect(prompt).toBeVisible();
+    await page.reload();
+    await expect(prompt).toBeVisible();
     await page.screenshot({ path: `/tmp/nfw-5h0r-no-passkey-${info.project.name}.png` });
     await prompt.getByRole('button', { name: 'Save a passkey', exact: true }).click();
     await expect(prompt).toBeHidden();
