@@ -269,13 +269,6 @@ export function AdminUsers(): React.JSX.Element {
                       >
                         {u.email ?? 'no email'}
                       </span>
-                      {u.role === 'student' &&
-                        u.approved &&
-                        (u.category === 'tp' || u.partnerId) && (
-                          <span className="break-words text-xs text-slate-500 dark:text-slate-400">
-                            {partnerLabel(u, allUsers)}
-                          </span>
-                        )}
                     </div>
                   </div>
                 </div>
@@ -315,9 +308,16 @@ export function AdminUsers(): React.JSX.Element {
                       </span>
                     )}
                     {!pending && u.role === 'student' && (
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
-                        {STUDENT_CATEGORY_LABELS[u.category ?? 'speech']}
-                      </span>
+                      <div className="flex flex-col gap-1">
+                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                          {STUDENT_CATEGORY_LABELS[u.category ?? 'speech']}
+                        </span>
+                        {u.approved && (u.category === 'tp' || u.partnerId) && (
+                          <span className="break-words text-xs italic text-slate-500 dark:text-slate-400">
+                            {partnerLabel(u, allUsers)}
+                          </span>
+                        )}
+                      </div>
                     )}
                   </div>
                 </td>

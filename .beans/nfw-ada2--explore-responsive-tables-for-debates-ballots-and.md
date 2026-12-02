@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-02T03:14:37Z
-updated_at: 2026-12-02T04:38:29Z
+updated_at: 2026-12-02T04:42:18Z
 ---
 
 Replace card lists with responsive tables and verify desktop and mobile dark mode layouts.
@@ -45,3 +45,9 @@ Pending tables reserve enough action-column width to keep Approve buttons readab
 Moved creation dates out of the email line into a dedicated Created column in every user view. Dates wrap within their column on mobile, and names wrap at word boundaries. Kept the localized date, machine-readable datetime, and full timestamp tooltip.
 
 Build and code checks passed. Full suite: 130 passed, 9 skipped. Final focused user/layout checks: 8 passed across desktop and mobile. Refreshed screenshots for all five tabs. Still unlanded for review.
+
+### Partner placement and hierarchy
+
+Moved debate partner information from the name/email cell beneath the student category. Categories use stronger semibold text; partner details use muted italic text. Preserved the rule that only Team Policy students show a missing-partner message, while existing partner assignments remain visible. Updated visual fixtures to show a linked partnership.
+
+Build and code checks passed; full suite: 130 passed, 9 skipped. Final desktop/mobile partner screenshots passed. Still unlanded for review.

@@ -14,6 +14,7 @@ test('user types appear only in mixed-role lists', async ({ page }, info) => {
   try {
     for (const profile of [
       { name: 'Maya Chen', role: 'student', category: 'tp', approved: true, archived: false },
+      { name: 'Noah Kim', role: 'student', category: 'tp', approved: true, archived: false },
       { name: 'Sofia Martinez', role: 'student', category: 'ld', approved: true, archived: false },
       {
         name: 'Ethan Williams',
@@ -45,6 +46,10 @@ test('user types appear only in mixed-role lists', async ({ page }, info) => {
       });
       ids.push(record.id);
     }
+    const [mayaId, partnerId] = ids;
+    if (!mayaId || !partnerId) throw new Error('Missing partner fixtures');
+    await pb.collection('users').update(mayaId, { partner: partnerId });
+    await pb.collection('users').update(partnerId, { partner: mayaId });
     await page.goto('/admin-users');
     await page.getByRole('button', { name: 'Use a password' }).click();
     await page.locator('#email').fill(process.env['E2E_ADMIN_EMAIL'] ?? '');
@@ -79,6 +84,10 @@ test('user types appear only in mixed-role lists', async ({ page }, info) => {
           ).toBeVisible();
           await expect(table).toContainText('Lincoln-Douglas');
           await expect(table).toContainText('Speech-only');
+          const maya = table.getByRole('row').filter({ hasText: 'Maya Chen' });
+          await expect(maya.getByRole('cell').nth(2)).toContainText('Team Policy');
+          await expect(maya.getByRole('cell').nth(2)).toContainText('Partner: Noah Kim');
+          await expect(maya.getByRole('cell').first()).not.toContainText('Partner:');
         }
       }
       const bounds = await table.boundingBox();
