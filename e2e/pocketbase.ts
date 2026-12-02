@@ -109,16 +109,25 @@ export async function startPocketBase(directory: string) {
   }
   try {
     const deadline = Date.now() + 15_000;
+    let healthError: unknown;
     while (Date.now() < deadline && child.exitCode === null) {
       try {
-        if ((await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(500) })).ok)
+        if (
+          (
+            await fetch(`http://127.0.0.1:${address.port}/api/health`, {
+              signal: AbortSignal.timeout(500),
+            })
+          ).ok
+        )
           return { url, stop };
-      } catch {
-        /* Server is not listening yet. */
+      } catch (error) {
+        healthError = error;
       }
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
-    throw new Error(`PocketBase did not become healthy:\n${readFileSync(logPath, 'utf8')}`);
+    throw new Error(`PocketBase did not become healthy:\n${readFileSync(logPath, 'utf8')}`, {
+      cause: healthError,
+    });
   } catch (error) {
     await stop();
     throw error;

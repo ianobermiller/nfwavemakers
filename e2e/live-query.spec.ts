@@ -3,6 +3,8 @@ import { test, expect, type CDPSession } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
 
+const subscriptionsSchema = z.object({ subscriptions: z.array(z.string()) });
+
 const realtimeRecordSchema = z.object({
   record: z.object({ id: z.string(), notes: z.string().optional() }),
 });
@@ -12,7 +14,7 @@ test('ballot realtime updates coalesce, ignore unrelated records, and survive na
 }, testInfo) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   const pageErrors: string[] = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
+  page.on('pageerror', (error) => pageErrors.push(error.stack ?? error.message));
   const pb = new PocketBase(process.env['POCKETBASE_TEST_URL']);
   await pb
     .collection('_superusers')
@@ -98,7 +100,23 @@ test('ballot realtime updates coalesce, ignore unrelated records, and survive na
     const now = Date.now();
     await page.clock.install({ time: now });
     await page.clock.pauseAt(now + 1000);
+    const subscribed = page.waitForResponse((response) => {
+      if (
+        new URL(response.url()).pathname !== '/api/realtime' ||
+        response.request().method() !== 'POST' ||
+        !response.ok()
+      )
+        return false;
+      const parsed = subscriptionsSchema.safeParse(response.request().postDataJSON());
+      return (
+        parsed.success &&
+        ['ballots/', 'speaker_evals/'].every((collection) =>
+          parsed.data.subscriptions.some((topic) => topic.startsWith(collection)),
+        )
+      );
+    });
     await page.goto(`/ballot/${ballot.id}`);
+    await subscribed;
     await expect(page.getByText('Original decision', { exact: true })).toBeVisible();
     await reviewScreenshot(page, {
       path: `/tmp/nfw-0i7n-ballot-${testInfo.project.name}.png`,
@@ -186,12 +204,5 @@ test('ballot realtime updates coalesce, ignore unrelated records, and survive na
   } finally {
     await connection?.detach().catch(() => {});
     await page.clock.resume().catch(() => {});
-    await pb.collection('speaker_evals').delete(evaluation.id);
-    await pb.collection('speaker_evals').delete(otherEvaluation.id);
-    await pb.collection('ballots').delete(ballot.id);
-    await pb.collection('ballots').delete(otherBallot.id);
-    await pb.collection('debates').delete(debate.id);
-    await pb.collection('debates').delete(otherDebate.id);
-    await pb.collection('users').delete(student.id);
   }
 });

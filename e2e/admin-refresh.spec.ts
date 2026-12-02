@@ -1,3 +1,5 @@
+import { openAs } from './auth';
+import { fixtureBatch } from './seed';
 import { reviewScreenshot } from './screenshots';
 import { test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
@@ -15,15 +17,7 @@ async function database() {
 }
 
 async function signIn(page: Page): Promise<void> {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/admin');
-  await page.getByRole('button', { name: 'Use a password' }).click();
-  await page.locator('#email').fill(process.env['E2E_ADMIN_EMAIL'] ?? '');
-  await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
-  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-  await page.locator('#email').waitFor({ state: 'hidden' });
-  const notNow = page.getByRole('button', { name: 'Not now' });
-  if (await notNow.isVisible()) await notNow.click();
+  await openAs(page, process.env['E2E_ADMIN_EMAIL'] ?? '', '/admin');
 }
 
 test('80 loaded rows refresh with one bounded range and an id-only existence request', async ({
@@ -31,6 +25,7 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
 }) => {
   test.setTimeout(90_000);
   const pb = await database();
+  const seed = fixtureBatch(pb);
   const judge = await pb.collection('users').getFirstListItem('email = "judge@example.com"');
   const suffix = crypto.randomUUID().slice(0, 8);
   const students: string[] = [];
@@ -44,132 +39,127 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
     if (viewNames.some((name) => url.pathname.endsWith(`/collections/${name}/records`)))
       requests.push(url);
   });
-  try {
-    for (let index = 0; index < 85; index += 1) {
-      const name = `ZZZ Refresh ${suffix} ${String(index).padStart(3, '0')}`;
-      const student = await pb.collection('users').create({
-        email: `refresh-${suffix}-${index}@example.com`,
-        name,
-        role: 'student',
-        category: 'tp',
-        approved: true,
-        verified: true,
-        password: 'refresh-test-password',
-        passwordConfirm: 'refresh-test-password',
-      });
-      students.push(student.id);
-      const room = `Refresh ${suffix} ${index}`;
-      const debate = await pb.collection('debates').create({
-        date: '1940-01-10',
-        room,
-        event: 'tp',
-        aff_team: [student.id],
-        neg_team: [],
-        judges: [judge.id],
-      });
-      debates.push(debate.id);
-      debateRooms.set(debate.id, room);
-      const ballot = await pb.collection('ballots').create({
-        debate: debate.id,
-        judge: judge.id,
-        submitted_at: '1940-01-10 12:00:00.000Z',
-        winner: 'aff',
-        reason_for_decision: `Refresh feedback ${suffix} ${index}`,
-      });
-      ballots.push(ballot.id);
-      await pb.collection('speaker_evals').create({
-        ballot: ballot.id,
-        speaker: student.id,
-        position: 'aff1',
-        notes: `Refresh notes ${suffix} ${index}`,
-      });
+
+  for (let index = 0; index < 85; index += 1) {
+    const name = `ZZZ Refresh ${suffix} ${String(index).padStart(3, '0')}`;
+    const student = seed.create('users', {
+      email: `refresh-${suffix}-${index}@example.com`,
+      name,
+      role: 'student',
+      category: 'tp',
+      approved: true,
+      verified: true,
+      password: 'refresh-test-password',
+      passwordConfirm: 'refresh-test-password',
+    });
+    students.push(student.id);
+    const room = `Refresh ${suffix} ${index}`;
+    const debate = seed.create('debates', {
+      date: '1940-01-10',
+      room,
+      event: 'tp',
+      aff_team: [student.id],
+      neg_team: [],
+      judges: [judge.id],
+    });
+    debates.push(debate.id);
+    debateRooms.set(debate.id, room);
+    const ballot = seed.create('ballots', {
+      debate: debate.id,
+      judge: judge.id,
+      submitted_at: '1940-01-10 12:00:00.000Z',
+      winner: 'aff',
+      reason_for_decision: `Refresh feedback ${suffix} ${index}`,
+    });
+    ballots.push(ballot.id);
+    seed.create('speaker_evals', {
+      ballot: ballot.id,
+      speaker: student.id,
+      position: 'aff1',
+      notes: `Refresh notes ${suffix} ${index}`,
+    });
+  }
+  await seed.flush();
+  await signIn(page);
+  for (const [kind, collection, prefix] of [
+    ['manage', 'admin_debate_summaries', 'manage-debate-'],
+  ]) {
+    await page.goto(kind === 'manage' ? '/admin' : '/admin-ballots');
+    const cards = page.locator(`[id^="${prefix}"]`);
+    await expect(cards).toHaveCount(20);
+    for (let count = 40; count <= 80; count += 20) {
+      await page.getByRole('button', { name: 'Load more', exact: true }).click();
+      await expect(cards).toHaveCount(count);
     }
-    await signIn(page);
-    for (const [kind, collection, prefix] of [
-      ['manage', 'admin_debate_summaries', 'manage-debate-'],
-    ]) {
-      await page.goto(kind === 'manage' ? '/admin' : '/admin-ballots');
-      const cards = page.locator(`[id^="${prefix}"]`);
-      await expect(cards).toHaveCount(20);
-      for (let count = 40; count <= 80; count += 20) {
-        await page.getByRole('button', { name: 'Load more', exact: true }).click();
-        await expect(cards).toHaveCount(count);
-      }
-      const before = await cards.evaluateAll(
+    const before = await cards.evaluateAll(
+      (nodes, start) => nodes.map((node) => node.id.slice(start.length)),
+      prefix,
+    );
+    const target = before.find((id) => debateRooms.has(id));
+    if (!target) throw new Error('No fixture record loaded');
+    const card = page.locator(`[id="${prefix}${target}"]`);
+
+    for (const request of requests.filter((url) =>
+      url.pathname.endsWith(`/collections/${collection}/records`),
+    )) {
+      expect(request.searchParams.get('page')).toBe('1');
+      expect(request.searchParams.get('perPage')).toBe('21');
+    }
+    requests.length = 0;
+    const tailResponse = page.waitForResponse(
+      (response) => {
+        const url = new URL(response.url());
+        return (
+          url.pathname.endsWith(`/collections/${collection}/records`) &&
+          url.searchParams.get('fields') === 'id'
+        );
+      },
+      { timeout: 15_000 },
+    );
+
+    const room = `${debateRooms.get(target)} ${kind} refreshed`;
+    debateRooms.set(target, room);
+    await pb.collection('debates').update(target, { room });
+
+    const tail = await tailResponse;
+    await expect(card).toContainText(`${kind} refreshed`);
+    await expect(cards).toHaveCount(80);
+    expect(
+      await cards.evaluateAll(
         (nodes, start) => nodes.map((node) => node.id.slice(start.length)),
         prefix,
-      );
-      const target = before.find((id) => debateRooms.has(id));
-      if (!target) throw new Error('No fixture record loaded');
-      const card = page.locator(`[id="${prefix}${target}"]`);
-
-      for (const request of requests.filter((url) =>
-        url.pathname.endsWith(`/collections/${collection}/records`),
-      )) {
-        expect(request.searchParams.get('page')).toBe('1');
-        expect(request.searchParams.get('perPage')).toBe('21');
-      }
-      requests.length = 0;
-      const tailResponse = page.waitForResponse(
-        (response) => {
-          const url = new URL(response.url());
-          return (
-            url.pathname.endsWith(`/collections/${collection}/records`) &&
-            url.searchParams.get('fields') === 'id'
-          );
-        },
-        { timeout: 15_000 },
-      );
-
-      const room = `${debateRooms.get(target)} ${kind} refreshed`;
-      debateRooms.set(target, room);
-      await pb.collection('debates').update(target, { room });
-
-      const tail = await tailResponse;
-      await expect(card).toContainText(`${kind} refreshed`);
-      await expect(cards).toHaveCount(80);
-      expect(
-        await cards.evaluateAll(
-          (nodes, start) => nodes.map((node) => node.id.slice(start.length)),
-          prefix,
-        ),
-      ).toEqual(before);
-      expect(new Set(before).size).toBe(80);
-      const refreshRequests = requests.filter((url) =>
-        url.pathname.endsWith(`/collections/${collection}/records`),
-      );
-      expect(refreshRequests).toHaveLength(2);
-      expect(refreshRequests.map((url) => url.searchParams.get('perPage'))).toEqual(['101', '1']);
-      for (const request of refreshRequests) {
-        expect(request.searchParams.get('page')).toBe('1');
-        expect(request.searchParams.get('skipTotal')).toBe('true');
-      }
-      expect(refreshRequests[0]?.searchParams.get('filter')).toMatch(/id >=|id <=/);
-      expect(refreshRequests[1]?.searchParams.get('fields')).toBe('id');
-      expect(refreshRequests[1]?.searchParams.has('expand')).toBe(false);
-      const payload = await tail.json();
-      expect(payload.items).toHaveLength(1);
-      expect(Object.keys(payload.items[0])).toEqual(['id']);
-
-      await card.scrollIntoViewIfNeeded();
-      await reviewScreenshot(page, {
-        path: `/tmp/nfw-w6gf-${kind}-refreshed.png`,
-        scale: 'css',
-        animations: 'disabled',
-      });
-      await page.getByRole('button', { name: 'Load more', exact: true }).scrollIntoViewIfNeeded();
-      await reviewScreenshot(page, {
-        path: `/tmp/nfw-w6gf-${kind}-load-more.png`,
-        scale: 'css',
-        animations: 'disabled',
-      });
-
-      requests.length = 0;
+      ),
+    ).toEqual(before);
+    expect(new Set(before).size).toBe(80);
+    const refreshRequests = requests.filter((url) =>
+      url.pathname.endsWith(`/collections/${collection}/records`),
+    );
+    expect(refreshRequests).toHaveLength(2);
+    expect(refreshRequests.map((url) => url.searchParams.get('perPage'))).toEqual(['101', '1']);
+    for (const request of refreshRequests) {
+      expect(request.searchParams.get('page')).toBe('1');
+      expect(request.searchParams.get('skipTotal')).toBe('true');
     }
-  } finally {
-    await page.goto('/');
-    for (const id of ballots) await pb.collection('ballots').delete(id);
-    for (const id of debates) await pb.collection('debates').delete(id);
-    for (const id of students) await pb.collection('users').delete(id);
+    expect(refreshRequests[0]?.searchParams.get('filter')).toMatch(/id >=|id <=/);
+    expect(refreshRequests[1]?.searchParams.get('fields')).toBe('id');
+    expect(refreshRequests[1]?.searchParams.has('expand')).toBe(false);
+    const payload = await tail.json();
+    expect(payload.items).toHaveLength(1);
+    expect(Object.keys(payload.items[0])).toEqual(['id']);
+
+    await card.scrollIntoViewIfNeeded();
+    await reviewScreenshot(page, {
+      path: `/tmp/nfw-w6gf-${kind}-refreshed.png`,
+      scale: 'css',
+      animations: 'disabled',
+    });
+    await page.getByRole('button', { name: 'Load more', exact: true }).scrollIntoViewIfNeeded();
+    await reviewScreenshot(page, {
+      path: `/tmp/nfw-w6gf-${kind}-load-more.png`,
+      scale: 'css',
+      animations: 'disabled',
+    });
+
+    requests.length = 0;
   }
 });

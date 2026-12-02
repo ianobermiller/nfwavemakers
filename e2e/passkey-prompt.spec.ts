@@ -13,7 +13,7 @@ test('OTP offers setup only for accounts without passkeys', async ({ page, reque
       process.env['PB_SUPERUSER_PASSWORD'] ?? '',
     );
   const email = `prompt-${crypto.randomUUID()}@example.com`;
-  const user = await admin.collection('users').create({
+  await admin.collection('users').create({
     email,
     password: 'test-password',
     passwordConfirm: 'test-password',
@@ -95,6 +95,5 @@ test('OTP offers setup only for accounts without passkeys', async ({ page, reque
     await reviewScreenshot(page, { path: `/tmp/nfw-5h0r-lookup-error-${info.project.name}.png` });
   } finally {
     await cdp.detach();
-    await admin.collection('users').delete(user.id);
   }
 });

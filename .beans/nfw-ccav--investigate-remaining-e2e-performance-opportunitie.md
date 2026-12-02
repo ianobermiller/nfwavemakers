@@ -5,7 +5,7 @@ status: in-progress
 type: task
 priority: normal
 created_at: 2026-12-02T04:16:09Z
-updated_at: 2026-12-02T04:26:16Z
+updated_at: 2026-12-02T04:40:48Z
 ---
 
 Compare current test infrastructure and recorded benchmark with Flashwright documentation; recommend further experiments without changing suite behavior.
@@ -19,3 +19,8 @@ Reviewed runner configuration, isolated database fixtures, global setup, autosav
 - [ ] Enable Flashwright speed defaults and optional review screenshots.
 - [x] Use controlled time for debounce tests and cache build/template inputs.
 - [ ] Benchmark worker counts and complete checks plus dark screenshots.
+
+## Five-second target
+
+- [ ] Profile the reduced suite critical path and eliminate repeated fixture/startup work.
+- [ ] Compare the resulting full suite against the same reduced baseline and aim for roughly five seconds without dropping coverage.

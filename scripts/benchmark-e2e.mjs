@@ -31,8 +31,8 @@ if (
   )
 )
   throw new Error('Workers must be positive integers');
-const variants = directories.flatMap((directory) =>
-  workerCounts.map((workers) => ({ directory, workers })),
+const variants = workerCounts.flatMap((workers) =>
+  directories.map((directory) => ({ directory, workers })),
 );
 const results = [];
 let coverage;
@@ -40,7 +40,7 @@ function tests(suite) {
   return [
     ...(suite.specs ?? []).flatMap((spec) =>
       spec.tests.map((test) => ({
-        key: `${basename(spec.file)}: ${spec.title} (${test.projectName.includes('mobile') ? 'mobile' : 'desktop'})`,
+        key: `${basename(spec.file)}: ${spec.title} (${test.projectName})`,
         skipped: test.results.every((result) => result.status === 'skipped'),
         durationMs: test.results[0]?.duration,
         retries: Math.max(0, test.results.length - 1),
@@ -80,7 +80,7 @@ for (let run = 1; run <= runs; run++) {
         cwd: directory,
         env: {
           ...process.env,
-          FLASHWRIGHT_SESSION: '0',
+          FLASHWRIGHT_SESSION: args.includes('--warm-session') ? '1' : '0',
           ...(args.includes('--cold-cache') ? { E2E_CACHE: '0' } : {}),
         },
         stdio: ['ignore', 'pipe', 'pipe'],
@@ -115,6 +115,7 @@ for (let run = 1; run <= runs; run++) {
     const result = {
       directory,
       workers,
+      warmSession: args.includes('--warm-session'),
       run,
       code,
       wallSeconds,

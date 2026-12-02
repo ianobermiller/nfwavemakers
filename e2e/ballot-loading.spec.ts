@@ -99,15 +99,6 @@ async function fixture(pb: PocketBase, submitted: boolean) {
     debate,
     ballot,
     students,
-    cleanup: async () => {
-      const evals = await pb
-        .collection('speaker_evals')
-        .getFullList({ filter: pb.filter('ballot = {:id}', { id: ballot.id }) });
-      for (const record of evals) await pb.collection('speaker_evals').delete(record.id);
-      await pb.collection('ballots').delete(ballot.id);
-      await pb.collection('debates').delete(debate.id);
-      for (const student of students) await pb.collection('users').delete(student.id);
-    },
   };
 }
 
@@ -127,67 +118,59 @@ test('locked editor loads archived team members and avatars without a directory 
       });
     },
   );
-  try {
-    await signIn(page, process.env['E2E_JUDGE_EMAIL'] ?? '');
-    await page.goto(`/judge/${data.debate.id}`);
-    await expect(page.getByPlaceholder('Reason for decision…')).toHaveValue(
-      'Loading fixture decision',
-    );
-    await expect(page.locator('#speaker-aff1')).toHaveValue('Loading Speaker 0');
-    await expect(page.locator('#speaker-aff1')).toBeDisabled();
-    const portrait = page.locator('#speaker-aff1').locator('..').getByRole('img');
-    await expect(portrait).toBeVisible();
-    await expect
-      .poll(() =>
-        portrait.evaluate(
-          (image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
-        ),
-      )
-      .toBe(true);
-    expect(directoryRequests).toHaveLength(0);
-    await reviewScreenshot(page, {
-      path: `/tmp/nfw-eqmb-editor-${info.project.name}.png`,
-      scale: 'css',
-      animations: 'disabled',
-    });
-    const firstSpeaker = page
-      .locator('div.rounded-xl')
-      .filter({ has: page.locator('#speaker-aff1') });
-    await firstSpeaker
-      .getByPlaceholder('Notes…')
-      .fill('Keep archived speaker feedback through team changes.');
-    await expect(page.getByRole('status', { name: 'Debate ballot save status' })).toHaveText(
-      'Saved',
-    );
-    await pb
-      .collection('debates')
-      .update(data.debate.id, { aff_team: [data.students[0]!.id, data.students[4]!.id] });
-    await expect(page.locator('#speaker-aff2')).toHaveValue('Loading Speaker 4');
-    await expect(firstSpeaker.getByPlaceholder('Notes…')).toHaveValue(
-      'Keep archived speaker feedback through team changes.',
-    );
-    await pb.collection('users').update(data.students[0]!.id, { name: 'Archived Speaker Renamed' });
-    await expect(page.locator('#speaker-aff1')).toHaveValue('Archived Speaker Renamed');
-    await expect(page.getByRole('status', { name: 'Debate ballot save status' })).toHaveText(
-      'Saved',
-    );
-    expect(directoryRequests).toHaveLength(0);
-    await firstSpeaker.scrollIntoViewIfNeeded();
-    await reviewScreenshot(page, {
-      path: `/tmp/nfw-eqmb-live-team-${info.project.name}.png`,
-      scale: 'css',
-      animations: 'disabled',
-    });
-    await page.reload();
-    await expect(page.locator('#speaker-aff2')).toHaveValue('Loading Speaker 4');
-    await expect(firstSpeaker.getByPlaceholder('Notes…')).toHaveValue(
-      'Keep archived speaker feedback through team changes.',
-    );
-    expect(directoryRequests).toHaveLength(0);
-  } finally {
-    await page.goto('/');
-    await data.cleanup();
-  }
+
+  await signIn(page, process.env['E2E_JUDGE_EMAIL'] ?? '');
+  await page.goto(`/judge/${data.debate.id}`);
+  await expect(page.getByPlaceholder('Reason for decision…')).toHaveValue(
+    'Loading fixture decision',
+  );
+  await expect(page.locator('#speaker-aff1')).toHaveValue('Loading Speaker 0');
+  await expect(page.locator('#speaker-aff1')).toBeDisabled();
+  const portrait = page.locator('#speaker-aff1').locator('..').getByRole('img');
+  await expect(portrait).toBeVisible();
+  await expect
+    .poll(() =>
+      portrait.evaluate(
+        (image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
+      ),
+    )
+    .toBe(true);
+  expect(directoryRequests).toHaveLength(0);
+  await reviewScreenshot(page, {
+    path: `/tmp/nfw-eqmb-editor-${info.project.name}.png`,
+    scale: 'css',
+    animations: 'disabled',
+  });
+  const firstSpeaker = page
+    .locator('div.rounded-xl')
+    .filter({ has: page.locator('#speaker-aff1') });
+  await firstSpeaker
+    .getByPlaceholder('Notes…')
+    .fill('Keep archived speaker feedback through team changes.');
+  await expect(page.getByRole('status', { name: 'Debate ballot save status' })).toHaveText('Saved');
+  await pb
+    .collection('debates')
+    .update(data.debate.id, { aff_team: [data.students[0]!.id, data.students[4]!.id] });
+  await expect(page.locator('#speaker-aff2')).toHaveValue('Loading Speaker 4');
+  await expect(firstSpeaker.getByPlaceholder('Notes…')).toHaveValue(
+    'Keep archived speaker feedback through team changes.',
+  );
+  await pb.collection('users').update(data.students[0]!.id, { name: 'Archived Speaker Renamed' });
+  await expect(page.locator('#speaker-aff1')).toHaveValue('Archived Speaker Renamed');
+  await expect(page.getByRole('status', { name: 'Debate ballot save status' })).toHaveText('Saved');
+  expect(directoryRequests).toHaveLength(0);
+  await firstSpeaker.scrollIntoViewIfNeeded();
+  await reviewScreenshot(page, {
+    path: `/tmp/nfw-eqmb-live-team-${info.project.name}.png`,
+    scale: 'css',
+    animations: 'disabled',
+  });
+  await page.reload();
+  await expect(page.locator('#speaker-aff2')).toHaveValue('Loading Speaker 4');
+  await expect(firstSpeaker.getByPlaceholder('Notes…')).toHaveValue(
+    'Keep archived speaker feedback through team changes.',
+  );
+  expect(directoryRequests).toHaveLength(0);
 });
 
 test('debate detail starts independent reads together and hydrates the debate once', async ({
@@ -252,8 +235,6 @@ test('debate detail starts independent reads together and hydrates the debate on
     });
   } finally {
     releaseDebate();
-    await page.goto('/');
-    await data.cleanup();
   }
 });
 

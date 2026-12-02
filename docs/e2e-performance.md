@@ -1,8 +1,8 @@
 # E2E performance
 
 The suite runs the built React app against a private PocketBase database for
-every test. Global setup restores or builds the custom binary and frontend, then restores
-or seeds one database with the current schema. After PocketBase shuts down gracefully,
+every test. Global setup restores or builds the custom binary and frontend, then
+restores or seeds one database with the current schema. After graceful shutdown,
 each test copies the closed database and starts its own instance. The temporary
 instance serves the app through PocketBase's static-file handler and uses its
 own origin for API calls, passkeys, realtime subscriptions, and email links.
@@ -15,7 +15,7 @@ the full browser behavior suite; mobile selects the responsive and touch checks
 tagged `@mobile`. Browserless checks tagged `@integration` run once in their own
 project. Spec files import `test` from `e2e/fixtures.ts`.
 
-The recorded measurements below predate this focused mobile selection. Use
+The original optimization measurements below predate this focused mobile selection. Use
 `npm run test:e2e -- --list` to see the current suite.
 
 Flashwright is pinned to `1.64.1-flashwright.13` through the `@playwright/test`

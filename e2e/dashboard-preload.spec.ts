@@ -31,6 +31,7 @@ for (const role of ['admin', 'student', 'judge'] as const) {
     await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
     await page.getByRole('button', { name: 'Sign In', exact: true }).click();
     await page.locator('#email').waitFor({ state: 'hidden' });
+    await expect(page.getByText('Loading history…', { exact: true })).toHaveCount(0);
     if (role === 'student') {
       await expect(
         page.getByRole('heading', { name: 'Debate Ballots', exact: true }),
@@ -47,7 +48,9 @@ for (const role of ['admin', 'student', 'judge'] as const) {
           exact: true,
         }),
       ).toBeVisible();
-      expect(requests.some((url) => url.pathname.includes('/ballots/'))).toBe(true);
+      await expect
+        .poll(() => requests.some((url) => url.pathname.includes('/ballots/')))
+        .toBe(true);
       expect(requests.some((url) => url.pathname.includes('/debates/'))).toBe(role === 'judge');
       expect(requests.filter((url) => url.pathname.includes('/speaker_evals/'))).toHaveLength(0);
     }

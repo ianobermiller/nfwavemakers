@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { availableParallelism } from 'node:os';
 import { defineConfig, devices } from '@playwright/test';
 
 function availablePort(): string {
@@ -21,12 +22,14 @@ export default defineConfig({
   testDir: './e2e',
   globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
-  workers: 8,
+  workers: Math.min(32, availableParallelism() * 2),
+  workersPerProcess: 4,
   retries: 1,
   timeout: 45_000,
   expect: { timeout: 15_000 },
   use: {
     colorScheme: 'dark',
+    instantAnimations: true,
     launchOptions: {
       args: ['--no-default-browser-check', '--no-first-run'],
       ignoreDefaultArgs: ['--make-default-browser'],
@@ -35,14 +38,15 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'integration', grep: /@integration/ },
-    { name: 'chromium', grepInvert: /@integration/, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'mobile',
+      workers: 4,
       grep: /@mobile/,
       grepInvert: /@integration/,
       use: { ...devices['Pixel 7'] },
     },
+    { name: 'chromium', grepInvert: /@integration/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'integration', grep: /@integration/ },
   ],
   webServer: {
     command: 'node ballots/scripts/test-mail-server.mjs',

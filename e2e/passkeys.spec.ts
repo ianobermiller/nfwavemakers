@@ -234,6 +234,5 @@ test('profile lists, adds, and removes only the signed-in user’s passkeys', as
     await expect(section.getByText('You haven’t added any passkeys yet.')).toBeVisible();
   } finally {
     await connection.detach();
-    await admin.collection('users').delete(user.id);
   }
 });

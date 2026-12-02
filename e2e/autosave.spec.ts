@@ -82,20 +82,6 @@ async function fixture(pb: PocketBase, populated: boolean) {
   }
   return {
     debate,
-    cleanup: async () => {
-      const ballots = await pb
-        .collection('ballots')
-        .getFullList({ filter: pb.filter('debate = {:debate}', { debate: debate.id }) });
-      for (const ballot of ballots) {
-        const evals = await pb
-          .collection('speaker_evals')
-          .getFullList({ filter: pb.filter('ballot = {:ballot}', { ballot: ballot.id }) });
-        for (const evaluation of evals) await pb.collection('speaker_evals').delete(evaluation.id);
-        await pb.collection('ballots').delete(ballot.id);
-      }
-      await pb.collection('debates').delete(debate.id);
-      for (const student of students) await pb.collection('users').delete(student.id);
-    },
   };
 }
 
@@ -221,7 +207,6 @@ test('autosave writes changed records only and submits after the in-flight save'
     expect(batches).toHaveLength(beforeSubmission + 1);
   } finally {
     control.release();
-    await data.cleanup();
   }
 });
 
@@ -239,40 +224,33 @@ test('a lost creation response retries the same upsert IDs without remounting or
       await route.fulfill({ status: 503, json: { message: 'Response lost after commit' } });
     } else await route.continue();
   });
-  try {
-    await openEditor(page, data.debate.id);
-    await page.clock.install();
-    await page.clock.pauseAt(new Date());
-    const status = page.getByRole('status', { name: 'Debate ballot save status' });
-    await page.getByPlaceholder('Reason for decision…').fill('Recoverable new draft');
-    await page.clock.fastForward(500);
-    await expect(status).toContainText("Couldn't sync");
-    await expect(page.getByPlaceholder('Reason for decision…')).toHaveValue(
-      'Recoverable new draft',
-    );
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await reviewScreenshot(page, {
-      path: `/tmp/nfw-7i44-creation-retry-${testInfo.project.name}.png`,
-      fullPage: true,
-      scale: 'css',
-    });
-    await status.getByRole('button', { name: 'Try again' }).click();
-    await expect(status).toHaveText('Saved');
-    expect(batches).toHaveLength(2);
-    expect(batches[1]?.requests).toEqual(batches[0]?.requests);
-    const saved = await pb
-      .collection('ballots')
-      .getFullList({ filter: pb.filter('debate = {:debate}', { debate: data.debate.id }) });
-    expect(saved).toHaveLength(1);
-    const evaluations = await pb
-      .collection('speaker_evals')
-      .getFullList({ filter: pb.filter('ballot = {:ballot}', { ballot: saved[0]?.id }) });
-    expect(evaluations).toHaveLength(4);
-    await page.reload();
-    await expect(page.getByPlaceholder('Reason for decision…')).toHaveValue(
-      'Recoverable new draft',
-    );
-  } finally {
-    await data.cleanup();
-  }
+
+  await openEditor(page, data.debate.id);
+  await page.clock.install();
+  await page.clock.pauseAt(new Date());
+  const status = page.getByRole('status', { name: 'Debate ballot save status' });
+  await page.getByPlaceholder('Reason for decision…').fill('Recoverable new draft');
+  await page.clock.fastForward(500);
+  await expect(status).toContainText("Couldn't sync");
+  await expect(page.getByPlaceholder('Reason for decision…')).toHaveValue('Recoverable new draft');
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await reviewScreenshot(page, {
+    path: `/tmp/nfw-7i44-creation-retry-${testInfo.project.name}.png`,
+    fullPage: true,
+    scale: 'css',
+  });
+  await status.getByRole('button', { name: 'Try again' }).click();
+  await expect(status).toHaveText('Saved');
+  expect(batches).toHaveLength(2);
+  expect(batches[1]?.requests).toEqual(batches[0]?.requests);
+  const saved = await pb
+    .collection('ballots')
+    .getFullList({ filter: pb.filter('debate = {:debate}', { debate: data.debate.id }) });
+  expect(saved).toHaveLength(1);
+  const evaluations = await pb
+    .collection('speaker_evals')
+    .getFullList({ filter: pb.filter('ballot = {:ballot}', { ballot: saved[0]?.id }) });
+  expect(evaluations).toHaveLength(4);
+  await page.reload();
+  await expect(page.getByPlaceholder('Reason for decision…')).toHaveValue('Recoverable new draft');
 });

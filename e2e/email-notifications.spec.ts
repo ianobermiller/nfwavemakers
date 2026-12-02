@@ -46,25 +46,8 @@ const test = base.extend<{ f: Awaited<ReturnType<typeof fixture>> }>({
   // oxlint-disable-next-line no-empty-pattern -- Playwright requires a destructured dependency argument.
   f: async ({}, run) => {
     const f = await fixture();
-    try {
-      await run(f);
-    } finally {
-      const judgeFilter = f.admin.filter('judge = {:judge} || judge = {:other}', {
-        judge: f.judge.id,
-        other: f.secondJudge.id,
-      });
-      for (const collection of ['ballots', 'speech_ballots']) {
-        const records = await f.admin.collection(collection).getFullList({ filter: judgeFilter });
-        for (const record of records) await f.admin.collection(collection).delete(record.id);
-      }
-      const debates = await f.admin.collection('debates').getFullList({
-        filter: f.admin.filter('aff_team ?= {:speaker}', { speaker: f.alice.id }),
-      });
-      for (const debate of debates) await f.admin.collection('debates').delete(debate.id);
-      for (const user of [f.judge, f.secondJudge, f.alice, f.bob]) {
-        await f.admin.collection('users').delete(user.id);
-      }
-    }
+
+    await run(f);
   },
 });
 
