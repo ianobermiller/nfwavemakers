@@ -1,12 +1,20 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
+
+test.beforeEach(async ({ page }) => {
+  await page.addLocatorHandler(page.getByRole('button', { name: 'Not now' }), async (button) => {
+    await button.click();
+  });
+});
 
 test('missing partner label only appears for Team Policy students', async ({ page }, testInfo) => {
   const pb = new PocketBase(process.env['POCKETBASE_TEST_URL']);
-  await pb.collection('_superusers').authWithPassword(
-    process.env['PB_SUPERUSER_EMAIL'] ?? '',
-    process.env['PB_SUPERUSER_PASSWORD'] ?? '',
-  );
+  await pb
+    .collection('_superusers')
+    .authWithPassword(
+      process.env['PB_SUPERUSER_EMAIL'] ?? '',
+      process.env['PB_SUPERUSER_PASSWORD'] ?? '',
+    );
   const suffix = crypto.randomUUID().slice(0, 8);
   const ids: string[] = [];
   try {
@@ -34,12 +42,12 @@ test('missing partner label only appears for Team Policy students', async ({ pag
     await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
     await page.getByRole('button', { name: 'Sign In', exact: true }).click();
     await page.locator('#email').waitFor({ state: 'hidden' });
-    const notNow = page.getByRole('button', { name: 'Not now' });
-    if (await notNow.isVisible()) await notNow.click();
     await page.getByRole('radio', { name: 'Students', exact: true }).click();
     await page.getByRole('searchbox', { name: 'Search users' }).fill(`partner- ${suffix}`);
     for (const name of ['Team Policy Student', 'Lincoln-Douglas Student', 'Speech Student']) {
-      const row = page.locator('div.rounded-xl').filter({ has: page.getByText(name, { exact: true }) });
+      const row = page
+        .locator('div.rounded-xl')
+        .filter({ has: page.getByText(name, { exact: true }) });
       await expect(row).toBeVisible();
       await expect(row.getByText('No debate partner', { exact: true })).toHaveCount(
         name === 'Team Policy Student' ? 1 : 0,
@@ -95,8 +103,6 @@ test('admin lists show stored account creation dates in every view', async ({ pa
     await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
     await page.getByRole('button', { name: 'Sign In', exact: true }).click();
     await page.locator('#email').waitFor({ state: 'hidden' });
-    const notNow = page.getByRole('button', { name: 'Not now' });
-    if (await notNow.isVisible()) await notNow.click();
     await page.goto('/admin-users');
     await page.getByRole('searchbox', { name: 'Search users' }).fill(suffix);
     for (const [index, view] of [

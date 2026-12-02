@@ -1,6 +1,10 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "react", "oxc"],
+  "plugins": [
+    "typescript",
+    "react",
+    "oxc"
+  ],
   "categories": {
     "correctness": "error",
     "suspicious": "error"
@@ -8,7 +12,9 @@
   "env": {
     "browser": true
   },
-  "ignorePatterns": ["dist"],
+  "ignorePatterns": [
+    "dist"
+  ],
   "options": {
     "typeAware": true,
     "typeCheck": true
@@ -17,7 +23,10 @@
     "react/react-in-jsx-scope": "off",
     "typescript/no-confusing-void-expression": "off",
     "typescript/no-misused-promises": "off",
-    "object-shorthand": ["error", "always"],
+    "object-shorthand": [
+      "error",
+      "always"
+    ],
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
     "typescript/array-type": "error",
@@ -32,15 +41,41 @@
   },
   "overrides": [
     {
-      "files": ["*.js", "*.mjs"],
+      "files": [
+        "*.js",
+        "*.mjs"
+      ],
       "env": {
         "node": true
       }
     },
     {
-      "files": ["ballots/components/ProfileEdit.tsx"],
+      "files": [
+        "ballots/components/ProfileEdit.tsx"
+      ],
       "rules": {
         "react/set-state-in-effect": "off"
+      }
+    },
+    {
+      "files": [
+        "e2e/**/*.spec.ts"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@playwright/test",
+                "importNames": [
+                  "test"
+                ],
+                "message": "Import test from './fixtures' so every test gets a private PocketBase instance."
+              }
+            ]
+          }
+        ]
       }
     }
   ]

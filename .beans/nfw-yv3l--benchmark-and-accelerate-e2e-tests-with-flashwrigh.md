@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-02T03:20:05Z
-updated_at: 2026-12-02T04:05:05Z
+updated_at: 2026-12-02T04:13:33Z
 ---
 
 Measure complete E2E command performance with unchanged coverage; evaluate Flashwright compatibility and optimize proven bottlenecks. Verify build, checks, E2E behavior, and dark screenshots; record reproducible before/after results.
@@ -34,3 +34,10 @@ Build and code checks pass. All 99 unit tests pass. Five alternating baseline/fi
 Per-test medians: 2.94ms clone, 39.10ms healthy server startup, 6.55ms settings. Template main database is 368KiB; building and seeding each take about 1.1s per suite. A separate autosave trace confirms real debounce waits remain and passes all four cases. Earlier failed candidates, including the missed refresh under both browser protocols, are retained and described in the performance notes.
 
 Dark screenshots were captured and inspected: /tmp/nfw-yv3l-desktop-refresh.png, /tmp/nfw-yv3l-mobile-retry.png, and /tmp/nfw-yv3l-passkeys.png. Raw final reports: /tmp/nfw-yv3l-verified-comparison/.
+
+## Landing integration
+
+- [x] Migrate specs added on main to the private-database fixture, enforce the import with lint, and accommodate the asynchronous passkey offer in dashboard tests.
+- [x] Verify rebased integration fixes and prepare them for landing.
+
+Landing integration adds a lint guard that was proven to reject the original direct runner import, migrates the two new spec files, and handles delayed passkey prompts without double dismissal. All 18 targeted integration cases pass with retries disabled; type, lint, and unused-code checks pass. Final landing verification runs the expanded 126-test suite.

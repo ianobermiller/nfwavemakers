@@ -15,14 +15,16 @@ async function database() {
 
 async function signIn(page: Page, email: string): Promise<void> {
   await page.emulateMedia({ colorScheme: 'dark' });
+  await page.addLocatorHandler(page.getByRole('button', { name: 'Not now' }), async (button) => {
+    await button.click();
+  });
   await page.goto('/ballots');
   await page.getByRole('button', { name: 'Use a password' }).click();
   await page.locator('#email').fill(email);
   await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   await page.locator('#email').waitFor({ state: 'hidden' });
-  const notNow = page.getByRole('button', { name: 'Not now' });
-  if (await notNow.isVisible()) await notNow.click();
+  await expect(page.getByRole('heading', { name: 'Debate Ballots', exact: true })).toBeVisible();
 }
 
 async function fixture(pb: PocketBase, submitted: boolean) {

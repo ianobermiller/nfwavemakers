@@ -3,6 +3,9 @@ import { test, expect } from './fixtures';
 for (const role of ['admin', 'student', 'judge'] as const) {
   test(`${role} dashboard fetches only data used by its sections`, async ({ page }, info) => {
     await page.emulateMedia({ colorScheme: 'dark' });
+    await page.addLocatorHandler(page.getByRole('button', { name: 'Not now' }), async (button) => {
+      await button.click();
+    });
     const requests: URL[] = [];
     page.on('request', (request) => {
       const url = new URL(request.url());
@@ -25,8 +28,6 @@ for (const role of ['admin', 'student', 'judge'] as const) {
     await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
     await page.getByRole('button', { name: 'Sign In', exact: true }).click();
     await page.locator('#email').waitFor({ state: 'hidden' });
-    const notNow = page.getByRole('button', { name: 'Not now' });
-    if (await notNow.isVisible()) await notNow.click();
     if (role === 'student') {
       await expect(
         page.getByRole('heading', { name: 'Debate Ballots', exact: true }),

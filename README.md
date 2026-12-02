@@ -85,6 +85,7 @@ and PocketBase logs. Notification tests run the real cron job explicitly while
 the temporary instance's automatic scheduler is stopped.
 
 All specs import `test` from `e2e/fixtures.ts` to receive an isolated backend.
+Lint rejects direct runner imports in spec files.
 Run a smaller worker pool with `npm run test:e2e -- --workers=4`.
 See [E2E performance](docs/e2e-performance.md) for measurements and reproduction.
 

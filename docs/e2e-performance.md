@@ -114,3 +114,10 @@ Final verification passed `npm run build`, `npm run check`, and all 99 unit
 tests. Dark desktop refresh, mobile retry, and passkey screenshots were
 captured and inspected at `/tmp/nfw-yv3l-desktop-refresh.png`,
 `/tmp/nfw-yv3l-mobile-retry.png`, and `/tmp/nfw-yv3l-passkeys.png`.
+
+During landing, main contributed six additional desktop/mobile cases. They
+were migrated to the isolation fixture, and lint now rejects direct `test`
+imports from the runner in spec files. Dashboard and detail setup accommodate
+the asynchronous optional passkey offer. The original five-run comparison
+above describes its recorded 120-test revision; landing verifies the expanded
+126-test suite separately.
