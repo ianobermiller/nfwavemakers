@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-02T03:14:37Z
-updated_at: 2026-12-02T04:47:28Z
+updated_at: 2026-12-02T04:49:42Z
 ---
 
 Replace card lists with responsive tables and verify desktop and mobile dark mode layouts.
@@ -57,3 +57,5 @@ Build and code checks passed; full suite: 130 passed, 9 skipped. Final desktop/m
 Removed partner italics and the Partner: prefix. Assigned partners display their name; unset partners read No Partner. Moved Created after Category/Type as the last data column, keeping actions at the far right. Updated assertions for the new order and copy.
 
 Build and code checks passed; full suite: 130 passed, 9 skipped. Dark-mode screenshots refreshed for all user tabs on desktop and mobile. Still unlanded for review.
+
+Landing integration: rebased onto the latest main, preserving newer speaker-guide test coverage and signup notification work. Adapted table assertions to the newer tagged test format and opted responsive table checks into the mobile project.

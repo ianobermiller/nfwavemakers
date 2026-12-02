@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
 
-test('user types appear only in mixed-role lists', async ({ page }, info) => {
+test('user types appear only in mixed-role lists', { tag: '@mobile' }, async ({ page }, info) => {
   const pb = new PocketBase(process.env['POCKETBASE_TEST_URL']);
   await pb
     .collection('_superusers')

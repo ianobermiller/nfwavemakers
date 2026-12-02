@@ -131,12 +131,21 @@ test(
           ),
         );
         await expect(time).toHaveAttribute('title', /\d/);
-        await expect(page.getByRole('columnheader', { name: 'Created', exact: true })).toBeVisible();
+        await expect(
+          page.getByRole('columnheader', { name: 'Created', exact: true }),
+        ).toBeVisible();
         const email = page.getByText(account['email'], { exact: true });
-        const columns = await page.getByRole('table', { name: 'Users', exact: true }).getByRole('columnheader').allTextContents();
+        const columns = await page
+          .getByRole('table', { name: 'Users', exact: true })
+          .getByRole('columnheader')
+          .allTextContents();
         const createdIndex = columns.indexOf('Created');
         expect(createdIndex).toBe(columns.length - 2);
-        const createdCell = page.getByRole('row').filter({ has: email }).getByRole('cell').nth(createdIndex);
+        const createdCell = page
+          .getByRole('row')
+          .filter({ has: email })
+          .getByRole('cell')
+          .nth(createdIndex);
         await expect(createdCell.locator('time')).toHaveAttribute('datetime', date.toISOString());
         await page.screenshot({
           path: `/tmp/nfw-f0db-${view.toLowerCase()}-${testInfo.project.name}.png`,
