@@ -56,7 +56,7 @@ function Ballots(): React.JSX.Element {
           ))}
         </div>
         <label className="mb-0 flex w-full flex-col gap-1 text-xs font-semibold sm:w-64">
-          User
+          <span className="sr-only">User</span>
           <Select
             className="h-12"
             value={userId}

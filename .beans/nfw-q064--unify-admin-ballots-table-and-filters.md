@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-02T04:54:13Z
-updated_at: 2026-12-02T13:39:07Z
+updated_at: 2026-12-02T13:41:12Z
 ---
 
 Show admin ballots in one table with Speech/Debate toggles and a user filter; remove stranded grouping. Tracked at the repo root because workspace scripts require root tracker beans.
@@ -22,9 +22,13 @@ Validation: build and check pass; all 111 unit tests pass; full E2E suite passes
 
 ## Toggle layout correction
 
-- [ ] Match toggle and filter heights and alignment; keep button bounds stable when switching.
+- [x] Match toggle and filter heights and alignment; keep button bounds stable when switching.
 - [x] Verify the layout and capture corrected dark-mode screenshots.
 
 ### Toggle correction summary
 
 Both toggle states now use sized button variants with equal-width grid cells. The toggle group and filter are explicitly 48px tall, and the filter label has no bottom margin. Browser geometry assertions reproduced the original 44px/48px mismatch and now pass on desktop and mobile, including unchanged button bounds when switching in both directions. Inspected close-up dark-mode screenshots of both selected states. Build, check, 111 unit tests, and all 77 E2E tests pass.
+
+### Filter label refinement
+
+Removed the visible User label while preserving its screen-reader label. Toggle and filter alignment remains verified. Build, check, all 111 unit tests, and all 77 E2E tests pass; inspected updated dark-mode screenshots of both toggle states.
