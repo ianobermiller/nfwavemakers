@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
 
 async function signIn(page: Page, email: string): Promise<void> {

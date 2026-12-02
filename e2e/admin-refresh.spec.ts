@@ -1,7 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
-
-test.describe.configure({ mode: 'serial' });
 
 async function database() {
   const pb = new PocketBase(process.env['POCKETBASE_TEST_URL']);
@@ -106,7 +104,7 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
       }
       const before = await cards.evaluateAll(
         (nodes, start) => nodes.map((node) => node.id.slice(start.length)),
-        prefix!,
+        prefix,
       );
       const target = before.find((id) => (kind === 'student' ? studentNames : debateRooms).has(id));
       if (!target) throw new Error('No fixture record loaded');
@@ -122,13 +120,16 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
         expect(request.searchParams.get('perPage')).toBe('21');
       }
       requests.length = 0;
-      const tailResponse = page.waitForResponse((response) => {
-        const url = new URL(response.url());
-        return (
-          url.pathname.endsWith(`/collections/${collection}/records`) &&
-          url.searchParams.get('fields') === 'id'
-        );
-      });
+      const tailResponse = page.waitForResponse(
+        (response) => {
+          const url = new URL(response.url());
+          return (
+            url.pathname.endsWith(`/collections/${collection}/records`) &&
+            url.searchParams.get('fields') === 'id'
+          );
+        },
+        { timeout: 15_000 },
+      );
       if (kind === 'student') {
         await pb
           .collection('users')
@@ -144,7 +145,7 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
       expect(
         await cards.evaluateAll(
           (nodes, start) => nodes.map((node) => node.id.slice(start.length)),
-          prefix!,
+          prefix,
         ),
       ).toEqual(before);
       expect(new Set(before).size).toBe(80);

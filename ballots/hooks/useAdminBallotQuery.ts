@@ -1,3 +1,4 @@
+import { subscribeRecords } from '../data/realtime.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { RecordModel } from 'pocketbase';
 import type { QueryRequest } from '../lib/cursorList.ts';
@@ -111,15 +112,13 @@ export function useAdminBallotQuery<T>(
 
     // Subscribe before loading so a change during the first request is replayed.
     const subscribe = (collection: string) =>
-      pb
-        .collection(collection)
-        .subscribe('*', (event) => {
-          if (
-            dataRef.current === undefined ||
-            affectsRef.current(collection, event.record, dataRef.current, event.action)
-          )
-            schedule();
-        })
+      subscribeRecords(collection, (event) => {
+        if (
+          dataRef.current === undefined ||
+          affectsRef.current(collection, event.record, dataRef.current, event.action)
+        )
+          schedule();
+      })
         .then((stop) => {
           if (!active) void stop();
           failedSubscriptions.delete(collection);

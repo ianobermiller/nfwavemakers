@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 for (const role of ['admin', 'student', 'judge'] as const) {
   test(`${role} dashboard fetches only data used by its sections`, async ({ page }, info) => {

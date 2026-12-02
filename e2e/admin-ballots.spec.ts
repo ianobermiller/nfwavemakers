@@ -1,7 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
-
-test.describe.configure({ mode: 'serial' });
 
 async function database() {
   const pb = new PocketBase(process.env['POCKETBASE_TEST_URL']);
@@ -232,6 +230,7 @@ test('admin summaries paginate without fetching feedback until expanded', async 
       animations: 'disabled',
     });
     await page.getByRole('button', { name: 'By Debate', exact: true }).click();
+    await expect(page.locator('[id^="debate-btn-"]').first()).toBeVisible();
 
     await page.route('**/api/collections/admin_ballot_students/records*', (route) =>
       route.fulfill({

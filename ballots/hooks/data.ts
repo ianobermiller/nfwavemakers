@@ -1,3 +1,4 @@
+import { subscribeRecords } from '../data/realtime.ts';
 import { getSpeechBallot, listSpeechBallots } from '../data/speeches.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RecordModel } from 'pocketbase';
@@ -62,20 +63,17 @@ function useLiveData<T>(
         watch: (invalidate) => {
           let active = true;
           const unsubscribes = watchCollections.map((collection) =>
-            pb
-              .collection(collection)
-              .subscribe('*', (event) => {
-                if (!active || !pb.authStore.isValid || pb.authStore.record?.id !== authId) return;
-                if (
-                  !affectsRef.current ||
-                  affectsRef.current(collection, event.record, read(), event.action)
-                )
-                  invalidate();
-              })
-              .catch((error: unknown) => {
-                console.error(`PocketBase subscription failed for ${collection}`, error);
-                return (): void => {};
-              }),
+            subscribeRecords(collection, (event) => {
+              if (!active || !pb.authStore.isValid || pb.authStore.record?.id !== authId) return;
+              if (
+                !affectsRef.current ||
+                affectsRef.current(collection, event.record, read(), event.action)
+              )
+                invalidate();
+            }).catch((error: unknown) => {
+              console.error(`PocketBase subscription failed for ${collection}`, error);
+              return (): void => {};
+            }),
           );
           return () => {
             active = false;

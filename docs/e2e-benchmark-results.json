@@ -1,0 +1,200 @@
+{
+  "date": "2026-12-01",
+  "timezone": "America/New_York",
+  "logicalCores": 16,
+  "workers": 8,
+  "baselineRevision": "cba462c",
+  "versions": {
+    "baseline": "@playwright/test 1.60.0",
+    "optimized": "flashwright-test 1.64.1-flashwright.13"
+  },
+  "command": "npm run test:e2e -- --reporter=json",
+  "runsPerVariant": 5,
+  "variants": {
+    "baseline": {
+      "wallSeconds": {
+        "median": 42.021147292,
+        "min": 41.764344542,
+        "max": 43.13454054199999
+      },
+      "runnerSeconds": {
+        "median": 41.57564,
+        "min": 41.289159999999995,
+        "max": 42.585986
+      },
+      "databaseSetupMs": {
+        "cloneMs": null,
+        "startMs": null,
+        "settingsMs": null
+      },
+      "samples": [
+        {
+          "wallSeconds": 41.857831041000004,
+          "runnerSeconds": 41.389489000000005,
+          "passed": 120,
+          "skipped": 9,
+          "unexpected": 0,
+          "flaky": 0,
+          "retries": 0,
+          "sameCoverage": true
+        },
+        {
+          "wallSeconds": 42.021147292,
+          "runnerSeconds": 41.57564,
+          "passed": 120,
+          "skipped": 9,
+          "unexpected": 0,
+          "flaky": 0,
+          "retries": 0,
+          "sameCoverage": true
+        },
+        {
+          "wallSeconds": 43.13454054199999,
+          "runnerSeconds": 42.585986,
+          "passed": 120,
+          "skipped": 9,
+          "unexpected": 0,
+          "flaky": 0,
+          "retries": 0,
+          "sameCoverage": true
+        },
+        {
+          "wallSeconds": 41.764344542,
+          "runnerSeconds": 41.289159999999995,
+          "passed": 120,
+          "skipped": 9,
+          "unexpected": 0,
+          "flaky": 0,
+          "retries": 0,
+          "sameCoverage": true
+        },
+        {
+          "wallSeconds": 42.05752629200003,
+          "runnerSeconds": 41.601493,
+          "passed": 120,
+          "skipped": 9,
+          "unexpected": 0,
+          "flaky": 0,
+          "retries": 0,
+          "sameCoverage": true
+        }
+      ]
+    },
+    "optimized": {
+      "wallSeconds": {
+        "median": 15.300097666999994,
+        "min": 15.162372791000001,
+        "max": 15.542250082999992
+      },
+      "runnerSeconds": {
+        "median": 15.00606,
+        "min": 14.890638,
+        "max": 15.279162
+      },
+      "databaseSetupMs": {
+        "cloneMs": {
+          "median": 2.940083999999999,
+          "min": 1.8996250000000146,
+          "max": 22.516208999999435
+        },
+        "startMs": {
+          "median": 39.10304099999939,
+          "min": 25.03979100000015,
+          "max": 150.14758399999982
+        },
+        "settingsMs": {
+          "median": 6.552583000000595,
+          "min": 3.9787499999997635,
+          "max": 17.999832999999853
+        }
+      },
+      "samples": [
+        {
+          "wallSeconds": 15.413007999999994,
+          "runnerSeconds": 15.156694,
+          "passed": 120,
+          "skipped": 9,
+          "unexpected": 0,
+          "flaky": 0,
+          "retries": 0,
+          "sameCoverage": true,
+          "preparation": {
+            "buildMs": 1099.323584,
+            "templateMs": 1043.556416,
+            "databaseFileBytes": 376832
+          }
+        },
+        {
+          "wallSeconds": 15.204226708999995,
+          "runnerSeconds": 14.940950999999998,
+          "passed": 120,
+          "skipped": 9,
+          "unexpected": 0,
+          "flaky": 0,
+          "retries": 0,
+          "sameCoverage": true,
+          "preparation": {
+            "buildMs": 1156.7745830000001,
+            "templateMs": 1077.978458,
+            "databaseFileBytes": 376832
+          }
+        },
+        {
+          "wallSeconds": 15.300097666999994,
+          "runnerSeconds": 15.00606,
+          "passed": 120,
+          "skipped": 9,
+          "unexpected": 0,
+          "flaky": 0,
+          "retries": 0,
+          "sameCoverage": true,
+          "preparation": {
+            "buildMs": 1105.716417,
+            "templateMs": 1072.971541,
+            "databaseFileBytes": 376832
+          }
+        },
+        {
+          "wallSeconds": 15.162372791000001,
+          "runnerSeconds": 14.890638,
+          "passed": 120,
+          "skipped": 9,
+          "unexpected": 0,
+          "flaky": 0,
+          "retries": 0,
+          "sameCoverage": true,
+          "preparation": {
+            "buildMs": 1169.8885,
+            "templateMs": 1069.743583,
+            "databaseFileBytes": 376832
+          }
+        },
+        {
+          "wallSeconds": 15.542250082999992,
+          "runnerSeconds": 15.279162,
+          "passed": 120,
+          "skipped": 9,
+          "unexpected": 0,
+          "flaky": 0,
+          "retries": 0,
+          "sameCoverage": true,
+          "preparation": {
+            "buildMs": 1172.259833,
+            "templateMs": 1095.5359169999997,
+            "databaseFileBytes": 376832
+          }
+        }
+      ]
+    }
+  },
+  "speedup": 2.7464626832175907,
+  "wallTimeReductionPercent": 63.589528956262384,
+  "additional16WorkerProbe": {
+    "runs": 1,
+    "runnerSeconds": 13.623751,
+    "passed": 120,
+    "skipped": 9,
+    "unexpected": 0,
+    "retries": 0
+  }
+}

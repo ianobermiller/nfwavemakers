@@ -141,7 +141,7 @@ async function postJSON(path: string, body: object, authorization?: string): Pro
   const headers = new Headers({ 'Content-Type': 'application/json' });
   if (authorization) headers.set('Authorization', authorization);
 
-  const response = await fetch(`${pb.baseURL}${path}`, {
+  const response = await fetch(pb.buildURL(path), {
     body: JSON.stringify(body),
     credentials: 'omit',
     headers,

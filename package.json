@@ -14,7 +14,7 @@
     "check": "run-p --print-label types lint knip",
     "check:push": "run-p --print-label types lint knip test:e2e",
     "test:unit": "node --experimental-strip-types --test ballots/lib/**/*.test.ts ballots/services/**/*.test.ts ballots/utils/**/*.test.ts src/site/**/*.test.ts",
-    "test:e2e": "playwright test",
+    "test:e2e": "FLASHWRIGHT_SESSION=0 playwright test",
     "seed:test": "node --env-file-if-exists=.env --env-file-if-exists=.env.local ballots/scripts/seed-test-accounts.mjs",
     "seed:lessons": "node --env-file-if-exists=.env --env-file-if-exists=.env.local ballots/scripts/seed-lessons.mjs",
     "deploy:hooks": "node ballots/scripts/deploy-hooks.mjs",
@@ -22,7 +22,8 @@
     "pages:deploy": "npm run test:hosting && wrangler pages deploy _site --project-name nfwavemakers",
     "worktree:new": "node scripts/worktree-new.mjs",
     "worktree:merge": "node scripts/worktree-merge.mjs",
-    "worktree:done": "node scripts/worktree-done.mjs"
+    "worktree:done": "node scripts/worktree-done.mjs",
+    "test:e2e:benchmark": "node scripts/benchmark-e2e.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.17",
@@ -36,7 +37,7 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@playwright/test": "^1.49.0",
+    "@playwright/test": "npm:flashwright-test@1.64.1-flashwright.13",
     "@tailwindcss/vite": "^4.3.0",
     "@types/node": "^24.13.3",
     "@types/react": "^18.3.12",

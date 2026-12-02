@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { test, expect, type Page } from '@playwright/test';
+import { join } from 'node:path';
+import { test, expect, type Page } from './fixtures';
 import { z } from 'zod';
 
 const preview = process.env['PLAYWRIGHT_PREVIEW'] === '1';
@@ -16,7 +16,7 @@ const manifestSchema = z.record(
 function manifest() {
   return manifestSchema.parse(
     JSON.parse(
-      readFileSync(fileURLToPath(new URL('../_site/.vite/manifest.json', import.meta.url)), 'utf8'),
+      readFileSync(join(process.env['E2E_APP_DIR'] ?? '_site', '.vite/manifest.json'), 'utf8'),
     ),
   );
 }

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 async function dismissPasskeyPrompt(page: Page): Promise<void> {
   const notNow = page.getByRole('button', { name: 'Not now' });

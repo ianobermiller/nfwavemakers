@@ -1,7 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
-
-test.describe.configure({ mode: 'serial' });
 
 async function database() {
   const pb = new PocketBase(process.env['POCKETBASE_TEST_URL']);

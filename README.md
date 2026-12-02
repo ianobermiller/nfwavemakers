@@ -60,12 +60,40 @@ npm run seed:test
 The seed command refuses remote instances unless `ALLOW_REMOTE_TEST_SEED=1` is
 explicitly set.
 
+## E2E tests
+
+Use Node.js 22.18 or newer and Go. Install the matching headless browser after
+installing or updating dependencies:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+The runner builds the app, replays the schema, and seeds one temporary database.
+Each test receives a private copy and a PocketBase process that serves both the
+built app and its API. Desktop and mobile tests, including admin pagination and
+refresh tests, run in parallel without sharing records. Each retry starts fresh.
+The template is generated from current migrations and fixtures, then removed at
+the end of the run. No database snapshot is committed.
+
+Flashwright is pinned through the `@playwright/test` npm alias, so imports and
+commands stay compatible. Tests use fresh browser contexts, normal animation
+waits, and full assertion timeouts. Background browser sessions are disabled.
+Traces are recorded on the first retry, and failed attempts keep screenshots
+and PocketBase logs. Notification tests run the real cron job explicitly while
+the temporary instance's automatic scheduler is stopped.
+
+All specs import `test` from `e2e/fixtures.ts` to receive an isolated backend.
+Run a smaller worker pool with `npm run test:e2e -- --workers=4`.
+See [E2E performance](docs/e2e-performance.md) for measurements and reproduction.
+
 ## Commands
 
 - `npm run dev` — Vite development server
 - `npm run check` — types, lint, and unused-code checks
 - `npm run build` — production build
-- `npm run test:e2e` — Playwright against the configured test PocketBase
+- `npm run test:e2e` — Flashwright against a private PocketBase database per test
 - `npm run seed:lessons` — create missing lesson records from `ballots/content/lessons`
 - `npm run deploy:hooks` — emergency SCP of `pb_hooks` to `/opt/pb-nfw` (prefer the Action)
 - `npm run pages:deploy` — deploy `_site` to Cloudflare Pages

@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './fixtures';
 
 // Paths are relative so they resolve against the config's baseURL, whose port
 // is chosen at run time.

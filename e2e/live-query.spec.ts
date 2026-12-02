@@ -1,4 +1,4 @@
-import { test, expect, type CDPSession } from '@playwright/test';
+import { test, expect, type CDPSession } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
 

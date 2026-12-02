@@ -1,4 +1,4 @@
-import { test, expect, type Page, type Request as PlaywrightRequest } from '@playwright/test';
+import { test, expect, type Page, type Request as PlaywrightRequest } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
 

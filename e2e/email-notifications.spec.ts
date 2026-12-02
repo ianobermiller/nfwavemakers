@@ -1,4 +1,4 @@
-import { test as base, expect, type Page, type APIRequestContext } from '@playwright/test';
+import { test as base, expect, type Page, type APIRequestContext } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
 
@@ -93,8 +93,8 @@ async function flush(f: Awaited<ReturnType<typeof fixture>>) {
   );
   await expect
     .poll(async () => {
-      // Each run handles at most 100 jobs; other parallel tests also enqueue mail.
-      await f.admin.crons.run('ballot-notifications');
+      // Wait for the real job to finish; the standard cron API only schedules it.
+      await f.admin.send('/api/e2e/flush-notifications', { method: 'POST' });
       return (await f.admin.collection('ballot_notifications').getFullList({ filter })).length;
     })
     .toBe(0);

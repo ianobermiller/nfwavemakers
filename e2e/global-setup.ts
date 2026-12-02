@@ -1,8 +1,11 @@
+import type { FullConfig } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, rmSync, statSync, mkdtempSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+import { tmpdir } from 'node:os';
+import { prepareTemplate, startPocketBase } from './pocketbase';
 import PocketBase from 'pocketbase';
 // @ts-expect-error -- plain script shared with the command line, no types
 import { applyCollections } from '../ballots/scripts/apply-collections.mjs';
@@ -30,7 +33,7 @@ function parseEnv(file: string): Record<string, string> {
   );
 }
 
-export default async function globalSetup(): Promise<void> {
+async function seedDatabase(): Promise<void> {
   const env = { ...parseEnv(join(root, '.env')), ...parseEnv(join(root, '.env.local')) };
   // The config points this at the throwaway instance it just started.
   const pocketbaseUrl =
@@ -131,4 +134,71 @@ export default async function globalSetup(): Promise<void> {
   process.env['E2E_DEBATE_ID'] = seeded.debateId;
   process.env['E2E_BALLOT_ID'] = seeded.ballotId;
   process.env['E2E_PASSWORD'] = password;
+}
+
+export default async function globalSetup(config: FullConfig) {
+  const started = performance.now();
+  const appDirectory = mkdtempSync(join(tmpdir(), 'nfw-e2e-app-'));
+  let template: string | undefined;
+  try {
+    for (const [command, args, cwd, env] of [
+      ['make', ['build'], join(root, 'pocketbase'), process.env],
+      [
+        'node',
+        ['node_modules/vite/bin/vite.js', 'build', '--mode', 'test', '--outDir', appDirectory],
+        root,
+        { ...process.env, VITE_POCKETBASE_URL: '/' },
+      ],
+    ] satisfies [string, string[], string, NodeJS.ProcessEnv][]) {
+      const result = spawnSync(command, args, { cwd, env, encoding: 'utf8' });
+      if (result.status !== 0)
+        throw new Error(`${command} failed: ${result.stdout}\n${result.stderr}`);
+    }
+    const built = performance.now();
+    template = prepareTemplate(appDirectory);
+    const server = await startPocketBase(template);
+    try {
+      process.env['POCKETBASE_TEST_URL'] = server.url;
+      process.env['APP_TEST_URL'] = `${server.url}/`;
+      await seedDatabase();
+      const admin = new PocketBase(server.url);
+      await admin
+        .collection('_superusers')
+        .authWithPassword(
+          process.env['PB_SUPERUSER_EMAIL'] ?? '',
+          process.env['PB_SUPERUSER_PASSWORD'] ?? '',
+        );
+      const superusers = await admin.collections.getOne('_superusers');
+      await admin.collections.update(superusers.id, {
+        fields: superusers.fields.map((field) =>
+          field.type === 'password' ? { ...field, cost: 4 } : field,
+        ),
+      });
+      const account = admin.authStore.record;
+      if (!account) throw new Error('Missing test superuser');
+      await admin.collection('_superusers').update(account.id, {
+        password: process.env['PB_SUPERUSER_PASSWORD'],
+        passwordConfirm: process.env['PB_SUPERUSER_PASSWORD'],
+      });
+    } finally {
+      await server.stop();
+    }
+    // Copy only after graceful shutdown has checkpointed SQLite's WAL files.
+    const databaseTemplate = template;
+    process.env['E2E_DATABASE_TEMPLATE'] = databaseTemplate;
+    process.env['E2E_APP_DIR'] = appDirectory;
+    config.metadata['e2eSetup'] = {
+      buildMs: built - started,
+      templateMs: performance.now() - built,
+      databaseFileBytes: statSync(join(databaseTemplate, 'pb_data/data.db')).size,
+    };
+    return () => {
+      rmSync(databaseTemplate, { recursive: true, force: true });
+      rmSync(appDirectory, { recursive: true, force: true });
+    };
+  } catch (error) {
+    if (template) rmSync(template, { recursive: true, force: true });
+    rmSync(appDirectory, { recursive: true, force: true });
+    throw error;
+  }
 }

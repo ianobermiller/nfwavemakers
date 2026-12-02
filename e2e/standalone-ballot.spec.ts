@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
 
 test('parent uses last-resort entry, resumes a draft, and submits without a debate', async ({
