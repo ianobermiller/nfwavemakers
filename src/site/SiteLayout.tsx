@@ -24,6 +24,15 @@ const NAV: { path: string; label: string; page: NavPage; cta?: boolean }[] = [
   { path: 'join', label: 'Join Us', page: 'join', cta: true },
 ];
 
+const buildTime = new Date(import.meta.env.VITE_BUILD_TIME).toLocaleString('en-US', {
+  year: 'numeric',
+  month: 'short',
+  day: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  timeZoneName: 'short',
+});
+
 export function SiteLayout({ children, current }: Props): React.JSX.Element {
   const { user, isLoading } = useAuthState();
   const signedIn = user !== undefined || isLoading;
@@ -136,6 +145,9 @@ export function SiteLayout({ children, current }: Props): React.JSX.Element {
           >
             web@nfwavemakers.com
           </a>
+        </p>
+        <p className="mt-2 text-xs text-slate-400">
+          Site built <time dateTime={import.meta.env.VITE_BUILD_TIME}>{buildTime}</time>
         </p>
       </footer>
     </div>

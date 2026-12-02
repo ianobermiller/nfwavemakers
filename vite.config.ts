@@ -84,6 +84,9 @@ function clubSite(): Plugin {
 }
 
 export default defineConfig({
+  define: {
+    'import.meta.env.VITE_BUILD_TIME': JSON.stringify(new Date().toISOString()),
+  },
   plugins: [react(), tailwindcss(), downlevelCss(), clubSite()],
   resolve: {
     alias: [{ find: /^@\//, replacement: `${resolve(root, 'src')}/` }],

@@ -119,7 +119,7 @@ test(
         const account = await pb.collection('users').getOne(accounts[index]!);
         expect(account['created']).toBeTruthy();
         const date = new Date(account['created']);
-        const time = page.locator('time');
+        const time = page.getByRole('main').locator('time');
         await expect(time).toHaveAttribute('datetime', date.toISOString());
         await expect(time).toHaveText(
           await page.evaluate(
