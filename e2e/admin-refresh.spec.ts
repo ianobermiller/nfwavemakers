@@ -35,11 +35,9 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
   const students: string[] = [];
   const debates: string[] = [];
   const ballots: string[] = [];
-  const studentNames = new Map<string, string>();
-  const studentNotes = new Map<string, string>();
   const debateRooms = new Map<string, string>();
   const requests: URL[] = [];
-  const viewNames = ['admin_debate_summaries', 'admin_ballot_debates', 'admin_ballot_students'];
+  const viewNames = ['admin_debate_summaries'];
   page.on('request', (request) => {
     const url = new URL(request.url());
     if (viewNames.some((name) => url.pathname.endsWith(`/collections/${name}/records`)))
@@ -59,7 +57,6 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
         passwordConfirm: 'refresh-test-password',
       });
       students.push(student.id);
-      studentNames.set(student.id, name);
       const room = `Refresh ${suffix} ${index}`;
       const debate = await pb.collection('debates').create({
         date: '1940-01-10',
@@ -85,17 +82,12 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
         position: 'aff1',
         notes: `Refresh notes ${suffix} ${index}`,
       });
-      studentNotes.set(student.id, `Refresh notes ${suffix} ${index}`);
     }
     await signIn(page);
     for (const [kind, collection, prefix] of [
       ['manage', 'admin_debate_summaries', 'manage-debate-'],
-      ['debate', 'admin_ballot_debates', 'debate-btn-'],
-      ['student', 'admin_ballot_students', 'student-btn-'],
     ]) {
       await page.goto(kind === 'manage' ? '/admin' : '/admin-ballots');
-      if (kind === 'student')
-        await page.getByRole('button', { name: 'By Student', exact: true }).click();
       const cards = page.locator(`[id^="${prefix}"]`);
       await expect(cards).toHaveCount(20);
       for (let count = 40; count <= 80; count += 20) {
@@ -106,13 +98,10 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
         (nodes, start) => nodes.map((node) => node.id.slice(start.length)),
         prefix,
       );
-      const target = before.find((id) => (kind === 'student' ? studentNames : debateRooms).has(id));
+      const target = before.find((id) => debateRooms.has(id));
       if (!target) throw new Error('No fixture record loaded');
       const card = page.locator(`[id="${prefix}${target}"]`);
-      if (kind === 'student') {
-        await card.click();
-        await expect(page.getByText(studentNotes.get(target) ?? '', { exact: true })).toBeVisible();
-      }
+
       for (const request of requests.filter((url) =>
         url.pathname.endsWith(`/collections/${collection}/records`),
       )) {
@@ -130,17 +119,13 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
         },
         { timeout: 15_000 },
       );
-      if (kind === 'student') {
-        await pb
-          .collection('users')
-          .update(target, { name: `${studentNames.get(target)} Refreshed` });
-      } else {
-        const room = `${debateRooms.get(target)} ${kind} refreshed`;
-        debateRooms.set(target, room);
-        await pb.collection('debates').update(target, { room });
-      }
+
+      const room = `${debateRooms.get(target)} ${kind} refreshed`;
+      debateRooms.set(target, room);
+      await pb.collection('debates').update(target, { room });
+
       const tail = await tailResponse;
-      await expect(card).toContainText(kind === 'student' ? 'Refreshed' : `${kind} refreshed`);
+      await expect(card).toContainText(`${kind} refreshed`);
       await expect(cards).toHaveCount(80);
       expect(
         await cards.evaluateAll(
@@ -164,10 +149,7 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
       const payload = await tail.json();
       expect(payload.items).toHaveLength(1);
       expect(Object.keys(payload.items[0])).toEqual(['id']);
-      if (kind === 'student') {
-        await expect(card).toHaveAttribute('aria-expanded', 'true');
-        await expect(page.getByText(studentNotes.get(target) ?? '', { exact: true })).toBeVisible();
-      }
+
       await card.scrollIntoViewIfNeeded();
       await page.screenshot({
         path: `/tmp/nfw-w6gf-${kind}-refreshed.png`,
@@ -180,38 +162,7 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
         scale: 'css',
         animations: 'disabled',
       });
-      if (kind === 'student') {
-        await page.route('**/api/collections/admin_ballot_students/records*', async (route) => {
-          if (new URL(route.request().url()).searchParams.get('fields') === 'id') {
-            await route.fulfill({ status: 503, json: { message: 'Existence check unavailable.' } });
-          } else await route.continue();
-        });
-        await pb
-          .collection('users')
-          .update(target, { name: `${studentNames.get(target)} Recovered` });
-        await expect(page.getByRole('alert')).toContainText('Existence check unavailable.');
-        await expect(card).toContainText('Refreshed');
-        await expect(cards).toHaveCount(80);
-        await page.getByRole('alert').scrollIntoViewIfNeeded();
-        await page.screenshot({
-          path: '/tmp/nfw-w6gf-refresh-error.png',
-          scale: 'css',
-          animations: 'disabled',
-        });
-        await page.unroute('**/api/collections/admin_ballot_students/records*');
-        await page.getByRole('button', { name: 'Try again', exact: true }).click();
-        await expect(page.getByRole('alert')).toHaveCount(0);
-        await expect(card).toContainText('Recovered');
-        await expect(card).toHaveAttribute('aria-expanded', 'true');
-        await expect(cards).toHaveCount(80);
-        await page.setViewportSize({ width: 390, height: 844 });
-        await card.scrollIntoViewIfNeeded();
-        await page.screenshot({
-          path: '/tmp/nfw-w6gf-retry-mobile.png',
-          scale: 'css',
-          animations: 'disabled',
-        });
-      }
+
       requests.length = 0;
     }
   } finally {

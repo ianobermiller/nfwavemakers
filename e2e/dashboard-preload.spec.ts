@@ -108,7 +108,7 @@ for (const role of ['admin', 'student', 'judge'] as const) {
     if (role === 'admin') {
       for (const { label, heading } of [
         { label: 'Manage Debates', heading: 'Manage Debates' },
-        { label: 'Ballots', heading: 'All Debate Ballots' },
+        { label: 'Ballots', heading: 'All Ballots' },
         { label: 'Users', heading: 'Manage Users' },
       ]) {
         const link = nav.getByRole('link', { name: label, exact: true });

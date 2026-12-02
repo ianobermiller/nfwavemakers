@@ -1,498 +1,236 @@
-import { JudgeSubmission } from './JudgeSubmission.tsx';
-import { DebateTable, ListTable } from './ui/ListTable.tsx';
-import { Fragment, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { Fragment, Suspense, useCallback, useState } from 'react';
 import { cn } from 'cnfast';
-import {
-  listAdminBallotDebates,
-  listAdminBallotStudents,
-  listAdminBallotDetails,
-  ADMIN_SUMMARY_REFRESH_PAGE_SIZE,
-  hasAdminBallotDebatesAfter,
-  hasAdminBallotStudentsAfter,
-  restoreBallot,
-  softDeleteBallot,
-} from '../data/api.ts';
-import type { Ballot, ResultPage, SpeakerEval } from '../data/model.ts';
-import { createCursorList } from '../lib/cursorList.ts';
+import { listAdminBallots, restoreBallot, softDeleteBallot } from '../data/api.ts';
+import type { Ballot } from '../data/model.ts';
 import { useAdminBallotQuery } from '../hooks/useAdminBallotQuery.ts';
+import { useUsers } from '../hooks/data.ts';
 import { useUndoDelete } from '../hooks/useUndoDelete.ts';
 import { PageLayout } from '@/site/PageLayout.tsx';
 import { ScoringRows } from './ScoringRows.tsx';
-import { positionLabel, positionsForEvent, type DebateEvent, type Position } from '../types.ts';
+import { positionLabel, positionsForEvent, type DebateEvent } from '../types.ts';
 import { formatSpeakerName, scoringTotal } from '../utils/format.ts';
 import { Avatar } from './Avatar.tsx';
-import { DebateRow } from './DebateRow.tsx';
 import { SpeakerNotes } from './SpeakerNotes.tsx';
+import { JudgeSubmission } from './JudgeSubmission.tsx';
+import { ListTable } from './ui/ListTable.tsx';
 import { Button } from './ui/Button.tsx';
-
+import { Select } from './ui/Select.tsx';
 import { SpeechBallots } from './dashboard/SpeechBallots.tsx';
 
-type TabView = 'debate' | 'student' | 'stranded';
-const TABS = ['debate', 'student', 'stranded'] as const;
-interface ViewProps {
-  onReady?: (() => void) | undefined;
-}
-const TAB_TITLE: Record<TabView, string> = {
-  debate: 'All Debate Ballots',
-  student: 'All Debate Ballots — By Student',
-  stranded: 'All Debate Ballots — Stranded',
-};
+type BallotKind = 'speech' | 'debate';
 
 export function AdminBallots(): React.JSX.Element {
-  const [view, setView] = useState<TabView>('debate');
-  const [visibleView, setVisibleView] = useState<TabView>('debate');
-  const showRequestedView = useCallback(() => setVisibleView(view), [view]);
   return (
-    <PageLayout adminSection="admin-ballots" title={TAB_TITLE[visibleView]}>
-      <h1 className="mb-4 text-lg font-bold text-slate-800 dark:text-slate-100">
-        All Debate Ballots
-      </h1>
-      <div className="flex gap-2 mb-5" role="group" aria-label="Group debate ballots">
-        {TABS.map((tab) => (
-          <Button
-            key={tab}
-            variant={view === tab ? 'primary' : 'neutral'}
-            size="md"
-            aria-pressed={view === tab}
-            onClick={() => setView(tab)}
-          >
-            {tab === 'debate' ? 'By Debate' : tab === 'student' ? 'By Student' : 'Stranded'}
-          </Button>
-        ))}
-      </div>
-      <div aria-busy={view !== visibleView}>
-        {TABS.filter((tab) => tab === view || tab === visibleView).map((tab) => {
-          const onReady = tab === view ? showRequestedView : undefined;
-          return (
-            <div key={tab} hidden={tab !== visibleView}>
-              {tab === 'debate' ? (
-                <ByDebate onReady={onReady} />
-              ) : tab === 'student' ? (
-                <ByStudent onReady={onReady} />
-              ) : (
-                <Stranded onReady={onReady} />
-              )}
-            </div>
-          );
-        })}
-      </div>
-      <div className="mt-6">
-        <Suspense fallback={<p role="status">Loading speech ballots…</p>}>
-          <SpeechBallots role="admin" />
-        </Suspense>
-      </div>
+    <PageLayout adminSection="admin-ballots" title="All Ballots">
+      <h1 className="mb-4 text-lg font-bold text-slate-800 dark:text-slate-100">All Ballots</h1>
+      <Suspense fallback={<p role="status">Loading ballots…</p>}>
+        <Ballots />
+      </Suspense>
     </PageLayout>
   );
 }
 
-function QueryContent<T>({
-  query,
-  children,
-  errorAfter = false,
-  onReady,
-}: ViewProps & {
-  errorAfter?: boolean;
-  query: ReturnType<typeof useAdminBallotQuery<T>>;
-  children: (data: T) => ReactNode;
-}): React.JSX.Element {
-  const { state, retry } = query;
-  useEffect(() => {
-    if (state.status !== 'loading') onReady?.();
-  }, [state.status, onReady]);
-  if (state.status === 'loading')
-    return (
-      <p role="status" className="py-4 text-sm text-slate-500 dark:text-slate-400">
-        Loading debate ballots…
-      </p>
-    );
-  const error = state.error && (
-    <div role="alert" className="my-3 text-sm text-red-600 dark:text-red-400">
-      <p>{state.error}</p>
-      <Button variant="text" onClick={retry}>
-        Try again
-      </Button>
-    </div>
-  );
+function Ballots(): React.JSX.Element {
+  const [kind, setKind] = useState<BallotKind>('speech');
+  const [userId, setUserId] = useState('');
+  const users = useUsers(true).read();
   return (
     <>
-      {!errorAfter && error}
-      {state.status === 'ready' && children(state.data)}
-      {errorAfter && error}
+      <div className="mb-5 flex flex-wrap items-end gap-4">
+        <div
+          role="group"
+          aria-label="Ballot type"
+          className="flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-900"
+        >
+          {(['speech', 'debate'] satisfies BallotKind[]).map((value) => (
+            <Button
+              key={value}
+              variant={kind === value ? 'primary' : 'text'}
+              size="md"
+              aria-pressed={kind === value}
+              onClick={() => setKind(value)}
+            >
+              {value === 'speech' ? 'Speech' : 'Debate'}
+            </Button>
+          ))}
+        </div>
+        <label className="flex w-full flex-col gap-1 text-xs font-semibold sm:w-64">
+          User
+          <Select value={userId} onChange={(event) => setUserId(event.target.value)}>
+            <option value="">All users</option>
+            {users.map((user) => (
+              <option key={user.id} value={user.id}>
+                {user.name || user.email || user.id}
+              </option>
+            ))}
+          </Select>
+        </label>
+      </div>
+      <Suspense fallback={<p role="status">Loading ballots…</p>}>
+        {kind === 'speech' ? (
+          <SpeechBallots role="admin" userId={userId} adminTable />
+        ) : (
+          <DebateBallots key={userId} userId={userId} />
+        )}
+      </Suspense>
     </>
   );
 }
 
-function Pagination({
-  page,
-  hasMore,
-  setPage,
-  label,
-}: {
-  page: number;
-  hasMore: boolean;
-  setPage: (page: number) => void;
-  label: string;
-}): React.JSX.Element | null {
-  if (page === 1 && !hasMore) return null;
-  return (
-    <nav aria-label={label} className="flex items-center justify-between gap-3 py-4">
-      <Button variant="neutral" size="sm" disabled={page === 1} onClick={() => setPage(page - 1)}>
-        Previous
-      </Button>
-      <span className="text-xs text-slate-500 dark:text-slate-400">Page {page}</span>
-      <Button variant="neutral" size="sm" disabled={!hasMore} onClick={() => setPage(page + 1)}>
-        Next
-      </Button>
-    </nav>
-  );
-}
-
-function Empty({ children }: { children: ReactNode }): React.JSX.Element {
-  return <p className="py-8 text-sm text-slate-500 dark:text-slate-400">{children}</p>;
-}
-
-function LoadMore({
-  hasMore,
-  query,
-}: {
-  hasMore: boolean;
-  query: { isLoadingMore: boolean; loadMore: () => void };
-}): React.JSX.Element | null {
-  if (!hasMore) return null;
-  return (
-    <div className="py-3">
-      {query.isLoadingMore ? (
-        <span role="status" className="text-sm text-slate-500 dark:text-slate-400">
-          Loading more…
-        </span>
-      ) : (
-        <Button variant="link" onClick={query.loadMore}>
-          Load more
-        </Button>
-      )}
-    </div>
-  );
-}
-
-function ByDebate({ onReady }: ViewProps): React.JSX.Element {
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [source] = useState(() =>
-    createCursorList({
-      load: listAdminBallotDebates,
-      key: (row) => row.debate.id,
-      refresh: { pageSize: ADMIN_SUMMARY_REFRESH_PAGE_SIZE, hasAfter: hasAdminBallotDebatesAfter },
-    }),
-  );
-  const query = useAdminBallotQuery(source.load, (collection, record, data, action) => {
-    if (collection === 'debates') return true;
-    if (collection === 'users')
-      return (
-        data?.items.some(({ debate }) =>
-          [...debate.affTeam, ...debate.negTeam, ...debate.judges].some(
-            (user) => user.id === record.id,
-          ),
-        ) === true
-      );
-    // An update can move a ballot off this page; events only carry the new debate.
-    return (
-      collection === 'ballots' &&
-      (action === 'update' ||
-        data?.items.some((row) => row.debate.id === record['debate']) === true)
-    );
-  });
-  return (
-    <QueryContent onReady={onReady} query={query} errorAfter>
-      {(data) => (
-        <>
-          {data.items.length === 0 && !data.hasMore && <Empty>No debates yet.</Empty>}
-          <DebateTable>
-            {data.items.map(({ debate }) => {
-              const isOpen = expanded === debate.id;
-              return (
-                <Fragment key={debate.id}>
-                  <DebateRow
-                    id={`debate-btn-${debate.id}`}
-                    debateId={debate.id}
-                    debate={debate}
-                    isExpanded={isOpen}
-                    onClick={() => setExpanded(isOpen ? null : debate.id)}
-                    ariaControls={`debate-panel-${debate.id}`}
-                  />
-                  {isOpen && (
-                    <tr>
-                      <td colSpan={4}>
-                        <div
-                          id={`debate-panel-${debate.id}`}
-                          role="region"
-                          aria-labelledby={`debate-btn-${debate.id}`}
-                          className="border-t border-slate-100 px-4 py-3 dark:border-slate-700"
-                        >
-                          <BallotDetails kind="debate" id={debate.id} />
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              );
-            })}
-          </DebateTable>
-          <LoadMore hasMore={data.hasMore} query={query} />
-        </>
-      )}
-    </QueryContent>
-  );
-}
-
-function ByStudent({ onReady }: ViewProps): React.JSX.Element {
-  const [expanded, setExpanded] = useState<string | null>(null);
-  const [source] = useState(() =>
-    createCursorList({
-      load: listAdminBallotStudents,
-      key: (row) => row.student.id,
-      refresh: { pageSize: ADMIN_SUMMARY_REFRESH_PAGE_SIZE, hasAfter: hasAdminBallotStudentsAfter },
-    }),
-  );
-  const query = useAdminBallotQuery(source.load, (collection) => collection !== 'debates');
-  return (
-    <QueryContent onReady={onReady} query={query} errorAfter>
-      {(data) => (
-        <>
-          {data.items.length === 0 && !data.hasMore && (
-            <Empty>No submitted debate ballots yet.</Empty>
-          )}
-          <ListTable
-            label="Ballots by student"
-            columns={[{ label: 'Student' }, { label: 'Debates' }]}
-          >
-            {data.items.map(({ student, debateCount }) => {
-              const isOpen = expanded === student.id;
-              return (
-                <Fragment key={student.id}>
-                  <tr
-                    className="cursor-pointer"
-                    onClick={() => setExpanded(isOpen ? null : student.id)}
-                  >
-                    <td>
-                      <button
-                        id={`student-btn-${student.id}`}
-                        className="flex min-h-11 w-full items-center gap-3 text-left font-semibold"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setExpanded(isOpen ? null : student.id);
-                        }}
-                        aria-expanded={isOpen}
-                        aria-controls={`student-panel-${student.id}`}
-                      >
-                        {student.name ? formatSpeakerName(student.name) : student.id}
-                      </button>
-                    </td>
-                    <td className="whitespace-nowrap text-xs">
-                      {debateCount} debate{debateCount === 1 ? '' : 's'}{' '}
-                      <span aria-hidden="true" className="ml-2">
-                        {isOpen ? '−' : '+'}
-                      </span>
-                    </td>
-                  </tr>
-                  {isOpen && (
-                    <tr>
-                      <td colSpan={2}>
-                        <div
-                          id={`student-panel-${student.id}`}
-                          role="region"
-                          aria-labelledby={`student-btn-${student.id}`}
-                        >
-                          <BallotDetails kind="student" id={student.id} />
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
-              );
-            })}
-          </ListTable>
-          <LoadMore hasMore={data.hasMore} query={query} />
-        </>
-      )}
-    </QueryContent>
-  );
-}
-
-function BallotDetails({
-  kind,
-  id,
-}: {
-  kind: 'debate' | 'student';
-  id: string;
-}): React.JSX.Element {
+function DebateBallots({ userId }: { userId: string }): React.JSX.Element {
   const [page, setPage] = useState(1);
-  return <DetailPage key={page} kind={kind} id={id} page={page} setPage={setPage} />;
-}
-
-function DetailPage({
-  kind,
-  id,
-  page,
-  setPage,
-}: {
-  kind: 'debate' | 'student';
-  id: string;
-  page: number;
-  setPage: (page: number) => void;
-}): React.JSX.Element {
-  const load = useCallback(() => listAdminBallotDetails({ kind, id }, page), [kind, id, page]);
-  const query = useAdminBallotQuery(load, (collection, record, data) => {
-    const ballots = data?.items ?? [];
-    if (collection === 'ballots')
-      return (
-        kind === 'student' || record['debate'] === id || ballots.some((b) => b.id === record.id)
-      );
-    if (collection === 'speaker_evals')
-      return (
-        (kind === 'student' && record['speaker'] === id) ||
-        ballots.some((b) => b.id === record['ballot'])
-      );
-    if (collection === 'debates')
-      return kind === 'debate' ? record.id === id : ballots.some((b) => b.debate?.id === record.id);
-    return ballots.some(
-      (b) => b.judge?.id === record.id || b.speakerEvals.some((ev) => ev.speaker?.id === record.id),
-    );
-  });
-  return (
-    <QueryContent query={query}>
-      {(data) => (
-        <>
-          {data.items.length === 0 && <Empty>No submitted debate ballots yet.</Empty>}
-          <div className="flex flex-col gap-5">
-            {data.items.map((ballot) =>
-              kind === 'debate' ? (
-                <BallotSummary key={ballot.id} ballot={ballot} />
-              ) : (
-                <div key={ballot.id}>
-                  <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                    {ballot.debate?.date ?? 'No debate'} {ballot.debate?.room} · Judge:{' '}
-                    {ballot.judge?.name ?? '—'}
-                  </p>
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                    {ballot.speakerEvals
-                      .filter((ev) => ev.speaker?.id === id)
-                      .map((ev) => (
-                        <StudentEvalCard key={ev.id} ev={ev} event={ballot.debate?.event} />
-                      ))}
-                  </div>
-                </div>
-              ),
-            )}
-          </div>
-          <Pagination
-            page={page}
-            hasMore={data.hasMore}
-            setPage={setPage}
-            label="Debate ballot pages"
-          />
-        </>
-      )}
-    </QueryContent>
-  );
-}
-
-interface StrandedBallotPayload {
-  id: string;
-  judgeName: string;
-  submittedAt: number;
-}
-
-function Stranded({ onReady }: ViewProps): React.JSX.Element {
-  const [page, setPage] = useState(1);
-  return <StrandedPage key={page} page={page} setPage={setPage} onReady={onReady} />;
-}
-
-function StrandedPage({
-  page,
-  setPage,
-  onReady,
-}: ViewProps & {
-  page: number;
-  setPage: (page: number) => void;
-}): React.JSX.Element {
-  const load = useCallback(() => listAdminBallotDetails({ kind: 'stranded' }, page), [page]);
-  const query = useAdminBallotQuery(
-    load,
-    (collection) => collection === 'ballots' || collection === 'users',
-  );
-  const { pendingDeletes, softDelete, undo } = useUndoDelete<StrandedBallotPayload>(
-    (payload) => softDeleteBallot(payload.id),
-    (payload) => {
-      void restoreBallot(payload.id);
+  const [expanded, setExpanded] = useState<string | null>(null);
+  const load = useCallback(() => listAdminBallots({ page, userId }), [page, userId]);
+  const query = useAdminBallotQuery(load, () => true);
+  const { pendingDeletes, softDelete, undo } = useUndoDelete<Ballot>(
+    (ballot) => softDeleteBallot(ballot.id),
+    (ballot) => {
+      void restoreBallot(ballot.id);
     },
   );
+  const { state, retry } = query;
+  if (state.status === 'loading') return <p role="status">Loading debate ballots…</p>;
   return (
-    <QueryContent onReady={onReady} query={query}>
-      {(data: ResultPage<Ballot>) => (
+    <>
+      {state.error && (
+        <div role="alert" className="my-3 text-sm text-red-600 dark:text-red-400">
+          <p>{state.error}</p>
+          <Button variant="text" onClick={retry}>
+            Try again
+          </Button>
+        </div>
+      )}
+      {state.status === 'ready' && (
         <>
-          {data.items.length === 0 && pendingDeletes.size === 0 && (
-            <Empty>No stranded debate ballots.</Empty>
+          {state.data.items.length === 0 && pendingDeletes.size === 0 && (
+            <p className="py-8 text-sm text-slate-500 dark:text-slate-400">
+              No debate ballots found.
+            </p>
           )}
           <ListTable
-            label="Stranded ballots"
-            columns={[{ label: 'Judge / Submitted' }, { label: 'Actions' }]}
+            label="Debate ballots"
+            className="sm:table-fixed"
+            columns={[
+              { label: 'Speakers / Debate', className: 'sm:w-[44%]' },
+              { label: 'Date / Room', className: 'hidden sm:table-cell sm:w-[20%]' },
+              { label: 'Judge', className: 'hidden sm:table-cell' },
+              { label: 'Actions', className: 'w-24 sm:w-28' },
+            ]}
           >
-            {[...pendingDeletes.values()].map((pending) => (
-              <tr key={pending.id}>
-                <td colSpan={2}>
-                  <span>Ballot deleted.</span>
-                  <Button variant="text" onClick={() => undo(pending.id)}>
+            {[...pendingDeletes.values()].map((ballot) => (
+              <tr key={ballot.id}>
+                <td colSpan={4}>
+                  <span>Ballot deleted.</span>{' '}
+                  <Button variant="text" onClick={() => undo(ballot.id)}>
                     Undo
                   </Button>
                 </td>
               </tr>
             ))}
-            {data.items
+            {state.data.items
               .filter((ballot) => !pendingDeletes.has(ballot.id))
-              .map((ballot) => (
-                <tr key={ballot.id}>
-                  <td>
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div className="text-sm text-slate-800 dark:text-slate-100">
-                        <JudgeSubmission
-                          name={ballot.judge?.name ?? 'Unknown judge'}
-                          submitted={ballot.submittedAt !== undefined}
-                        />
-                        <p className="text-xs text-slate-500 dark:text-slate-400">
-                          Submitted{' '}
-                          {ballot.submittedAt
-                            ? new Date(ballot.submittedAt).toLocaleDateString()
-                            : '—'}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td>
-                    <Button
-                      variant="danger"
-                      aria-label="Delete ballot"
-                      onClick={() =>
-                        void softDelete(ballot.id, {
-                          id: ballot.id,
-                          judgeName: ballot.judge?.name ?? 'Unknown judge',
-                          submittedAt: ballot.submittedAt ?? 0,
-                        })
-                      }
-                    >
-                      Delete
-                    </Button>
-                  </td>
-                </tr>
-              ))}
+              .map((ballot) => {
+                const isOpen = expanded === ballot.id;
+                const speakers = ballot.speakerEvals
+                  .map((ev) => ev.speaker?.name)
+                  .filter(Boolean)
+                  .join(' / ');
+                const date =
+                  ballot.debate?.date ||
+                  (ballot.submittedAt
+                    ? new Date(ballot.submittedAt).toLocaleDateString()
+                    : 'No date');
+                const judge = (
+                  <JudgeSubmission
+                    name={ballot.judge?.name ?? 'Unknown judge'}
+                    submitted={ballot.submittedAt !== undefined}
+                  />
+                );
+                return (
+                  <Fragment key={ballot.id}>
+                    <tr>
+                      <td>
+                        <button
+                          id={`ballot-btn-${ballot.id}`}
+                          className="min-h-11 w-full text-left"
+                          aria-expanded={isOpen}
+                          aria-controls={`ballot-panel-${ballot.id}`}
+                          onClick={() => setExpanded(isOpen ? null : ballot.id)}
+                        >
+                          <span className="block font-semibold">
+                            {speakers || 'Speakers not selected'}
+                          </span>
+                          <span className="block text-xs text-slate-500 dark:text-slate-400">
+                            {ballot.debate?.caseTitle || 'Untitled debate'}
+                          </span>
+                          <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400 sm:hidden">
+                            {date}
+                            {ballot.debate?.room && ` · ${ballot.debate.room}`}
+                          </span>
+                        </button>
+                        <span className="block text-xs sm:hidden">Judge: {judge}</span>
+                      </td>
+                      <td className="hidden text-xs sm:table-cell">
+                        <span className="block font-medium">{date}</span>
+                        <span>{ballot.debate?.room}</span>
+                      </td>
+                      <td className="hidden text-xs sm:table-cell">{judge}</td>
+                      <td>
+                        <Button
+                          variant="danger"
+                          className="min-h-11 whitespace-nowrap"
+                          aria-label="Delete ballot"
+                          onClick={() => void softDelete(ballot.id, ballot)}
+                        >
+                          Delete
+                        </Button>
+                      </td>
+                    </tr>
+                    {isOpen && (
+                      <tr>
+                        <td colSpan={4}>
+                          <div
+                            id={`ballot-panel-${ballot.id}`}
+                            role="region"
+                            aria-labelledby={`ballot-btn-${ballot.id}`}
+                            className="py-3"
+                          >
+                            <BallotSummary ballot={ballot} />
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
           </ListTable>
-          <Pagination
-            page={page}
-            hasMore={data.hasMore}
-            setPage={setPage}
-            label="Stranded ballot pages"
-          />
+          {(page > 1 || state.data.hasMore) && (
+            <nav
+              aria-label="Debate ballot pages"
+              className="flex items-center justify-between gap-3 py-4"
+            >
+              <Button
+                variant="neutral"
+                size="sm"
+                disabled={page === 1}
+                onClick={() => setPage(page - 1)}
+              >
+                Previous
+              </Button>
+              <span className="text-xs text-slate-500 dark:text-slate-400">Page {page}</span>
+              <Button
+                variant="neutral"
+                size="sm"
+                disabled={!state.data.hasMore}
+                onClick={() => setPage(page + 1)}
+              >
+                Next
+              </Button>
+            </nav>
+          )}
         </>
       )}
-    </QueryContent>
+    </>
   );
 }
 
@@ -595,48 +333,6 @@ function BallotSummary({ ballot }: { ballot: Ballot }): React.JSX.Element {
           </div>
         ))}
       </div>
-    </div>
-  );
-}
-
-function parsePosition(value: string | null | undefined): Position | undefined {
-  if (value === 'aff1' || value === 'aff2' || value === 'neg1' || value === 'neg2') {
-    return value;
-  }
-  return undefined;
-}
-
-function StudentEvalCard({
-  ev,
-  event = 'tp',
-}: {
-  ev: SpeakerEval;
-  event?: DebateEvent | undefined;
-}): React.JSX.Element {
-  const total = scoringTotal(ev);
-  const pos = parsePosition(ev.position);
-
-  return (
-    <div className="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 rounded-lg px-3 py-2 mb-2">
-      <div className="flex items-center justify-between mb-1.5">
-        <span className="text-xs text-slate-500 dark:text-slate-400">
-          {pos ? (event === 'ld' ? 'Debater' : positionLabel(event, pos)) : ev.position}
-          {ev.rank != null && (
-            <span className="ml-1.5 text-slate-400 dark:text-slate-500"> · #{ev.rank}</span>
-          )}
-        </span>
-        {total > 0 && (
-          <span className="text-xs font-bold text-nf-blue dark:text-nf-blue-d">{total}</span>
-        )}
-      </div>
-      <div className="flex flex-col gap-0.5">
-        <ScoringRows scores={ev} />
-      </div>
-      {ev.notes && (
-        <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 whitespace-pre-wrap">
-          {ev.notes}
-        </p>
-      )}
     </div>
   );
 }

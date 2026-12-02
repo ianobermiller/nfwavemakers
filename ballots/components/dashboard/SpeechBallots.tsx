@@ -11,25 +11,35 @@ import { Muted } from '../ui/Muted.tsx';
 export function SpeechBallots({
   role,
   judgeId,
+  userId = '',
+  adminTable = false,
 }: {
   role: Role;
+  userId?: string;
+  adminTable?: boolean;
   judgeId?: string | undefined;
 }): React.JSX.Element {
   const live = useSpeechBallots(judgeId);
-  const ballots = live.read();
+  const ballots = live
+    .read()
+    .filter((ballot) => !userId || ballot.judge === userId || ballot.speakers.includes(userId));
   return (
     <section aria-label="Speech Ballots" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Heading>Speech Ballots</Heading>
-        <Button size="md" onClick={() => navigate('speech/new')}>
-          Judge a speech
-        </Button>
-      </div>
+      {!adminTable && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Heading>Speech Ballots</Heading>
+          <Button size="md" onClick={() => navigate('speech/new')}>
+            Judge a speech
+          </Button>
+        </div>
+      )}
       {ballots.length === 0 && (
         <Muted>
-          {role === 'student'
-            ? 'Give a peer feedback with a speech ballot. Ballots you write and feedback you receive will appear here.'
-            : 'Open a blank speech ballot for any speech. No admin setup needed.'}
+          {adminTable
+            ? 'No speech ballots found.'
+            : role === 'student'
+              ? 'Give a peer feedback with a speech ballot. Ballots you write and feedback you receive will appear here.'
+              : 'Open a blank speech ballot for any speech. No admin setup needed.'}
         </Muted>
       )}
       {ballots.length > 0 && (

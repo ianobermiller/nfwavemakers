@@ -82,21 +82,6 @@ export interface CursorPage<T, C> extends ResultPage<T> {
 
 export type DebateBallotCursor = Pick<Debate, 'date' | 'id'>;
 
-export interface StudentBallotCursor {
-  name: string;
-  id: string;
-}
-
-export interface DebateBallotSummary {
-  debate: Debate;
-  ballotCount: number;
-}
-
-export interface StudentBallotSummary {
-  student: User;
-  debateCount: number;
-}
-
 export interface LessonMetadata {
   id: string;
   year: number;

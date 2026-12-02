@@ -182,7 +182,7 @@ test('cold admin and lesson routes load their own screens and retain titles', as
   await signIn(page, 'ADMIN');
   for (const [path, title] of [
     ['/admin', 'Manage Debates'],
-    ['/admin-ballots', 'All Debate Ballots'],
+    ['/admin-ballots', 'All Ballots'],
     ['/admin-users', 'Manage Users'],
     ['/lessons', 'Lessons'],
     ['/lessons/2026/1', 'Lesson 1: Finding Your Voice'],

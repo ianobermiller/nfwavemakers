@@ -14,9 +14,6 @@ import type {
   CursorRange,
   CursorPage,
   DebateBallotCursor,
-  StudentBallotCursor,
-  DebateBallotSummary,
-  StudentBallotSummary,
   User,
 } from './model.ts';
 import { fetchBallotRelations, orEqualFilter } from '../lib/ballotHydrate.ts';
@@ -567,6 +564,12 @@ interface OpenDebateRecord extends RecordModel {
   expand?: { debate?: DebateRecord };
 }
 
+interface DebateSummaryRecord extends RecordModel {
+  date: string;
+  ballot_count: number;
+  expand?: { debate?: DebateRecord };
+}
+
 export async function listAdminDebates({
   after,
   through,
@@ -809,14 +812,6 @@ function debateSummaryFilter({ after, through }: CursorRange<DebateBallotCursor>
   return filters.join(' && ');
 }
 
-function studentSummaryFilter({ after, through }: CursorRange<StudentBallotCursor>): string {
-  const filters = [];
-  if (after) filters.push(pb.filter('(name > {:name} || (name = {:name} && id > {:id}))', after));
-  if (through)
-    filters.push(pb.filter('(name < {:name} || (name = {:name} && id <= {:id}))', through));
-  return filters.join(' && ');
-}
-
 async function summaryExists(collection: string, filter: string): Promise<boolean> {
   const result = await pb.collection(collection).getList(1, 1, {
     filter,
@@ -833,109 +828,26 @@ export async function hasAdminDebatesAfter(after: DebateBallotCursor): Promise<b
   );
 }
 
-export async function hasAdminBallotDebatesAfter(after: DebateBallotCursor): Promise<boolean> {
-  return await summaryExists('admin_ballot_debates', debateSummaryFilter({ after, through: null }));
-}
-
-export async function hasAdminBallotStudentsAfter(after: StudentBallotCursor): Promise<boolean> {
-  return await summaryExists(
-    'admin_ballot_students',
-    studentSummaryFilter({ after, through: null }),
-  );
-}
-
-interface DebateSummaryRecord extends RecordModel {
-  date: string;
-  ballot_count: number;
-  expand?: { debate?: DebateRecord };
-}
-
-interface StudentSummaryRecord extends RecordModel {
-  name: string;
-  debate_count: number;
-  expand?: { student?: UserRecord };
-}
-
-export async function listAdminBallotDebates({
-  after,
-  through,
-  pageSize = ADMIN_BALLOT_PAGE_SIZE,
-}: CursorRange<DebateBallotCursor>): Promise<CursorPage<DebateBallotSummary, DebateBallotCursor>> {
-  const result = await pb
-    .collection<DebateSummaryRecord>('admin_ballot_debates')
-    .getList(1, pageSize + 1, {
-      filter: debateSummaryFilter({ after, through }),
-      expand: summaryDebateExpand,
-      sort: '-date,-id',
-      skipTotal: true,
-    });
-  const records = result.items.slice(0, pageSize);
-  const last = records.at(-1);
-  return {
-    items: records.flatMap((record) =>
-      record.expand?.debate
-        ? [{ debate: mapDebate(record.expand.debate), ballotCount: record.ballot_count }]
-        : [],
-    ),
-    cursor: last ? { date: last.date, id: last.id } : null,
-    hasMore: result.items.length > pageSize,
-  };
-}
-
-export async function listAdminBallotStudents({
-  after,
-  through,
-  pageSize = ADMIN_BALLOT_PAGE_SIZE,
-}: CursorRange<StudentBallotCursor>): Promise<
-  CursorPage<StudentBallotSummary, StudentBallotCursor>
-> {
-  const result = await pb
-    .collection<StudentSummaryRecord>('admin_ballot_students')
-    .getList(1, pageSize + 1, {
-      filter: studentSummaryFilter({ after, through }),
-      expand: 'student',
-      sort: 'name,id',
-      skipTotal: true,
-    });
-  const records = result.items.slice(0, pageSize);
-  const last = records.at(-1);
-  return {
-    items: records.flatMap((record) =>
-      record.expand?.student
-        ? [{ student: mapUser(record.expand.student), debateCount: record.debate_count }]
-        : [],
-    ),
-    cursor: last ? { name: last.name, id: last.id } : null,
-    hasMore: result.items.length > pageSize,
-  };
-}
-
-type AdminBallotScope =
-  | { kind: 'debate'; id: string }
-  | { kind: 'student'; id: string }
-  | { kind: 'stranded' };
-
-export async function listAdminBallotDetails(
-  scope: AdminBallotScope,
-  page: number,
-): Promise<ResultPage<Ballot>> {
-  const scopeFilter =
-    scope.kind === 'debate'
-      ? pb.filter('debate = {:id}', { id: scope.id })
-      : scope.kind === 'student'
-        ? pb.filter('speaker_evals_via_ballot.speaker ?= {:id}', { id: scope.id })
-        : 'debate = ""';
+export async function listAdminBallots({
+  page,
+  userId,
+}: {
+  page: number;
+  userId: string;
+}): Promise<ResultPage<Ballot>> {
+  const userFilter = userId
+    ? pb.filter('(judge = {:userId} || speaker_evals_via_ballot.speaker ?= {:userId})', { userId })
+    : '';
   const result = await pb
     .collection<BallotRecord>(collections.ballots)
     .getList(page, ADMIN_BALLOT_PAGE_SIZE, {
-      filter: activeFilter(`submitted_at != "" && ${scopeFilter}`),
+      filter: activeFilter(userFilter),
       expand: 'judge',
       sort: '-submitted_at,-id',
-      skipTotal: true,
     });
   return {
-    items: await hydrateBallotRecords(result.items, scope.kind !== 'stranded'),
-    hasMore: result.items.length === ADMIN_BALLOT_PAGE_SIZE,
+    items: await hydrateBallotRecords(result.items, true),
+    hasMore: page < result.totalPages,
   };
 }
 

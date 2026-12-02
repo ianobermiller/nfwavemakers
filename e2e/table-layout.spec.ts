@@ -183,60 +183,20 @@ test(
       await expect(page.getByRole('menuitem', { name: 'Edit', exact: true })).toBeVisible();
       await page.keyboard.press('Escape');
       await page.goto('/admin-ballots');
-      await expect(page.locator('[id^="debate-btn-"]').first()).toBeVisible();
       const speechTable = page.getByRole('table', { name: 'Speech ballots', exact: true });
-      const debateTable = page.getByRole('table', { name: 'Debates and ballots', exact: true });
-      await expect(debateTable).not.toContainText('Team Policy');
-      const expectAlignedColumns = async () => {
-        const debateDate = await debateTable
-          .getByRole('columnheader', { name: 'Date / Room', exact: true })
-          .boundingBox();
-        const speechDate = await speechTable
-          .getByRole('columnheader', { name: 'Date', exact: true })
-          .boundingBox();
-        const debateJudge = await debateTable
-          .getByRole('columnheader', { name: 'Judges', exact: true })
-          .boundingBox();
-        const speechJudge = await speechTable
-          .getByRole('columnheader', { name: 'Judge', exact: true })
-          .boundingBox();
-        expect(speechDate?.x).toBe(debateDate?.x);
-        expect(speechJudge?.x).toBe(debateJudge?.x);
-      };
-      if (!info.project.use.isMobile) await expectAlignedColumns();
-      await shot('ballots');
-      if (!info.project.use.isMobile) {
-        const viewport = page.viewportSize();
-        await page.setViewportSize({ width: 640, height: 900 });
-        await expectAlignedColumns();
-        await expect(
-          speechTable.getByRole('img', { name: 'Bob Judge: Submitted', exact: true }),
-        ).toBeVisible();
-        await shot('ballots-tablet');
-        if (viewport) await page.setViewportSize(viewport);
-      }
-
-      const row = page.locator(`#debate-btn-${process.env['E2E_DEBATE_ID']}`);
-      const loadMore = page.getByRole('button', { name: 'Load more', exact: true });
-      while (!(await row.count()) && (await loadMore.isVisible())) await loadMore.click();
+      await expect(speechTable).toBeVisible();
+      await shot('speech-ballots');
+      await page.getByRole('button', { name: 'Debate', exact: true }).click();
+      const debateTable = page.getByRole('table', { name: 'Debate ballots', exact: true });
+      await expect(debateTable).toBeVisible();
+      await expect(page.getByRole('table')).toHaveCount(1);
+      await shot('debate-ballots');
+      const row = page.locator('[id^="ballot-btn-"]').first();
       await row.focus();
       await page.keyboard.press('Enter');
       await expect(row).toHaveAttribute('aria-expanded', 'true');
-      await expect(
-        page.locator(`[id="debate-panel-${process.env['E2E_DEBATE_ID']}"]`),
-      ).toBeVisible();
+      await expect(page.locator('[id^="ballot-panel-"]')).toBeVisible();
       await shot('ballots-expanded');
-      await page.getByRole('button', { name: 'By Student', exact: true }).click();
-      await expect(page.locator('[id^="student-btn-"]').first()).toBeVisible();
-      await shot('ballots-by-student');
-      await page.locator('[id^="student-btn-"]').first().click();
-      await expect(page.locator('[id^="student-panel-"]')).toBeVisible();
-      await shot('student-expanded');
-      await page.getByRole('button', { name: 'Stranded', exact: true }).click();
-      await expect(page.getByRole('table', { name: 'Stranded ballots' })).toContainText(
-        'Bob Judge',
-      );
-      await shot('stranded');
 
       await page.goto('/admin-users');
       await page.getByRole('radio', { name: 'Students', exact: true }).click();
