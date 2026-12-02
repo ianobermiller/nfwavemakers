@@ -2,7 +2,7 @@ import { useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import { navigate } from '@/hooks/useHashRoute.ts';
 import type { Debate } from '../data/model.ts';
-import { DebateCard } from './DebateCard.tsx';
+import { DebateRow } from './DebateRow.tsx';
 import { UndoNotice } from './ui/UndoNotice.tsx';
 
 export interface DebateDeletePayload {
@@ -23,7 +23,7 @@ export function AdminDebateItem({
   ballotCount?: number;
 }): React.JSX.Element {
   return (
-    <DebateCard
+    <DebateRow
       id={`manage-debate-${debateId}`}
       debateId={debateId}
       debate={debate}
@@ -55,7 +55,7 @@ function DebateActionsMenu({
         <button
           aria-haspopup="menu"
           aria-label="Debate actions"
-          className="shrink-0 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 enabled:hover:bg-slate-100 enabled:dark:hover:bg-slate-700 enabled:hover:text-slate-800 enabled:dark:hover:text-slate-100"
+          className="min-h-11 min-w-11 shrink-0 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 enabled:hover:bg-slate-100 enabled:dark:hover:bg-slate-700 enabled:hover:text-slate-800 enabled:dark:hover:text-slate-100"
           type="button"
         >
           <KebabIcon />
@@ -107,7 +107,13 @@ export function UndoDebateRow({
     payload.ballotCount > 0
       ? ` and ${payload.ballotCount} ballot${payload.ballotCount !== 1 ? 's' : ''}`
       : '';
-  return <UndoNotice onUndo={onUndo}>Debate{ballotNote} deleted.</UndoNotice>;
+  return (
+    <tr>
+      <td colSpan={5}>
+        <UndoNotice onUndo={onUndo}>Debate{ballotNote} deleted.</UndoNotice>
+      </td>
+    </tr>
+  );
 }
 
 function KebabIcon(): React.JSX.Element {

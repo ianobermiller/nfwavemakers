@@ -88,7 +88,9 @@ test('admin summaries paginate without fetching feedback until expanded', async 
     const cards = page.locator('[id^="debate-btn-"]');
     await expect(cards).toHaveCount(20);
     await expect(
-      page.getByRole('button', { name: new RegExp(`Summary ${suffix} 22`) }),
+      page
+        .getByRole('row')
+        .filter({ has: page.getByRole('button', { name: new RegExp(`Summary ${suffix} 22`) }) }),
     ).toContainText('1 ballot');
     expect(detailRequests).toHaveLength(0);
     await expect(page.getByText(`Private feedback ${suffix} 22`)).toHaveCount(0);
@@ -150,9 +152,9 @@ test('admin summaries paginate without fetching feedback until expanded', async 
 
     // Moving a ballot away must refresh the old debate count too.
     await pb.collection('ballots').update(ballots[22] ?? '', { debate: '' });
-    await expect(first).toContainText('0 ballots');
+    await expect(page.getByRole('row').filter({ has: first })).toContainText('0 ballots');
     await pb.collection('ballots').update(ballots[22] ?? '', { debate: debates[22] });
-    await expect(first).toContainText('1 ballot');
+    await expect(page.getByRole('row').filter({ has: first })).toContainText('1 ballot');
 
     // A collapsed page must not fetch feedback when another ballot is created.
     const admin = await pb.collection('users').getFirstListItem('email = "admin@example.com"');
@@ -165,10 +167,10 @@ test('admin summaries paginate without fetching feedback until expanded', async 
     await pb
       .collection('ballots')
       .update(ballots[22] ?? '', { deleted_at: new Date().toISOString() });
-    await expect(first).toContainText('0 ballots');
+    await expect(page.getByRole('row').filter({ has: first })).toContainText('0 ballots');
     expect(detailRequests).toHaveLength(0);
     await pb.collection('ballots').update(ballots[22] ?? '', { deleted_at: '' });
-    await expect(first).toContainText('1 ballot');
+    await expect(page.getByRole('row').filter({ has: first })).toContainText('1 ballot');
 
     await page.getByRole('button', { name: 'By Student', exact: true }).click();
     const studentCards = page.locator('[id^="student-btn-"]');
@@ -432,7 +434,7 @@ test('expanded feedback paginates and stranded ballot deletion can be undone', a
     await signIn(page);
 
     const row = page.locator(`#debate-btn-${debate.id}`);
-    await expect(row).toContainText('21 ballots');
+    await expect(page.getByRole('row').filter({ has: row })).toContainText('21 ballots');
     await row.click();
     await expect(page.getByText(`Decision ${suffix} 20`, { exact: true })).toBeVisible();
     await expect(page.getByText(`Decision ${suffix} 0`, { exact: true })).toHaveCount(0);

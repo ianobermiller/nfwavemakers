@@ -1,3 +1,4 @@
+import { DebateTable } from './ui/ListTable.tsx';
 import { useState } from 'react';
 import {
   listActiveBallotIdsForDebate,
@@ -101,7 +102,7 @@ export function AdminDebates(): React.JSX.Element {
             No debates yet.
           </p>
         )}
-      <div className="flex flex-col gap-3">
+      <DebateTable>
         {pendingList.map((pd) => (
           <UndoDebateRow key={pd.id} payload={pd} onUndo={() => undo(pd.id)} />
         ))}
@@ -116,7 +117,7 @@ export function AdminDebates(): React.JSX.Element {
               onDelete={() => void handleDelete(d.id)}
             />
           ))}
-      </div>
+      </DebateTable>
       {query.state.status === 'ready' && query.state.data.hasMore && (
         <div className="py-3">
           {query.isLoadingMore ? (

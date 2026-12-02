@@ -2,8 +2,8 @@ import { navigate } from '@/hooks/useHashRoute.ts';
 import { useSpeechBallots } from '../../hooks/data.ts';
 import { SPEECH_EVENTS } from '../../lib/speech.ts';
 import type { Role } from '../../types.ts';
-import { Card } from '../ui/Card.tsx';
-import { BallotCardDetails, BallotStatus, SpeakerAvatars } from '../BallotCardDetails.tsx';
+import { ListTable } from '../ui/ListTable.tsx';
+import { BallotStatus } from '../BallotStatus.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Heading } from '../ui/Heading.tsx';
 import { Muted } from '../ui/Muted.tsx';
@@ -32,33 +32,48 @@ export function SpeechBallots({
             : 'Open a blank speech ballot for any speech. No admin setup needed.'}
         </Muted>
       )}
-      {ballots.map((ballot) => (
-        <Card
-          key={ballot.id}
-          as="button"
-          interactive
-          padding="sm"
-          className="flex w-full px-5 py-4"
-          onClick={() => navigate(`speech/${ballot.id}`)}
+      {ballots.length > 0 && (
+        <ListTable
+          label="Speech ballots"
+          columns={[
+            { label: 'Speech / Speaker' },
+            { label: 'Date / Judge', className: 'hidden sm:table-cell' },
+            { label: 'Status' },
+          ]}
         >
-          <BallotCardDetails
-            date={ballot.date || 'No date'}
-            event={ballot.event ? SPEECH_EVENTS[ballot.event].label : 'Event not selected'}
-            badge={<BallotStatus submitted={Boolean(ballot.submitted_at)} />}
-            participants={
-              <>
-                <SpeakerAvatars members={ballot.expand?.speakers ?? []} />
-                <span className="min-w-0 break-words">
-                  {ballot.expand?.speakers?.map((speaker) => speaker.name).join(' & ') ||
-                    'Student not selected'}
+          {ballots.map((ballot) => (
+            <tr key={ballot.id}>
+              <td>
+                <button
+                  className="min-h-11 w-full text-left"
+                  onClick={() => navigate(`speech/${ballot.id}`)}
+                >
+                  <span className="block text-xs text-slate-500 dark:text-slate-400">
+                    {ballot.event ? SPEECH_EVENTS[ballot.event].label : 'Event not selected'}
+                  </span>
+                  <span className="block font-semibold">{ballot.title || 'Untitled speech'}</span>
+                  <span className="block text-xs">
+                    {ballot.expand?.speakers?.map((speaker) => speaker.name).join(' & ') ||
+                      'Student not selected'}
+                  </span>
+                  <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400 sm:hidden">
+                    {ballot.date || 'No date'} · Judge: {ballot.expand?.judge?.name ?? '—'}
+                  </span>
+                </button>
+              </td>
+              <td className="hidden text-xs sm:table-cell">
+                <span className="block">{ballot.date || 'No date'}</span>
+                <span className="text-slate-500 dark:text-slate-400">
+                  {ballot.expand?.judge?.name ?? '—'}
                 </span>
-              </>
-            }
-            title={ballot.title || 'Untitled speech'}
-            judgeNames={[ballot.expand?.judge?.name ?? '—']}
-          />
-        </Card>
-      ))}
+              </td>
+              <td>
+                <BallotStatus submitted={Boolean(ballot.submitted_at)} />
+              </td>
+            </tr>
+          ))}
+        </ListTable>
+      )}
     </section>
   );
 }

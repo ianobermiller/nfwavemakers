@@ -98,3 +98,14 @@
     }
   }
 }
+
+/* Shared list tables keep secondary fields with the primary label on small screens. */
+.list-table th, .list-table td { padding: 0.875rem 1rem; vertical-align: top; }
+.list-table th { font-weight: 600; }
+.list-table td { overflow-wrap: anywhere; }
+.list-table tbody > tr:hover { background: light-dark(#f8fafc, #33415540); }
+.list-table button { cursor: pointer; }
+.list-table button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 3px; border-radius: 3px; }
+@media (max-width: 639px) {
+  .list-table th, .list-table td { padding: 0.75rem 0.625rem; }
+}

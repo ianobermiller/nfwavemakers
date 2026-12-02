@@ -1,10 +1,11 @@
+import { DebateTable } from '../ui/ListTable.tsx';
 import type { Role } from '../../types.ts';
 import { listActiveBallotIdsForDebate, restoreDebate, softDeleteDebate } from '../../data/api.ts';
 import { useUpcomingDebates } from '../../hooks/data.ts';
 import { useUndoDelete } from '../../hooks/useUndoDelete.ts';
 import { formatLocalYmd } from '../../lib/dates.ts';
 import { AdminDebateItem, type DebateDeletePayload, UndoDebateRow } from '../AdminDebateItem.tsx';
-import { DebateCard } from '../DebateCard.tsx';
+import { DebateRow } from '../DebateRow.tsx';
 import { Heading } from '../ui/Heading.tsx';
 
 export function UpcomingDebates({ role }: { role: Role }): React.JSX.Element {
@@ -37,7 +38,7 @@ export function UpcomingDebates({ role }: { role: Role }): React.JSX.Element {
   return (
     <section>
       <Heading>Upcoming Debates</Heading>
-      <div className="flex flex-col gap-3">
+      <DebateTable status={false} actions={isAdmin}>
         {pendingList.map((pd) => (
           <UndoDebateRow key={pd.id} payload={pd} onUndo={() => undo(pd.id)} />
         ))}
@@ -50,10 +51,10 @@ export function UpcomingDebates({ role }: { role: Role }): React.JSX.Element {
               onDelete={() => void handleDelete(d.id)}
             />
           ) : (
-            <DebateCard key={d.id} debateId={d.id} debate={d} />
+            <DebateRow key={d.id} debateId={d.id} debate={d} />
           ),
         )}
-      </div>
+      </DebateTable>
     </section>
   );
 }

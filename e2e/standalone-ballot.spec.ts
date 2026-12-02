@@ -142,10 +142,10 @@ test(
       await expect(submittedCard).toContainText('Judge: Fallback Parent');
       await expect(submittedCard).toContainText('Affirmative wins');
       for (const name of [affName, negName, affPartner, negPartner]) {
-        await expect(submittedCard.getByLabel(name, { exact: true })).toBeVisible();
+        await expect(submittedCard.getByTitle(name, { exact: false })).toBeVisible();
       }
       await page.reload();
-      await expect(submittedCard.getByLabel(affPartner, { exact: true })).toBeVisible();
+      await expect(submittedCard.getByTitle(affPartner, { exact: false })).toBeVisible();
       await shot('submitted');
       await page.locator(`[id="history-ballot-${ballot.id}"]`).click();
       await expect(page.getByText('Standalone feedback survives reload.')).toBeVisible();

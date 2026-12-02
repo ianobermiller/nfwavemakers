@@ -1,8 +1,9 @@
+import { DebateTable } from '../ui/ListTable.tsx';
 import { useOpenAssignedDebates } from '../../hooks/data.ts';
 import { useSubmittedHistory } from '../../hooks/useDashboardHistory.ts';
 import { HistoryControls } from './HistoryControls.tsx';
 import { navigate } from '@/hooks/useHashRoute.ts';
-import { DebateCard, SubmittedBallotCard } from '../DebateCard.tsx';
+import { DebateRow, SubmittedBallotRow } from '../DebateRow.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Muted } from '../ui/Muted.tsx';
 import { Heading } from '../ui/Heading.tsx';
@@ -17,9 +18,9 @@ export function ParentDashboard(): React.JSX.Element {
     <div className="flex flex-col gap-6">
       <section>
         <Heading>Upcoming Debates</Heading>
-        <div className="flex flex-col gap-3">
+        <DebateTable status={false} actions={false}>
           {openDebates.map((d) => (
-            <DebateCard
+            <DebateRow
               key={d.id}
               id={`assigned-debate-${d.id}`}
               debateId={d.id}
@@ -27,7 +28,7 @@ export function ParentDashboard(): React.JSX.Element {
               onClick={() => navigate(`judge/${d.id}`)}
             />
           ))}
-        </div>
+        </DebateTable>
         {openDebates.length === 0 && (
           <Muted>No debates assigned. A club admin will assign you when a round is ready.</Muted>
         )}
@@ -53,15 +54,15 @@ export function ParentDashboard(): React.JSX.Element {
         {history.state.status === 'ready' &&
           submittedBallots.length === 0 &&
           !history.state.data.hasMore && <Muted>No submitted debate ballots yet.</Muted>}
-        <div className="flex flex-col gap-3">
+        <DebateTable actions={false}>
           {submittedBallots.map((ballot) => (
-            <SubmittedBallotCard
+            <SubmittedBallotRow
               key={ballot.id}
               ballot={ballot}
               onClick={() => navigate(`ballot/${ballot.id}`)}
             />
           ))}
-        </div>
+        </DebateTable>
         <HistoryControls query={history} />
       </section>
     </div>

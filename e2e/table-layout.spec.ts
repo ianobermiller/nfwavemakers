@@ -1,0 +1,168 @@
+import { test, expect } from '@playwright/test';
+import PocketBase from 'pocketbase';
+
+test('list tables fit the viewport and retain expandable ballot details', async ({
+  page,
+}, info) => {
+  const pb = new PocketBase(process.env['POCKETBASE_TEST_URL']);
+  pb.autoCancellation(false);
+  await pb
+    .collection('_superusers')
+    .authWithPassword(
+      process.env['PB_SUPERUSER_EMAIL'] ?? '',
+      process.env['PB_SUPERUSER_PASSWORD'] ?? '',
+    );
+  const suffix = crypto.randomUUID().slice(0, 6);
+  const people = [];
+  const debates = [];
+  const speechIds: string[] = [];
+  for (const name of ['Maya Chen', 'Oliver Brooks', 'Sofia Martinez', 'Ethan Williams']) {
+    people.push(
+      await pb.collection('users').create({
+        name,
+        email: `${name.toLowerCase().replace(' ', '.')}.${suffix}@example.com`,
+        password: 'table-preview-password',
+        passwordConfirm: 'table-preview-password',
+        role: 'student',
+        approved: true,
+        verified: true,
+        category: 'tp',
+      }),
+    );
+  }
+  const judge = await pb.collection('users').getFirstListItem('email="judge@example.com"');
+  const student = await pb.collection('users').getFirstListItem('email="student@example.com"');
+  const speech = await pb.collection('speech_ballots').create({
+    judge: judge.id,
+    speakers: [student.id],
+    title: 'The power of a good question',
+    event: 'open',
+    date: '2026-12-01',
+    duration: '6:20',
+    notes: 'Clear and engaging.',
+    content: 4,
+    organization: 4,
+    characterization: 4,
+    blocking: 4,
+    impact: 4,
+    submitted_at: '2026-12-01 12:00:00.000Z',
+  });
+  speechIds.push(speech.id);
+  const stranded = await pb
+    .collection('ballots')
+    .create({ judge: judge.id, debate: '', submitted_at: '2026-12-01 12:00:00.000Z' });
+  try {
+    for (const [index, title] of [
+      'Privacy and public safety',
+      'The future of renewable energy',
+      'Federal education policy',
+    ].entries()) {
+      debates.push(
+        await pb.collection('debates').create({
+          date: `2030-12-0${3 - index}`,
+          room: `Room ${index + 1}`,
+          event: 'tp',
+          resolution: title,
+          aff_team: people.slice(0, 2).map((p) => p.id),
+          neg_team: people.slice(2).map((p) => p.id),
+          judges: [judge.id],
+        }),
+      );
+    }
+    await page.goto('/admin');
+    await page.getByRole('button', { name: 'Use a password' }).click();
+    await page.locator('#email').fill(process.env['E2E_ADMIN_EMAIL'] ?? '');
+    await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
+    await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+    await page.locator('#email').waitFor({ state: 'hidden' });
+    if (await page.getByRole('button', { name: 'Not now', exact: true }).isVisible())
+      await page.getByRole('button', { name: 'Not now', exact: true }).click();
+    const shot = async (name: string) => {
+      await expect(page.getByRole('table').first()).toBeVisible();
+      await expect(page.getByRole('status')).toHaveCount(0);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+      for (const table of await page.getByRole('table').all()) {
+        const bounds = await table.boundingBox();
+        expect(bounds?.x).toBeGreaterThanOrEqual(0);
+        expect((bounds?.x ?? 0) + (bounds?.width ?? 0)).toBeLessThanOrEqual(
+          page.viewportSize()?.width ?? 0,
+        );
+      }
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.screenshot({
+        path: `/tmp/nfw-ada2-${info.project.name}-${name}.png`,
+        fullPage: true,
+        scale: 'css',
+        animations: 'disabled',
+      });
+    };
+    await page.goto('/admin');
+    await expect(page.locator('[id^="manage-debate-"]').first()).toBeVisible();
+    await shot('debates');
+    const aff = page.getByTitle('Maya Chen / Oliver Brooks', { exact: true }).first();
+    const neg = page.getByTitle('Sofia Martinez / Ethan Williams', { exact: true }).first();
+    expect((await aff.boundingBox())?.y).toBe((await neg.boundingBox())?.y);
+
+    await page
+      .locator('[id^="manage-debate-"]')
+      .first()
+      .getByRole('button', { name: 'Debate actions' })
+      .click();
+    await expect(page.getByRole('menuitem', { name: 'Edit', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.goto('/admin-ballots');
+    await expect(page.locator('[id^="debate-btn-"]').first()).toBeVisible();
+    await shot('ballots');
+    const row = page.locator(`#debate-btn-${process.env['E2E_DEBATE_ID']}`);
+    await row.focus();
+    await page.keyboard.press('Enter');
+    await expect(row).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator(`[id="debate-panel-${process.env['E2E_DEBATE_ID']}"]`)).toBeVisible();
+    await shot('ballots-expanded');
+    await page.getByRole('button', { name: 'By Student', exact: true }).click();
+    await expect(page.locator('[id^="student-btn-"]').first()).toBeVisible();
+    await shot('ballots-by-student');
+    await page.locator('[id^="student-btn-"]').first().click();
+    await expect(page.locator('[id^="student-panel-"]')).toBeVisible();
+    await shot('student-expanded');
+    await page.getByRole('button', { name: 'Stranded', exact: true }).click();
+    await expect(page.getByRole('table', { name: 'Stranded ballots' })).toContainText('Bob Judge');
+    await shot('stranded');
+
+    await page.goto('/admin-users');
+    await page.getByRole('radio', { name: 'Students', exact: true }).click();
+    await expect(page.getByRole('table', { name: 'Users', exact: true })).toContainText(
+      'Maya Chen',
+    );
+    await shot('users');
+    if (info.project.use.isMobile) {
+      const viewport = page.viewportSize();
+      await page.setViewportSize({ width: 320, height: 800 });
+      await shot('users-320');
+      if (viewport) await page.setViewportSize(viewport);
+    }
+    for (const [email, name] of [
+      [process.env['E2E_JUDGE_EMAIL'] ?? '', 'judge-dashboard'],
+      [process.env['E2E_STUDENT_EMAIL'] ?? '', 'student-dashboard'],
+    ]) {
+      await page.evaluate(() => localStorage.clear());
+      await page.goto('/dashboard');
+      await page.getByRole('button', { name: 'Use a password' }).click();
+      await page.locator('#email').fill(email ?? '');
+      await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
+      await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+      await page.locator('#email').waitFor({ state: 'hidden' });
+      if (await page.getByRole('button', { name: 'Not now', exact: true }).isVisible())
+        await page.getByRole('button', { name: 'Not now', exact: true }).click();
+      await expect(page.getByRole('table').first()).toBeVisible();
+      await shot(name ?? 'dashboard');
+    }
+  } finally {
+    await pb.collection('ballots').delete(stranded.id);
+    for (const id of speechIds) await pb.collection('speech_ballots').delete(id);
+    for (const debate of debates) await pb.collection('debates').delete(debate.id);
+    for (const person of people) await pb.collection('users').delete(person.id);
+  }
+});

@@ -1,4 +1,5 @@
-import { Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { DebateTable, ListTable } from './ui/ListTable.tsx';
+import { Fragment, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { cn } from 'cnfast';
 import {
   listAdminBallotDebates,
@@ -19,7 +20,7 @@ import { ScoringRows } from './ScoringRows.tsx';
 import { positionLabel, positionsForEvent, type DebateEvent, type Position } from '../types.ts';
 import { formatSpeakerName, scoringTotal } from '../utils/format.ts';
 import { Avatar } from './Avatar.tsx';
-import { DebateCard } from './DebateCard.tsx';
+import { DebateRow } from './DebateRow.tsx';
 import { SpeakerNotes } from './SpeakerNotes.tsx';
 import { Button } from './ui/Button.tsx';
 
@@ -203,15 +204,12 @@ function ByDebate({ onReady }: ViewProps): React.JSX.Element {
       {(data) => (
         <>
           {data.items.length === 0 && !data.hasMore && <Empty>No debates yet.</Empty>}
-          <div className="flex flex-col gap-3">
+          <DebateTable>
             {data.items.map(({ debate, ballotCount }) => {
               const isOpen = expanded === debate.id;
               return (
-                <div
-                  key={debate.id}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800"
-                >
-                  <DebateCard
+                <Fragment key={debate.id}>
+                  <DebateRow
                     id={`debate-btn-${debate.id}`}
                     debateId={debate.id}
                     debate={debate}
@@ -219,22 +217,25 @@ function ByDebate({ onReady }: ViewProps): React.JSX.Element {
                     isExpanded={isOpen}
                     onClick={() => setExpanded(isOpen ? null : debate.id)}
                     ariaControls={`debate-panel-${debate.id}`}
-                    className="rounded-none border-0 hover:border-0 hover:shadow-none hover:bg-slate-50 dark:hover:bg-slate-700/50"
                   />
                   {isOpen && (
-                    <div
-                      id={`debate-panel-${debate.id}`}
-                      role="region"
-                      aria-labelledby={`debate-btn-${debate.id}`}
-                      className="border-t border-slate-100 px-4 py-3 dark:border-slate-700"
-                    >
-                      <BallotDetails kind="debate" id={debate.id} />
-                    </div>
+                    <tr>
+                      <td colSpan={5}>
+                        <div
+                          id={`debate-panel-${debate.id}`}
+                          role="region"
+                          aria-labelledby={`debate-btn-${debate.id}`}
+                          className="border-t border-slate-100 px-4 py-3 dark:border-slate-700"
+                        >
+                          <BallotDetails kind="debate" id={debate.id} />
+                        </div>
+                      </td>
+                    </tr>
                   )}
-                </div>
+                </Fragment>
               );
             })}
-          </div>
+          </DebateTable>
           <LoadMore hasMore={data.hasMore} query={query} />
         </>
       )}
@@ -259,52 +260,56 @@ function ByStudent({ onReady }: ViewProps): React.JSX.Element {
           {data.items.length === 0 && !data.hasMore && (
             <Empty>No submitted debate ballots yet.</Empty>
           )}
-          <div className="flex flex-col gap-3">
+          <ListTable
+            label="Ballots by student"
+            columns={[{ label: 'Student' }, { label: 'Debates' }]}
+          >
             {data.items.map(({ student, debateCount }) => {
               const isOpen = expanded === student.id;
               return (
-                <div
-                  key={student.id}
-                  className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800"
-                >
-                  <button
-                    id={`student-btn-${student.id}`}
-                    className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-700/50"
+                <Fragment key={student.id}>
+                  <tr
+                    className="cursor-pointer"
                     onClick={() => setExpanded(isOpen ? null : student.id)}
-                    aria-expanded={isOpen}
-                    aria-controls={`student-panel-${student.id}`}
                   >
-                    <span className="flex items-center gap-3">
-                      <Avatar
-                        name={student.name ?? student.id}
-                        imageURL={student.avatarUrl ?? undefined}
-                        size="sm"
-                      />
-                      <span className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                    <td>
+                      <button
+                        id={`student-btn-${student.id}`}
+                        className="flex min-h-11 w-full items-center gap-3 text-left font-semibold"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setExpanded(isOpen ? null : student.id);
+                        }}
+                        aria-expanded={isOpen}
+                        aria-controls={`student-panel-${student.id}`}
+                      >
                         {student.name ? formatSpeakerName(student.name) : student.id}
+                      </button>
+                    </td>
+                    <td className="whitespace-nowrap text-xs">
+                      {debateCount} debate{debateCount === 1 ? '' : 's'}{' '}
+                      <span aria-hidden="true" className="ml-2">
+                        {isOpen ? '−' : '+'}
                       </span>
-                      <span className="text-xs text-slate-400 dark:text-slate-500">
-                        {debateCount} debate{debateCount === 1 ? '' : 's'}
-                      </span>
-                    </span>
-                    <span className="text-xs text-slate-400" aria-hidden="true">
-                      {isOpen ? '▲' : '▼'}
-                    </span>
-                  </button>
+                    </td>
+                  </tr>
                   {isOpen && (
-                    <div
-                      id={`student-panel-${student.id}`}
-                      role="region"
-                      aria-labelledby={`student-btn-${student.id}`}
-                      className="border-t border-slate-100 px-4 py-3 dark:border-slate-700"
-                    >
-                      <BallotDetails kind="student" id={student.id} />
-                    </div>
+                    <tr>
+                      <td colSpan={2}>
+                        <div
+                          id={`student-panel-${student.id}`}
+                          role="region"
+                          aria-labelledby={`student-btn-${student.id}`}
+                        >
+                          <BallotDetails kind="student" id={student.id} />
+                        </div>
+                      </td>
+                    </tr>
                   )}
-                </div>
+                </Fragment>
               );
             })}
-          </div>
+          </ListTable>
           <LoadMore hasMore={data.hasMore} query={query} />
         </>
       )}
@@ -427,57 +432,55 @@ function StrandedPage({
           {data.items.length === 0 && pendingDeletes.size === 0 && (
             <Empty>No stranded debate ballots.</Empty>
           )}
-          <div className="flex flex-col gap-3">
+          <ListTable
+            label="Stranded ballots"
+            columns={[{ label: 'Judge / Submitted' }, { label: 'Actions' }]}
+          >
             {[...pendingDeletes.values()].map((pending) => (
-              <div
-                key={pending.id}
-                className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-500 dark:bg-slate-800"
-              >
-                <span>Ballot deleted.</span>
-                <Button variant="text" onClick={() => undo(pending.id)}>
-                  Undo
-                </Button>
-              </div>
+              <tr key={pending.id}>
+                <td colSpan={2}>
+                  <span>Ballot deleted.</span>
+                  <Button variant="text" onClick={() => undo(pending.id)}>
+                    Undo
+                  </Button>
+                </td>
+              </tr>
             ))}
             {data.items
               .filter((ballot) => !pendingDeletes.has(ballot.id))
               .map((ballot) => (
-                <div
-                  key={ballot.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800"
-                >
-                  <div className="flex min-w-0 items-center gap-3">
-                    <Avatar
-                      name={ballot.judge?.name ?? 'Unknown judge'}
-                      imageURL={ballot.judge?.avatarUrl ?? undefined}
-                      size="sm"
-                    />
-                    <div className="text-sm text-slate-800 dark:text-slate-100">
-                      {ballot.judge?.name ?? 'Unknown judge'}
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        Submitted{' '}
-                        {ballot.submittedAt
-                          ? new Date(ballot.submittedAt).toLocaleDateString()
-                          : '—'}
-                      </p>
+                <tr key={ballot.id}>
+                  <td>
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="text-sm text-slate-800 dark:text-slate-100">
+                        {ballot.judge?.name ?? 'Unknown judge'}
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          Submitted{' '}
+                          {ballot.submittedAt
+                            ? new Date(ballot.submittedAt).toLocaleDateString()
+                            : '—'}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <Button
-                    variant="danger"
-                    aria-label="Delete ballot"
-                    onClick={() =>
-                      void softDelete(ballot.id, {
-                        id: ballot.id,
-                        judgeName: ballot.judge?.name ?? 'Unknown judge',
-                        submittedAt: ballot.submittedAt ?? 0,
-                      })
-                    }
-                  >
-                    Delete
-                  </Button>
-                </div>
+                  </td>
+                  <td>
+                    <Button
+                      variant="danger"
+                      aria-label="Delete ballot"
+                      onClick={() =>
+                        void softDelete(ballot.id, {
+                          id: ballot.id,
+                          judgeName: ballot.judge?.name ?? 'Unknown judge',
+                          submittedAt: ballot.submittedAt ?? 0,
+                        })
+                      }
+                    >
+                      Delete
+                    </Button>
+                  </td>
+                </tr>
               ))}
-          </div>
+          </ListTable>
           <Pagination
             page={page}
             hasMore={data.hasMore}

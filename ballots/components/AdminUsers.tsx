@@ -1,3 +1,4 @@
+import { ListTable } from './ui/ListTable.tsx';
 import { useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
@@ -27,7 +28,6 @@ import {
   type StudentCategory,
 } from '../types.ts';
 import { PageLayout } from '@/site/PageLayout.tsx';
-import { Avatar } from './Avatar.tsx';
 import { StudentPicker } from './StudentPicker.tsx';
 import { Input } from './ui/Input.tsx';
 import { SearchInput } from './ui/SearchInput.tsx';
@@ -221,7 +221,14 @@ export function AdminUsers(): React.JSX.Element {
           {searching ? `No matches for "${query.trim()}".` : EMPTY_COPY[view]}
         </p>
       )}
-      <div className="flex flex-col gap-3">
+      <ListTable
+        label="Users"
+        columns={[
+          { label: 'Name / Email' },
+          { label: 'Type / Status' },
+          { label: 'Actions', className: 'w-10 max-sm:text-[0px]' },
+        ]}
+      >
         {listedUsers.map((u) => {
           const isMe = me?.id === u.id;
           const busy = pendingId === u.id;
@@ -233,22 +240,14 @@ export function AdminUsers(): React.JSX.Element {
               ? 'Choose a role before approving'
               : undefined;
           return (
-            <div
-              key={u.id}
-              className={`bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 flex items-start gap-3 sm:items-center ${
-                u.archived ? 'opacity-70' : ''
-              }`}
-            >
-              <Avatar
-                name={u.name ?? u.email ?? u.id}
-                imageURL={u.avatarUrl ?? undefined}
-                size="sm"
-              />
-              <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-                <div className="flex min-w-0 flex-col gap-0.5">
-                  <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
-                    {u.name?.trim() || 'Unnamed'}
-                  </span>
+            <tr key={u.id} className={u.archived ? 'opacity-70' : ''}>
+              <td>
+                <div className="flex items-start gap-3">
+                  <div className="min-w-0">
+                    <div className="flex min-w-0 flex-col gap-0.5">
+                      <span className="break-all text-sm font-semibold text-slate-800 dark:text-slate-100">
+                        {u.name?.trim() || 'Unnamed'}
+                      </span>
                   <div className="flex min-w-0 items-baseline gap-2 text-xs text-slate-500 dark:text-slate-400">
                     <span className="truncate" title={u.email}>
                       {u.email ?? 'no email'}
@@ -274,25 +273,30 @@ export function AdminUsers(): React.JSX.Element {
                       )}
                     </span>
                   </div>
-                  {u.role === 'student' && u.approved && (u.category === 'tp' || u.partnerId) && (
-                    <span className="truncate text-xs text-slate-500 dark:text-slate-400">
-                      {partnerLabel(u, allUsers)}
-                    </span>
-                  )}
+                      {u.role === 'student' && u.approved && (u.category === 'tp' || u.partnerId) && (
+                        <span className="break-all text-xs text-slate-500 dark:text-slate-400">
+                          {partnerLabel(u, allUsers)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
                 </div>
-                <div className="flex flex-wrap items-center gap-2 sm:ml-auto sm:shrink-0 sm:justify-end">
+              </td>
+              <td>
+                <div className="flex flex-col items-start gap-1.5">
                   {u.archived && (
-                    <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200">
+                    <span className="whitespace-nowrap px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200">
                       archived
                     </span>
                   )}
                   {!u.emailVerified && !u.archived && (
-                    <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                    <span className="whitespace-nowrap px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
                       email unverified
                     </span>
                   )}
                   {!pending && u.role && (
-                    <span className="px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
+                    <span className="whitespace-nowrap px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
                       {roleLabel(u.role)}
                     </span>
                   )}
@@ -301,6 +305,10 @@ export function AdminUsers(): React.JSX.Element {
                       {STUDENT_CATEGORY_LABELS[u.category ?? 'speech']}
                     </span>
                   )}
+                </div>
+              </td>
+              <td>
+                <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center">
                   {!isMe && pending && (
                     <button
                       className="inline-flex h-11 items-center justify-center px-3 text-sm font-semibold rounded-lg bg-nf-blue dark:bg-nf-blue-d text-white enabled:hover:bg-nf-blue-mid disabled:opacity-50 disabled:cursor-not-allowed sm:h-9"
@@ -322,11 +330,11 @@ export function AdminUsers(): React.JSX.Element {
                     />
                   )}
                 </div>
-              </div>
-            </div>
+              </td>
+            </tr>
           );
         })}
-      </div>
+      </ListTable>
 
       <CreateAccountsDialog open={createOpen} onOpenChange={setCreateOpen} />
       <EditUserDialog
@@ -878,7 +886,7 @@ function UserRowMenu({
         <button
           aria-haspopup="menu"
           aria-label={`Actions for ${name}`}
-          className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 enabled:hover:bg-slate-100 enabled:dark:hover:bg-slate-700 enabled:hover:text-slate-800 enabled:dark:hover:text-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+          className="min-h-11 min-w-11 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 enabled:hover:bg-slate-100 enabled:dark:hover:bg-slate-700 enabled:hover:text-slate-800 enabled:dark:hover:text-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
           disabled={busy}
           type="button"
         >
