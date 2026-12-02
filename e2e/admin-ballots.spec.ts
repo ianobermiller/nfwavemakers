@@ -33,10 +33,6 @@ test('admin summaries paginate without fetching feedback until expanded', async 
   page,
 }, info) => {
   const device = info.project.use.isMobile ? 'mobile' : 'chromium';
-  test.skip(
-    info.project.use.isMobile === true,
-    'Large pagination fixture runs once; mobile has its own UI check.',
-  );
   const pb = await database();
   const judge = await pb.collection('users').getFirstListItem('email = "judge@example.com"');
   const suffix = crypto.randomUUID().slice(0, 8);
@@ -331,10 +327,9 @@ test(
 );
 
 test(
-  'admin ballot views fit a phone and keep feedback inside the selected row',
+  'admin ballot views fit the viewport and keep feedback inside the selected row',
   { tag: '@mobile' },
   async ({ page }, info) => {
-    test.skip(info.project.use.isMobile !== true, 'Responsive check uses a phone.');
     await signIn(page);
 
     const row = page.locator(`#debate-btn-${process.env['E2E_DEBATE_ID']}`);
@@ -345,7 +340,7 @@ test(
     }
     await expect(row).toBeVisible();
     await page.screenshot({
-      path: '/tmp/nfw-ru86-debates-mobile.png',
+      path: `/tmp/nfw-ru86-debates-${info.project.name}.png`,
       fullPage: true,
       scale: 'css',
     });
@@ -354,7 +349,7 @@ test(
       page.getByText('Affirmative had stronger evidence.', { exact: true }),
     ).toBeVisible();
     await page.screenshot({
-      path: '/tmp/nfw-ru86-debate-open-mobile.png',
+      path: `/tmp/nfw-ru86-debate-open-${info.project.name}.png`,
       fullPage: true,
       scale: 'css',
     });
@@ -374,7 +369,7 @@ test(
     await expect(page.locator(`#student-panel-${seededStudent.id}`)).toBeVisible();
     await expect(page.getByText(/Loading (ballots|more)…/)).toHaveCount(0);
     await page.screenshot({
-      path: '/tmp/nfw-ru86-student-open-mobile.png',
+      path: `/tmp/nfw-ru86-student-open-${info.project.name}.png`,
       fullPage: true,
       scale: 'css',
     });
@@ -384,17 +379,14 @@ test(
     await page.getByRole('button', { name: 'Stranded', exact: true }).click();
     await expect(page.getByText(/Loading (ballots|more)…/)).toHaveCount(0);
     await page.screenshot({
-      path: '/tmp/nfw-ru86-stranded-mobile.png',
+      path: `/tmp/nfw-ru86-stranded-${info.project.name}.png`,
       fullPage: true,
       scale: 'css',
     });
   },
 );
 
-test('expanded feedback paginates and stranded ballot deletion can be undone', async ({
-  page,
-}, info) => {
-  test.skip(info.project.use.isMobile === true, 'Fixture runs once.');
+test('expanded feedback paginates and stranded ballot deletion can be undone', async ({ page }) => {
   const pb = await database();
   const student = await pb.collection('users').getFirstListItem('email = "student@example.com"');
   const suffix = crypto.randomUUID().slice(0, 8);
@@ -492,8 +484,7 @@ test('expanded feedback paginates and stranded ballot deletion can be undone', a
 
 test('summary cursors handle tied sort keys and live changes at the loaded boundary', async ({
   page,
-}, info) => {
-  test.skip(info.project.use.isMobile === true, 'Cursor fixture runs once.');
+}) => {
   const pb = await database();
   const judge = await pb.collection('users').getFirstListItem('email = "judge@example.com"');
   const suffix = crypto.randomUUID().slice(0, 8);

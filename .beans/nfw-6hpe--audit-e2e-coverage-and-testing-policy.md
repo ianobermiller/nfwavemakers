@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-02T04:14:29Z
-updated_at: 2026-12-02T04:25:45Z
+updated_at: 2026-12-02T04:27:39Z
 ---
 
 Review E2E coverage and implement the authorized consolidation and testing-policy changes.
@@ -33,3 +33,14 @@ Verification: npm run build and npm run check passed; all 111 unit/script tests 
 Mobile now selects @mobile-tagged tests only. Retained eight checks for club navigation, student picking, users/judges search touch targets, debates/ballots/users layouts, and a complete standalone ballot journey including sign-in, the point-guide dialog, saved-draft recovery, and submission. Updated AGENTS.md, README, and the E2E documentation to require a focused mobile suite and explain the current scope.
 
 Compared before/after test lists: desktop remains exactly 59 configured cases and integration exactly five, with no changed test identities. Mobile decreases from 58 configured cases to eight. Full verification passed 71 cases (58 desktop, eight mobile, five integration), with the existing phone-only check skipped on desktop, zero failures, and zero retries. This removes 42 active executions from the preceding 113-case suite; configured entries decrease from 122 to 72. Build, check, all 111 unit/script tests, and git diff --check passed. No application UI changed; no screenshots required under the updated rule. Not landed.
+
+## Remove device skips
+
+- [x] Run the responsive ballot view on desktop as well as mobile; remove redundant device skip guards.
+- [x] Verify the complete suite has no skipped tests.
+
+## Summary of Changes: remove device skips
+
+The only active skip was the phone-only ballot row-expansion/overflow scenario in the desktop project, not a known failing test. Enabled that scenario on desktop and renamed it to describe both viewports. Screenshot paths now include the project to avoid overwriting parallel artifacts. Removed all nine conditional device skip guards; the other eight were already redundant because project tags select the intended devices. Added a rule to use project filters/tags instead of runtime device skips.
+
+Verification passed: build, static checks, all 111 unit/script tests, and all 72 browser/integration tests (59 desktop, eight mobile, five integration). Zero skips, failures, or retries. Source search found no remaining test.skip or test.fixme calls in e2e. No UI implementation changed. Not landed.

@@ -60,9 +60,7 @@ test.describe('Auth flow', () => {
     await expect(page.getByRole('navigation').getByRole('link', { name: 'Join Us' })).toBeVisible();
   });
 
-  test('registers and signs back in with a passkey', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'chromium', 'WebAuthn CDP test runs in desktop Chromium');
-
+  test('registers and signs back in with a passkey', async ({ page }) => {
     const email = process.env['E2E_JUDGE_EMAIL'];
     if (!email) throw new Error('Missing E2E_JUDGE_EMAIL');
 

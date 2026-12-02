@@ -390,12 +390,8 @@ test('a judge email destination survives an expired session and passkey sign-in'
   page,
   request,
   f,
-}, info) => {
+}) => {
   await prepareNotificationPage(page);
-  test.skip(
-    info.project.name !== 'chromium',
-    'Virtual WebAuthn authenticator uses desktop Chromium',
-  );
   const assigned = await f.admin.collection('debates').create({
     date: '2026-12-01',
     room: 'Passkey round',

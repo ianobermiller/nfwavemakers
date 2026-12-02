@@ -29,11 +29,7 @@ async function signIn(page: Page) {
 
 test('Manage Debates uses cursor summaries and fetches ballot IDs only for delete', async ({
   page,
-}, info) => {
-  test.skip(
-    info.project.use.isMobile === true,
-    'Large fixture runs once; mobile has its own check.',
-  );
+}) => {
   const pb = await database();
   const judge = await pb.collection('users').getFirstListItem('email = "judge@example.com"');
   const admin = await pb.collection('users').getFirstListItem('email = "admin@example.com"');

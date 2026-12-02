@@ -33,6 +33,7 @@ The main checkout stays on `main`. Agents never edit, build, or commit in the ma
 - Avoid duplicate cases across levels unless each catches a distinct failure. Keep direct-link, recovery, and responsive interaction coverage where relevant.
 - Tag browserless API and build checks with `@integration`. They run once in the integration project. The desktop project runs the full browser behavior suite.
 - Mobile is opt-in with `@mobile`. Keep mobile checks for collapsed navigation, responsive tables and overflow, touch targets, pickers and dialogs, and one complete ballot journey covering entry, draft recovery, and submission. Add mobile coverage only when the viewport or touch interaction protects a distinct behavior. Keep viewport-independent rules, request counts, caching, pagination, and recovery permutations on desktop.
+- Use project filters and tags for device selection instead of runtime skips.
 - Use targeted tests during development. Before landing, run build, check, unit tests, and the full E2E command, which includes the integration project. A failed unit or E2E test blocks landing.
 
 ## Agent skills

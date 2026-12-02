@@ -118,11 +118,7 @@ async function fixture(pb: PocketBase, debateCount = 23) {
 
 test('student histories page whole debate groups without fetching private bodies', async ({
   page,
-}, info) => {
-  test.skip(
-    info.project.name !== 'chromium',
-    'Large fixture runs once; mobile uses the seeded dashboard.',
-  );
+}) => {
   const pb = await database();
   const data = await fixture(pb);
   try {
@@ -235,10 +231,7 @@ test('student histories page whole debate groups without fetching private bodies
   }
 });
 
-test('judge history is bounded and old submitted assignments never reopen', async ({
-  page,
-}, info) => {
-  test.skip(info.project.name !== 'chromium', 'Large fixture runs once.');
+test('judge history is bounded and old submitted assignments never reopen', async ({ page }) => {
   const pb = await database();
   const data = await fixture(pb);
   try {
