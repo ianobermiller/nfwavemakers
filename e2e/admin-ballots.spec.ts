@@ -28,7 +28,7 @@ test(
     const student = await pb.collection('users').getFirstListItem('email = "student@example.com"');
     const judge = await pb.collection('users').getFirstListItem('email = "judge@example.com"');
     const other = await pb.collection('users').getFirstListItem('email = "admin@example.com"');
-    const speech = await pb.collection('speech_ballots').create({
+    await pb.collection('speech_ballots').create({
       judge: judge.id,
       speakers: [student.id],
       title: 'A brighter tomorrow',
@@ -67,7 +67,7 @@ test(
     const speechButton = page.getByRole('radio', { name: 'Speech', exact: true });
     const debateButton = page.getByRole('radio', { name: 'Debate', exact: true });
     const filter = page.getByRole('combobox', { name: 'User', exact: true });
-    await toggle.locator('..').screenshot({
+    await reviewScreenshot(toggle.locator('..'), {
       path: `/tmp/nfw-q064-controls-speech-${info.project.name}.png`,
       scale: 'css',
       animations: 'disabled',
@@ -84,7 +84,7 @@ test(
     await expect(page.getByRole('table', { name: 'Debate ballots', exact: true })).toBeVisible();
     expect(await speechButton.boundingBox()).toEqual(speechBounds);
     expect(await debateButton.boundingBox()).toEqual(debateBounds);
-    await toggle.locator('..').screenshot({
+    await reviewScreenshot(toggle.locator('..'), {
       path: `/tmp/nfw-q064-controls-debate-${info.project.name}.png`,
       scale: 'css',
       animations: 'disabled',

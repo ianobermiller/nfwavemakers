@@ -15,7 +15,7 @@ the full browser behavior suite; mobile selects the responsive and touch checks
 tagged `@mobile`. Browserless checks tagged `@integration` run once in their own
 project. Spec files import `test` from `e2e/fixtures.ts`.
 
-The current suite contains 62 desktop, 13 mobile, and six integration cases.
+The current suite contains 59 desktop, 13 mobile, and five integration cases.
 `npm run test:e2e -- --list` lists the selected tests.
 
 Flashwright is pinned to `1.64.1-flashwright.13` through the `@playwright/test`
@@ -106,7 +106,12 @@ retries. Browser warm sessions are disabled for comparisons. `--warm-session`
 measures the local warm-session workflow instead. `--cold-cache` bypasses the
 setup cache without changing browser-session behavior.
 
-## Current results on the 81-test suite
+## Recorded results on the 81-test snapshot
+
+These measurements precede the landing rebase onto the unified-ballots change
+`590b905`. That change selects 77 tests instead of 81. The landing workflow
+rechecks the current suite; the timings below describe the recorded 81-test
+snapshot and are not a new measurement of the 77-test suite.
 
 Complete command time fell from a median of 14.418 seconds to
 7.400 seconds, a 48.7% reduction. Five runs per side alternated

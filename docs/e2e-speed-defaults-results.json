@@ -1167,5 +1167,15 @@
       "pageAndLocatorCaptures": true,
       "colorScheme": "dark"
     }
+  },
+  "landingRebase": {
+    "revision": "590b905",
+    "configuredTests": 77,
+    "projects": {
+      "chromium": 59,
+      "mobile": 13,
+      "integration": 5
+    },
+    "note": "The matched benchmark samples describe the 81-test snapshot before the unified-ballots landing rebase. Landing verifies the updated suite separately."
   }
 }

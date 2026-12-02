@@ -128,7 +128,7 @@ test(
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
           true,
         );
-        await toggle.screenshot({
+        await reviewScreenshot(toggle, {
           path: `/tmp/nfw-q064-users-${view.toLowerCase()}-${testInfo.project.name}.png`,
           scale: 'css',
           animations: 'disabled',

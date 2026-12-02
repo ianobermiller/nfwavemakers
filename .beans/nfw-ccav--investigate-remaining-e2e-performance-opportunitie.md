@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-02T04:16:09Z
-updated_at: 2026-12-02T13:54:31Z
+updated_at: 2026-12-02T15:20:40Z
 ---
 
 Optimize the complete E2E command while preserving the selected browser and integration coverage. Aim for roughly five seconds and report the measured result honestly.
@@ -29,3 +29,7 @@ Five alternating full-command runs per side passed the same 81 tests with zero s
 The five-second target was not reached. Higher concurrency and a shared-origin proxy did not provide a better result; the proxy was removed. Earlier failed, retried, and suspended-network trials are excluded from the final comparison.
 
 Verification passed npm run build, npm run check, all 116 unit/script tests, the repeated full 81-case suite, a fresh-cache full 81-case run with retries disabled, and three opt-in screenshot cases covering both page and locator capture. Changes are limited to tests, tooling, and documentation; no application UI changed.
+
+## Landing rebase
+
+Integrated main 590b905 and preserved its unified-ballot behavior checks. The selected suite now contains 77 cases (59 desktop, 13 mobile, five integration). Adapted new locator screenshots to the review helper and removed cleanup-only bindings. Static checks pass. The landing workflow reruns full build, static, unit, and E2E verification. Recorded before/after timings remain explicitly scoped to the earlier matched 81-test snapshot.
