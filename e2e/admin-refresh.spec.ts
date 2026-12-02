@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
 
@@ -151,13 +152,13 @@ test('80 loaded rows refresh with one bounded range and an id-only existence req
       expect(Object.keys(payload.items[0])).toEqual(['id']);
 
       await card.scrollIntoViewIfNeeded();
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-w6gf-${kind}-refreshed.png`,
         scale: 'css',
         animations: 'disabled',
       });
       await page.getByRole('button', { name: 'Load more', exact: true }).scrollIntoViewIfNeeded();
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-w6gf-${kind}-load-more.png`,
         scale: 'css',
         animations: 'disabled',

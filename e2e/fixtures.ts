@@ -34,7 +34,18 @@ export const test = base.extend<{ databaseURL: string }>({
               process.env['PB_SUPERUSER_EMAIL'] ?? '',
               process.env['PB_SUPERUSER_PASSWORD'] ?? '',
             );
-          await admin.settings.update({ meta: { appURL: `${server.url}/` } });
+          await admin.settings.update({
+            meta: { appURL: `${server.url}/` },
+            smtp: {
+              enabled: true,
+              host: '127.0.0.1',
+              port: Number(process.env['SMTP_TEST_PORT']),
+              tls: false,
+              username: '',
+              password: '',
+              authMethod: 'PLAIN',
+            },
+          });
           info.annotations.push({
             type: 'database-setup',
             description: JSON.stringify({

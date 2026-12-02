@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect } from './fixtures';
 import { z } from 'zod';
 
@@ -31,7 +32,10 @@ test('pending OTP survives focus, navigation and reload, and clears after sign-i
   await page.reload();
   await expect(page.locator('#code')).toBeVisible();
   await expect(page.getByText(email, { exact: true })).toBeVisible();
-  await page.screenshot({ path: `/tmp/nfw-7fy6-restored-${info.project.name}.png`, scale: 'css' });
+  await reviewScreenshot(page, {
+    path: `/tmp/nfw-7fy6-restored-${info.project.name}.png`,
+    scale: 'css',
+  });
 
   const messages = z.array(z.object({ data: z.string() }));
   let code = '';
@@ -69,5 +73,8 @@ test('choosing another email abandons the pending OTP across reloads', async ({ 
   await page.reload();
   await expect(page.locator('#email')).toBeVisible();
   await expect(page.locator('#code')).toHaveCount(0);
-  await page.screenshot({ path: `/tmp/nfw-7fy6-reset-${info.project.name}.png`, scale: 'css' });
+  await reviewScreenshot(page, {
+    path: `/tmp/nfw-7fy6-reset-${info.project.name}.png`,
+    scale: 'css',
+  });
 });

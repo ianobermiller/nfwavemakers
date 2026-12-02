@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
 
@@ -51,7 +52,7 @@ test('missing partner label only appears for Team Policy students', async ({ pag
         name === 'Team Policy Student' ? 1 : 0,
       );
     }
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-0aiv-${testInfo.project.name}.png`,
       fullPage: true,
       animations: 'disabled',
@@ -170,7 +171,7 @@ test(
           .getByRole('cell')
           .nth(createdIndex);
         await expect(createdCell.locator('time')).toHaveAttribute('datetime', date.toISOString());
-        await page.screenshot({
+        await reviewScreenshot(page, {
           path: `/tmp/nfw-f0db-${view.toLowerCase()}-${testInfo.project.name}.png`,
           fullPage: true,
           animations: 'disabled',

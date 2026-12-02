@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
 
@@ -95,7 +96,7 @@ test('user types appear only in mixed-role lists', { tag: '@mobile' }, async ({ 
         page.viewportSize()?.width ?? 0,
       );
       await page.evaluate(() => window.scrollTo(0, 0));
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-users-role-${info.project.name}-${view}.png`,
         fullPage: true,
         scale: 'css',

@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect } from './fixtures';
 
 for (const role of ['admin', 'student', 'judge'] as const) {
@@ -65,7 +66,7 @@ for (const role of ['admin', 'student', 'judge'] as const) {
         page.getByRole('heading', { name: 'Upcoming Debates', exact: true }),
       ).toBeVisible();
     }
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-arxc-${role}-${info.project.name}.png`,
       animations: 'disabled',
       scale: 'css',
@@ -78,7 +79,7 @@ for (const role of ['admin', 'student', 'judge'] as const) {
           exact: true,
         }),
       ).toBeVisible();
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-arxc-${role}-help-${info.project.name}.png`,
         animations: 'disabled',
         scale: 'css',
@@ -95,13 +96,13 @@ for (const role of ['admin', 'student', 'judge'] as const) {
       'aria-current',
       'page',
     );
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-r4vq-${role}-speech-${info.project.name}.png`,
       fullPage: true,
     });
     await nav.getByRole('link', { name: 'Debates', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Debate Ballots', exact: true })).toBeVisible();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-r4vq-${role}-debate-${info.project.name}.png`,
       fullPage: true,
     });
@@ -117,7 +118,7 @@ for (const role of ['admin', 'student', 'judge'] as const) {
         await expect(link).toHaveAttribute('aria-current', 'page');
         await expect(page.getByRole('link', { name: /^←/ })).toHaveCount(0);
         await expect(page.getByRole('button', { name: /^←/ })).toHaveCount(0);
-        await page.screenshot({
+        await reviewScreenshot(page, {
           path: `/tmp/nfw-arxc-${label}-${info.project.name}.png`,
           animations: 'disabled',
           scale: 'css',
@@ -134,7 +135,7 @@ for (const role of ['admin', 'student', 'judge'] as const) {
         ).toHaveAttribute('aria-current', 'page');
         await expect(page.getByRole('link', { name: /^←/ })).toHaveCount(0);
         await expect(page.getByRole('button', { name: /^←/ })).toHaveCount(0);
-        await page.screenshot({
+        await reviewScreenshot(page, {
           path: `/tmp/nfw-arxc-${state}-${info.project.name}.png`,
           animations: 'disabled',
           scale: 'css',

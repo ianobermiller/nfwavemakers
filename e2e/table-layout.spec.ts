@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
 
@@ -126,7 +127,7 @@ test(
           );
         }
         await page.evaluate(() => window.scrollTo(0, 0));
-        await page.screenshot({
+        await reviewScreenshot(page, {
           path: `/tmp/nfw-ada2-${info.project.name}-${name}.png`,
           fullPage: true,
           scale: 'css',

@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
 
@@ -91,13 +92,13 @@ test('Manage Debates uses cursor summaries and fetches ballot IDs only for delet
       expect(request.searchParams.get('perPage')).toBe('21');
       expect(request.searchParams.get('skipTotal')).toBe('true');
     }
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: '/tmp/nfw-u466-populated.png',
       animations: 'disabled',
       scale: 'css',
     });
     await page.getByRole('button', { name: 'Load more', exact: true }).scrollIntoViewIfNeeded();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: '/tmp/nfw-u466-load-more.png',
       animations: 'disabled',
       scale: 'css',
@@ -111,7 +112,7 @@ test('Manage Debates uses cursor summaries and fetches ballot IDs only for delet
     await expect(page.getByRole('alert')).toContainText('Could not load more debates.');
     await expect(rows).toHaveCount(20);
     await page.getByRole('alert').scrollIntoViewIfNeeded();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: '/tmp/nfw-u466-append-error.png',
       animations: 'disabled',
       scale: 'css',
@@ -128,7 +129,7 @@ test('Manage Debates uses cursor summaries and fetches ballot IDs only for delet
     await page.getByRole('button', { name: 'Try again', exact: true }).click();
     await expect(page.getByText('Loading more…')).toBeVisible();
     await page.getByText('Loading more…').scrollIntoViewIfNeeded();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: '/tmp/nfw-u466-append-loading.png',
       animations: 'disabled',
       scale: 'css',
@@ -166,10 +167,18 @@ test('Manage Debates uses cursor summaries and fetches ballot IDs only for delet
       .locator(`[id="manage-debate-${target}"]`)
       .getByRole('button', { name: 'Debate actions' })
       .click();
-    await page.screenshot({ path: '/tmp/nfw-u466-menu.png', animations: 'disabled', scale: 'css' });
+    await reviewScreenshot(page, {
+      path: '/tmp/nfw-u466-menu.png',
+      animations: 'disabled',
+      scale: 'css',
+    });
     await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
     await expect(page.getByText('Debate and 2 ballots deleted.')).toBeVisible();
-    await page.screenshot({ path: '/tmp/nfw-u466-undo.png', animations: 'disabled', scale: 'css' });
+    await reviewScreenshot(page, {
+      path: '/tmp/nfw-u466-undo.png',
+      animations: 'disabled',
+      scale: 'css',
+    });
     expect(detailRequests).toHaveLength(1);
     expect(detailRequests[0]?.searchParams.get('fields')).toBe('id');
     await expect
@@ -203,7 +212,7 @@ test(
   async ({ page }, info) => {
     const device = info.project.use.isMobile ? 'mobile' : 'chromium';
     await signIn(page);
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-u466-${device}.png`,
       animations: 'disabled',
       scale: 'css',
@@ -213,7 +222,7 @@ test(
     );
     await page.reload();
     await expect(page.getByRole('alert')).toContainText('Debates are temporarily unavailable.');
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-u466-error-${device}.png`,
       animations: 'disabled',
       scale: 'css',
@@ -231,7 +240,7 @@ test(
     });
     await page.reload();
     await expect(page.getByText('Loading debates…')).toBeVisible();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-u466-loading-${device}.png`,
       animations: 'disabled',
       scale: 'css',
@@ -244,7 +253,7 @@ test(
     );
     await page.reload();
     await expect(page.getByText('No debates yet.', { exact: true })).toBeVisible();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-u466-empty-${device}.png`,
       animations: 'disabled',
       scale: 'css',

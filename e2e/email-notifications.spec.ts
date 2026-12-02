@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test as base, expect, type Page, type APIRequestContext } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
@@ -108,7 +109,7 @@ function link(data: string, action: string): string {
 }
 
 async function screenshot(page: Page, state: string, project: string) {
-  await page.screenshot({
+  await reviewScreenshot(page, {
     path: `/tmp/nfw-uhed-${state}-${project}.png`,
     fullPage: true,
     scale: 'css',
@@ -118,11 +119,13 @@ async function screenshot(page: Page, state: string, project: string) {
 async function emailScreenshot(page: Page, data: string, state: string, project: string) {
   const html = data.match(/<p>Hi [\s\S]*?account to continue\.<\/p>/)?.[0];
   if (!html) throw new Error('Missing notification HTML');
+  if (process.env['E2E_SCREENSHOTS'] !== '1') return;
   const preview = await page.context().newPage();
   await preview.setContent(`<meta name="color-scheme" content="dark">${html}`);
-  await preview
-    .locator('body')
-    .screenshot({ path: `/tmp/nfw-uhed-${state}-${project}.png`, scale: 'css' });
+  await reviewScreenshot(preview.locator('body'), {
+    path: `/tmp/nfw-uhed-${state}-${project}.png`,
+    scale: 'css',
+  });
   await preview.close();
 }
 

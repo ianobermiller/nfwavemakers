@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect, type Page } from './fixtures';
 
 async function dismissPasskeyPrompt(page: Page): Promise<void> {
@@ -75,7 +76,7 @@ test.describe('Lessons', () => {
         timeout: 2_000,
       });
     });
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-saa1-index-${testInfo.project.name}.png`,
       fullPage: true,
       scale: 'css',
@@ -89,7 +90,7 @@ test.describe('Lessons', () => {
     await page.getByRole('button', { name: 'Edit' }).first().click();
     await expect(page.getByRole('heading', { name: 'Edit lesson' })).toBeVisible();
     await expect(page.locator('#lesson-body')).not.toHaveValue('');
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-saa1-editor-${testInfo.project.name}.png`,
       scale: 'css',
     });
@@ -140,7 +141,7 @@ test.describe('Lessons', () => {
     await expect(page.getByText('Loading lesson navigation…')).toBeVisible();
     await expect(page.getByRole('link', { name: 'All lessons', exact: true })).toBeVisible();
     await page.getByRole('navigation', { name: 'Lesson', exact: true }).scrollIntoViewIfNeeded();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-saa1-navigation-pending-${testInfo.project.name}.png`,
       scale: 'css',
     });
@@ -148,7 +149,7 @@ test.describe('Lessons', () => {
     await expect(page.getByRole('link', { name: 'Lesson 2 →' })).toBeVisible();
     await expect(page.getByText('Loading lesson navigation…')).toHaveCount(0);
     await page.evaluate(() => window.scrollTo(0, 0));
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-saa1-article-${testInfo.project.name}.png`,
       scale: 'css',
     });
@@ -173,7 +174,7 @@ test.describe('Lessons', () => {
     await expect(page.getByText(/Your voice isn’t just how you sound/)).toBeVisible();
     await expect(page.getByText('Couldn’t load lesson navigation.')).toBeVisible();
     await page.getByRole('navigation', { name: 'Lesson', exact: true }).scrollIntoViewIfNeeded();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-saa1-navigation-error-${testInfo.project.name}.png`,
       scale: 'css',
     });

@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
 
@@ -50,8 +51,12 @@ async function enter(page: Page, client: PocketBase, path = '/speech') {
 }
 
 async function screenshot(page: Page, name: string, project: string) {
+  if (process.env['E2E_SCREENSHOTS'] !== '1') return;
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.screenshot({ path: `/private/tmp/nfw-yvwf-${project}-${name}.png`, fullPage: true });
+  await reviewScreenshot(page, {
+    path: `/private/tmp/nfw-yvwf-${project}-${name}.png`,
+    fullPage: true,
+  });
 }
 
 test('judge starts a blank speech, recovers and saves a draft, submits, and student reads feedback', async ({
@@ -377,7 +382,7 @@ test('admin My Judging shows only own speeches while Ballots shows every judge',
   await expect(speeches.getByRole('button', { name: new RegExp(ownTitle) })).toBeVisible();
   await expect(speeches.getByRole('button', { name: new RegExp(otherTitle) })).toHaveCount(0);
   await expect(speeches.getByRole('button', { name: new RegExp(draftTitle) })).toHaveCount(0);
-  await page.screenshot({
+  await reviewScreenshot(page, {
     path: `/private/tmp/nfw-poge-${info.project.name}-my-judging.png`,
     fullPage: true,
   });
@@ -385,7 +390,7 @@ test('admin My Judging shows only own speeches while Ballots shows every judge',
   await expect(speeches.getByRole('button', { name: new RegExp(ownTitle) })).toBeVisible();
   await expect(speeches.getByRole('button', { name: new RegExp(otherTitle) })).toBeVisible();
   await expect(speeches.getByRole('button', { name: new RegExp(draftTitle) })).toBeVisible();
-  await page.screenshot({
+  await reviewScreenshot(page, {
     path: `/private/tmp/nfw-poge-${info.project.name}-all-ballots.png`,
     fullPage: true,
   });

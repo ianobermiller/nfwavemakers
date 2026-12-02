@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page } from './fixtures';
@@ -81,7 +82,7 @@ test('public entry defers member, editor and lesson screen chunks', async ({ pag
   await expect(page.getByRole('heading', { name: /Make Waves/ })).toBeVisible();
   await page.waitForLoadState('networkidle');
   for (const source of deferredSources) expect(scripts).not.toContain(modulePath(source));
-  await page.screenshot({
+  await reviewScreenshot(page, {
     path: `/tmp/nfw-fs3x-public-${testInfo.project.name}.png`,
     scale: 'css',
   });
@@ -104,7 +105,7 @@ test('cold route loads retain a visible skeleton until its module arrives', asyn
   );
   await page.goto('/about', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[aria-busy="true"]')).toBeVisible();
-  await page.screenshot({
+  await reviewScreenshot(page, {
     path: `/tmp/nfw-fs3x-cold-loading-${testInfo.project.name}.png`,
     scale: 'css',
   });
@@ -134,7 +135,7 @@ test('in-app navigation retains the current page and reuses warm route modules',
   await page.getByRole('link', { name: 'About the Club', exact: true }).click();
   await expect(page.getByRole('heading', { name: /Make Waves/ })).toBeVisible();
   await expect(page.getByRole('progressbar')).toBeVisible();
-  await page.screenshot({
+  await reviewScreenshot(page, {
     path: `/tmp/nfw-fs3x-transition-${testInfo.project.name}.png`,
     scale: 'css',
   });
@@ -146,7 +147,10 @@ test('in-app navigation retains the current page and reuses warm route modules',
   await page.getByRole('link', { name: 'About the Club', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'About', exact: true })).toBeVisible();
   expect(moduleRequests).toBe(1);
-  await page.screenshot({ path: `/tmp/nfw-fs3x-about-${testInfo.project.name}.png`, scale: 'css' });
+  await reviewScreenshot(page, {
+    path: `/tmp/nfw-fs3x-about-${testInfo.project.name}.png`,
+    scale: 'css',
+  });
 });
 
 test('a failed route import recovers through a document reload', async ({ page }, testInfo) => {
@@ -163,7 +167,7 @@ test('a failed route import recovers through a document reload', async ({ page }
   );
   await page.goto('/about');
   await expect(page.getByText('Couldn’t load this page.')).toBeVisible();
-  await page.screenshot({
+  await reviewScreenshot(page, {
     path: `/tmp/nfw-fs3x-import-error-${testInfo.project.name}.png`,
     scale: 'css',
   });
@@ -194,7 +198,7 @@ test('cold admin and lesson routes load their own screens and retain titles', as
     await expect(page).toHaveTitle(`${title} — North Florida Wavemakers`);
     await expect(page.getByText('Couldn’t load this page.')).toHaveCount(0);
     if (path === '/admin-users' || path === '/lessons/2026/1') {
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-fs3x-${path === '/admin-users' ? 'admin' : 'lesson'}-${testInfo.project.name}.png`,
         scale: 'css',
       });
@@ -219,7 +223,7 @@ test('member and sign-in gates do not download unauthorized screen modules', asy
   await expect(page).toHaveTitle('Debates — North Florida Wavemakers');
   await expect(page.getByRole('heading', { name: 'Debate Ballots', exact: true })).toBeVisible();
   expect(scripts).not.toContain(modulePath('ballots/components/AdminUsers.tsx'));
-  await page.screenshot({
+  await reviewScreenshot(page, {
     path: `/tmp/nfw-fs3x-member-${testInfo.project.name}.png`,
     scale: 'css',
   });

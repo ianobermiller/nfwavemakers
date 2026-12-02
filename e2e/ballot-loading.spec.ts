@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect, type Page } from './fixtures';
 import PocketBase, { type RecordModel } from 'pocketbase';
 
@@ -144,7 +145,7 @@ test('locked editor loads archived team members and avatars without a directory 
       )
       .toBe(true);
     expect(directoryRequests).toHaveLength(0);
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-eqmb-editor-${info.project.name}.png`,
       scale: 'css',
       animations: 'disabled',
@@ -172,7 +173,7 @@ test('locked editor loads archived team members and avatars without a directory 
     );
     expect(directoryRequests).toHaveLength(0);
     await firstSpeaker.scrollIntoViewIfNeeded();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-eqmb-live-team-${info.project.name}.png`,
       scale: 'css',
       animations: 'disabled',
@@ -230,7 +231,7 @@ test('debate detail starts independent reads together and hydrates the debate on
       )
       .toBe(1);
     await expect(page.getByRole('main').locator('[aria-busy="true"]')).toBeVisible();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-eqmb-detail-loading-${info.project.name}.png`,
       scale: 'css',
       animations: 'disabled',
@@ -244,7 +245,7 @@ test('debate detail starts independent reads together and hydrates the debate on
     expect(
       requests.filter((url) => url.pathname.endsWith('/collections/speaker_evals/records')),
     ).toHaveLength(1);
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-eqmb-detail-${info.project.name}.png`,
       scale: 'css',
       animations: 'disabled',
@@ -261,7 +262,7 @@ test('a missing debate does not open an unlocked editor', async ({ page }, info)
   await page.goto('/judge/missingdebate00');
   await expect(page.getByText('Debate not found.', { exact: true })).toBeVisible();
   await expect(page.getByPlaceholder('Reason for decision…')).toHaveCount(0);
-  await page.screenshot({
+  await reviewScreenshot(page, {
     path: `/tmp/nfw-eqmb-missing-${info.project.name}.png`,
     scale: 'css',
     animations: 'disabled',

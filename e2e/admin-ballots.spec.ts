@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
 
@@ -65,7 +66,7 @@ test(
       );
       await expect(page.getByRole('table')).toHaveCount(1);
       await expect(page.getByText('A brighter tomorrow', { exact: false })).toBeVisible();
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-q064-speech-${info.project.name}.png`,
         fullPage: true,
         animations: 'disabled',
@@ -109,7 +110,7 @@ test(
       await filter.fill('Alice');
       await expect(page.getByRole('option', { name: 'Alice Student', exact: true })).toBeVisible();
       await expect(page.getByRole('option', { name: 'Bob Judge', exact: true })).toHaveCount(0);
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-q064-search-users-${info.project.name}.png`,
         fullPage: true,
         scale: 'css',
@@ -117,7 +118,7 @@ test(
       });
       await filter.fill('No matching person');
       await expect(page.getByText('No users found', { exact: true })).toBeVisible();
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-q064-search-empty-${info.project.name}.png`,
         fullPage: true,
         scale: 'css',
@@ -129,7 +130,7 @@ test(
       await expect(page.getByText('A brighter tomorrow', { exact: false })).toBeVisible();
       await selectUser(String(other['name']));
       await expect(page.getByText('No speech ballots found.')).toBeVisible();
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-q064-empty-${info.project.name}.png`,
         fullPage: true,
         animations: 'disabled',
@@ -143,7 +144,7 @@ test(
       );
 
       await expect(page.getByRole('button', { name: 'Stranded', exact: true })).toHaveCount(0);
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-q064-debate-${info.project.name}.png`,
         fullPage: true,
         animations: 'disabled',
@@ -156,7 +157,7 @@ test(
       await expect(
         page.getByText('Affirmative had stronger evidence.', { exact: true }),
       ).toBeVisible();
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-q064-filtered-${info.project.name}.png`,
         fullPage: true,
         animations: 'disabled',
@@ -180,7 +181,7 @@ test(
       );
       await actions.click();
       await expect(page.getByRole('menuitem', { name: 'Delete', exact: true })).toBeVisible();
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-q064-ballot-menu-${info.project.name}.png`,
         fullPage: true,
         scale: 'css',
@@ -192,7 +193,7 @@ test(
       await actions.click();
       await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
       await expect(page.getByText('Ballot deleted.', { exact: true })).toBeVisible();
-      await page.screenshot({
+      await reviewScreenshot(page, {
         path: `/tmp/nfw-q064-deleted-${info.project.name}.png`,
         fullPage: true,
         animations: 'disabled',
@@ -233,7 +234,7 @@ test('ballot table paginates, refreshes live changes, and recovers from failed l
     );
     await page.getByRole('radio', { name: 'Debate', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('Temporarily unavailable');
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: '/tmp/nfw-q064-error.png',
       fullPage: true,
       animations: 'disabled',
@@ -250,7 +251,7 @@ test('ballot table paginates, refreshes live changes, and recovers from failed l
     await nav.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByText('Page 2', { exact: true })).toBeVisible();
     await expect(page.locator(`#ballot-btn-${id}`)).toHaveCount(0);
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: '/tmp/nfw-q064-page-two.png',
       fullPage: true,
       animations: 'disabled',

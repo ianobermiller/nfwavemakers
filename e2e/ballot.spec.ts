@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect, type Page } from './fixtures';
 
 // Paths are relative so they resolve against the config's baseURL, whose port
@@ -174,7 +175,7 @@ test.describe('Judge ballot view', () => {
     await expect(page.locator('input[type="radio"]')).not.toBeVisible();
     await expect(page.locator('button:has-text("Submit Debate Ballot")')).not.toBeVisible();
     await expect(page.locator("text=You don't have access")).not.toBeVisible();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-7qd5-debate-ballot-${test.info().project.name}.png`,
       fullPage: true,
     });
@@ -248,14 +249,14 @@ test.describe('Search clear button', () => {
         if (!box) throw new Error('Clear button has no bounds');
         expect(box.width).toBeGreaterThanOrEqual(44);
         expect(box.height).toBeGreaterThanOrEqual(44);
-        await page.screenshot({
+        await reviewScreenshot(page, {
           path: `/tmp/nfw-s5he-${target}-${testInfo.project.name}-search.png`,
         });
         await clear.click({ position: { x: 2, y: 2 } });
         await expect(search).toHaveValue('');
         await expect(search).toBeFocused();
         await expect(clear).toBeHidden();
-        await page.screenshot({
+        await reviewScreenshot(page, {
           path: `/tmp/nfw-s5he-${target}-${testInfo.project.name}-cleared.png`,
         });
         await search.fill('zzzzzzzz');

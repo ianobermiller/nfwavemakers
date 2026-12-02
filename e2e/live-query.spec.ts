@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect, type CDPSession } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
@@ -99,7 +100,7 @@ test('ballot realtime updates coalesce, ignore unrelated records, and survive na
     await page.clock.pauseAt(now + 1000);
     await page.goto(`/ballot/${ballot.id}`);
     await expect(page.getByText('Original decision', { exact: true })).toBeVisible();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-0i7n-ballot-${testInfo.project.name}.png`,
       fullPage: true,
     });
@@ -135,7 +136,7 @@ test('ballot realtime updates coalesce, ignore unrelated records, and survive na
     await expect(page.getByText('Updated decision', { exact: true })).toBeVisible();
     await expect(page.getByText('Burst feedback 3', { exact: true })).toBeVisible();
     expect(reloads).toBe(1);
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-0i7n-updated-${testInfo.project.name}.png`,
       fullPage: true,
     });
@@ -175,7 +176,7 @@ test('ballot realtime updates coalesce, ignore unrelated records, and survive na
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Sign Out', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Sign in or create account' })).toBeVisible();
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-0i7n-signout-${testInfo.project.name}.png`,
       fullPage: true,
     });

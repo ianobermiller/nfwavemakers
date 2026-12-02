@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
 
@@ -59,7 +60,7 @@ test(
       await expect(entry).toBeHidden();
       const shot = async (state: string) => {
         await page.evaluate(() => window.scrollTo(0, 0));
-        await page.screenshot({
+        await reviewScreenshot(page, {
           path: `/tmp/nfw-wfqn-${testInfo.project.name}-${state}.png`,
           fullPage: true,
         });
@@ -94,12 +95,16 @@ test(
         await expect(heading).toBeInViewport();
       };
       await openCategory('Evidence & Support');
-      await page.screenshot({ path: `/tmp/ballots-z3aa-${testInfo.project.name}-opened.png` });
+      await reviewScreenshot(page, {
+        path: `/tmp/ballots-z3aa-${testInfo.project.name}-opened.png`,
+      });
       if (testInfo.project.name === 'mobile') {
         await guide.getByRole('button', { name: 'Close guide' }).click();
       }
       await openCategory('Conduct');
-      await page.screenshot({ path: `/tmp/ballots-z3aa-${testInfo.project.name}-moved.png` });
+      await reviewScreenshot(page, {
+        path: `/tmp/ballots-z3aa-${testInfo.project.name}-moved.png`,
+      });
       if (testInfo.project.name !== 'mobile') {
         await guide.getByRole('button', { name: 'Conduct' }).click();
         await openCategory('Conduct');

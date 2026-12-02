@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
 
 // Alternate complete commands so changing machine load affects both revisions.
-// Usage: node scripts/benchmark-e2e.mjs [--runs=5] [--output=/tmp/results] dir [dir]
+// Usage: node scripts/benchmark-e2e.mjs [--runs=5] [--workers=8,12,16] [--cold-cache] [--output=/tmp/results] dir [dir]
 const args = process.argv.slice(2);
 const runs = Number(args.find((arg) => arg.startsWith('--runs='))?.slice(7) ?? 5);
 const output = resolve(
@@ -20,6 +20,20 @@ if (!Number.isInteger(runs) || runs < 1 || directories.length < 1 || directories
   throw new Error('Usage: node scripts/benchmark-e2e.mjs [--runs=5] [--output=path] dir [dir]');
 }
 mkdirSync(output, { recursive: true });
+const workerCounts = args
+  .find((arg) => arg.startsWith('--workers='))
+  ?.slice(10)
+  .split(',')
+  .map(Number) ?? [undefined];
+if (
+  workerCounts.some(
+    (workers) => workers !== undefined && (!Number.isInteger(workers) || workers < 1),
+  )
+)
+  throw new Error('Workers must be positive integers');
+const variants = directories.flatMap((directory) =>
+  workerCounts.map((workers) => ({ directory, workers })),
+);
 const results = [];
 let coverage;
 function tests(suite) {
@@ -28,6 +42,7 @@ function tests(suite) {
       spec.tests.map((test) => ({
         key: `${basename(spec.file)}: ${spec.title} (${test.projectName.includes('mobile') ? 'mobile' : 'desktop'})`,
         skipped: test.results.every((result) => result.status === 'skipped'),
+        durationMs: test.results[0]?.duration,
         retries: Math.max(0, test.results.length - 1),
         setup: test.annotations
           .filter((annotation) => annotation.type === 'database-setup')
@@ -48,15 +63,29 @@ function summarize(values) {
   };
 }
 for (let run = 1; run <= runs; run++) {
-  for (const [variant, directory] of directories.entries()) {
+  for (const [variant, { directory, workers }] of variants.entries()) {
     const label = `${variant + 1}-${basename(directory)}-${run}`;
     console.log(`Running ${label}`);
     const started = performance.now();
-    const child = spawn('npm', ['run', 'test:e2e', '--', '--reporter=json'], {
-      cwd: directory,
-      env: { ...process.env, FLASHWRIGHT_SESSION: '0' },
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    const child = spawn(
+      'npm',
+      [
+        'run',
+        'test:e2e',
+        '--',
+        '--reporter=json',
+        ...(workers === undefined ? [] : [`--workers=${workers}`]),
+      ],
+      {
+        cwd: directory,
+        env: {
+          ...process.env,
+          FLASHWRIGHT_SESSION: '0',
+          ...(args.includes('--cold-cache') ? { E2E_CACHE: '0' } : {}),
+        },
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    );
     let stdout = '';
     let stderr = '';
     child.stdout.on('data', (chunk) => {
@@ -72,12 +101,20 @@ for (let run = 1; run <= runs; run++) {
     const wallSeconds = (performance.now() - started) / 1000;
     writeFileSync(join(output, `${label}.stdout`), stdout);
     writeFileSync(join(output, `${label}.stderr`), stderr);
-    const report = JSON.parse(stdout.slice(stdout.indexOf('{')));
+    let report;
+    try {
+      report = JSON.parse(stdout.slice(stdout.indexOf('{')));
+    } catch {
+      throw new Error(
+        `Runner exited ${code} without a JSON report; inspect ${join(output, `${label}.stderr`)}`,
+      );
+    }
     const cases = tests(report);
     const signature = JSON.stringify(cases.map((test) => `${test.key}: ${test.skipped}`).sort());
     coverage ??= signature;
     const result = {
       directory,
+      workers,
       run,
       code,
       wallSeconds,
@@ -86,21 +123,34 @@ for (let run = 1; run <= runs; run++) {
       preparation: report.config.metadata?.e2eSetup,
       retries: cases.reduce((count, test) => count + test.retries, 0),
       setup: cases.flatMap((test) => test.setup),
+      slowestTests: cases
+        .filter((test) => !test.skipped)
+        .sort((a, b) => b.durationMs - a.durationMs)
+        .slice(0, 10)
+        .map(({ key, durationMs }) => ({ key, durationMs })),
     };
     results.push(result);
     writeFileSync(join(output, 'results.json'), JSON.stringify(results, null, 2));
-    console.log(JSON.stringify({ ...result, setup: undefined }));
+    console.log(JSON.stringify({ ...result, setup: undefined, slowestTests: undefined }));
   }
 }
-const summary = directories.map((directory) => {
-  const samples = results.filter((result) => result.directory === directory);
+const summary = variants.map(({ directory, workers }) => {
+  const samples = results.filter(
+    (result) => result.directory === directory && result.workers === workers,
+  );
   return {
     directory,
+    workers,
     commandWallSeconds: summarize(samples.map((result) => result.wallSeconds)),
     runnerSeconds: summarize(samples.map((result) => result.stats.duration / 1000)),
     failures: samples.filter(
-      (result) => result.code !== 0 || result.stats.unexpected > 0 || !result.sameCoverage,
+      (result) =>
+        result.code !== 0 ||
+        result.stats.unexpected > 0 ||
+        result.stats.expected === 0 ||
+        !result.sameCoverage,
     ).length,
+    retries: samples.reduce((count, result) => count + result.retries, 0),
     flakyTests: samples.reduce((count, result) => count + result.stats.flaky, 0),
     databaseSetupMs: Object.fromEntries(
       ['cloneMs', 'startMs', 'settingsMs'].map((key) => [
@@ -112,4 +162,5 @@ const summary = directories.map((directory) => {
 });
 writeFileSync(join(output, 'summary.json'), JSON.stringify(summary, null, 2));
 console.log(JSON.stringify({ output, summary }, null, 2));
-if (summary.some((result) => result.failures || result.flakyTests)) process.exitCode = 1;
+if (summary.some((result) => result.failures || result.flakyTests || result.retries))
+  process.exitCode = 1;

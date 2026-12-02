@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
@@ -70,7 +71,7 @@ test('OTP offers setup only for accounts without passkeys', async ({ page, reque
   try {
     await signIn();
     await expect(prompt).toBeVisible();
-    await page.screenshot({ path: `/tmp/nfw-5h0r-no-passkey-${info.project.name}.png` });
+    await reviewScreenshot(page, { path: `/tmp/nfw-5h0r-no-passkey-${info.project.name}.png` });
     await prompt.getByRole('button', { name: 'Save a passkey', exact: true }).click();
     await expect(prompt).toBeHidden();
     await signOut();
@@ -79,7 +80,9 @@ test('OTP offers setup only for accounts without passkeys', async ({ page, reque
       .poll(() => page.evaluate(() => sessionStorage.getItem('ballots_offer_passkey')))
       .toBeNull();
     await expect(prompt).toHaveCount(0);
-    await page.screenshot({ path: `/tmp/nfw-5h0r-existing-passkey-${info.project.name}.png` });
+    await reviewScreenshot(page, {
+      path: `/tmp/nfw-5h0r-existing-passkey-${info.project.name}.png`,
+    });
     await signOut();
     await page.route('**/api/passkey/list', (route) => route.fulfill({ status: 503, json: {} }));
     const failed = page.waitForResponse('**/api/passkey/list');
@@ -89,7 +92,7 @@ test('OTP offers setup only for accounts without passkeys', async ({ page, reque
       .poll(() => page.evaluate(() => sessionStorage.getItem('ballots_offer_passkey')))
       .toBeNull();
     await expect(prompt).toHaveCount(0);
-    await page.screenshot({ path: `/tmp/nfw-5h0r-lookup-error-${info.project.name}.png` });
+    await reviewScreenshot(page, { path: `/tmp/nfw-5h0r-lookup-error-${info.project.name}.png` });
   } finally {
     await cdp.detach();
     await admin.collection('users').delete(user.id);

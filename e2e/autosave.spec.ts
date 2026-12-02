@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect, type Page, type Request as PlaywrightRequest } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
@@ -141,38 +142,42 @@ test('autosave writes changed records only and submits after the in-flight save'
   });
   try {
     await openEditor(page, data.debate.id);
+    await page.clock.install();
+    await page.clock.pauseAt(new Date());
     const status = page.getByRole('status', { name: 'Debate ballot save status' });
     const decision = page.getByPlaceholder('Reason for decision…');
     await expect(status).toHaveText('Saved');
     await decision.fill('Decision only');
+    await page.clock.fastForward(500);
     await expect.poll(() => batches.length).toBe(1);
     await expect(status).toHaveText('Saved');
     expect(batches[0]?.requests).toHaveLength(1);
     expect(batches[0]?.requests[0]?.url).toContain('/ballots/records');
     expect(batches[0]?.requests[0]?.body).not.toHaveProperty('submitted_at');
     await decision.fill('Decision only ');
+    await page.clock.fastForward(500);
     await expect(status).toHaveText('Saved');
     expect(batches).toHaveLength(1);
     const notes = page.getByPlaceholder('Notes…').first();
     await notes.fill('One evaluation changed');
+    await page.clock.fastForward(500);
     await expect.poll(() => batches.length).toBe(2);
     await expect(status).toHaveText('Saved');
     expect(batches[1]?.requests).toHaveLength(1);
     expect(batches[1]?.requests[0]?.url).toContain('/speaker_evals/records');
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForTimeout(150);
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-7i44-saved-${testInfo.project.name}.png`,
       fullPage: true,
       scale: 'css',
     });
     control.mode = 'fail';
     await notes.fill('Failed edit must retry');
+    await page.clock.fastForward(500);
     await expect(status).toContainText("Couldn't sync");
     const failed = batches.at(-1);
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForTimeout(150);
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-7i44-retry-${testInfo.project.name}.png`,
       fullPage: true,
       scale: 'css',
@@ -182,11 +187,11 @@ test('autosave writes changed records only and submits after the in-flight save'
     expect(batches.at(-1)).toEqual(failed);
     control.mode = 'hold';
     await decision.fill('First in-flight decision');
+    await page.clock.fastForward(500);
     await expect.poll(() => control.held).toBe(true);
     await expect(status).toHaveText('Saving…');
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForTimeout(150);
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-7i44-saving-${testInfo.project.name}.png`,
       fullPage: true,
       scale: 'css',
@@ -206,14 +211,13 @@ test('autosave writes changed records only and submits after the in-flight save'
     expect(submitted['reason_for_decision']).toBe('Latest edit before submitting');
     expect(submitted['submitted_at']).toBeTruthy();
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForTimeout(150);
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-7i44-submitted-${testInfo.project.name}.png`,
       fullPage: true,
       scale: 'css',
     });
     // Allow any obsolete debounce to fire; it must not enqueue a post-submit draft.
-    await page.waitForTimeout(650);
+    await page.clock.fastForward(650);
     expect(batches).toHaveLength(beforeSubmission + 1);
   } finally {
     control.release();
@@ -237,15 +241,17 @@ test('a lost creation response retries the same upsert IDs without remounting or
   });
   try {
     await openEditor(page, data.debate.id);
+    await page.clock.install();
+    await page.clock.pauseAt(new Date());
     const status = page.getByRole('status', { name: 'Debate ballot save status' });
     await page.getByPlaceholder('Reason for decision…').fill('Recoverable new draft');
+    await page.clock.fastForward(500);
     await expect(status).toContainText("Couldn't sync");
     await expect(page.getByPlaceholder('Reason for decision…')).toHaveValue(
       'Recoverable new draft',
     );
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await page.waitForTimeout(150);
-    await page.screenshot({
+    await reviewScreenshot(page, {
       path: `/tmp/nfw-7i44-creation-retry-${testInfo.project.name}.png`,
       fullPage: true,
       scale: 'css',

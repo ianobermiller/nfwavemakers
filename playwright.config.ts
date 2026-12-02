@@ -16,8 +16,6 @@ process.env['MAIL_TEST_URL'] = `http://127.0.0.1:${mailPort}`;
 process.env['PLAYWRIGHT_PREVIEW'] = '1';
 process.env['PB_SUPERUSER_EMAIL'] ??= 'admin@ballots.test';
 process.env['PB_SUPERUSER_PASSWORD'] ??= 'ballots-local-test';
-// Do not leave a warm browser session running after the test command.
-process.env['FLASHWRIGHT_SESSION'] = '0';
 
 export default defineConfig({
   testDir: './e2e',
@@ -29,9 +27,6 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   use: {
     colorScheme: 'dark',
-    isolation: 'strict',
-    waitForAnimations: true,
-    failFastWhenIdle: false,
     launchOptions: {
       args: ['--no-default-browser-check', '--no-first-run'],
       ignoreDefaultArgs: ['--make-default-browser'],

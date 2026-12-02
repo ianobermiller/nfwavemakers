@@ -1,8 +1,8 @@
 # E2E performance
 
 The suite runs the built React app against a private PocketBase database for
-every test. Global setup builds the custom binary and frontend, applies the
-current schema, and seeds one database. After PocketBase shuts down gracefully,
+every test. Global setup restores or builds the custom binary and frontend, then restores
+or seeds one database with the current schema. After PocketBase shuts down gracefully,
 each test copies the closed database and starts its own instance. The temporary
 instance serves the app through PocketBase's static-file handler and uses its
 own origin for API calls, passkeys, realtime subscriptions, and email links.
@@ -19,12 +19,37 @@ The recorded measurements below predate this focused mobile selection. Use
 `npm run test:e2e -- --list` to see the current suite.
 
 Flashwright is pinned to `1.64.1-flashwright.13` through the `@playwright/test`
-package alias. Strict browser isolation, animation waits, and normal assertion
-timeouts preserve Playwright's behavior for this suite. The npm test command
-disables warm sessions before the CLI loads.
-Traces run on the first retry. Failure screenshots and server logs remain
-available. Tests execute the real notification cron job through PocketBase's
-API, with automatic wall-clock scheduling stopped in the temporary test hook.
+package alias. The suite uses its speed defaults: recycled browser contexts,
+no animation-frame waits before input, idle assertion failure detection,
+longest-first scheduling, and local warm browser sessions. Each test still gets
+a private PocketBase instance. `FLASHWRIGHT_SESSION=0` disables warm sessions
+for CI-style measurements. `FLASHWRIGHT_ISOLATION=strict` restores strict browser
+isolation for diagnosis.
+
+Failure screenshots and first-retry traces remain enabled. Explicit review
+screenshots use `reviewScreenshot` and run only with `E2E_SCREENSHOTS=1`, also
+available through `npm run test:e2e:screenshots`. The helper disables animations
+while capturing. Lint rejects direct screenshot calls in specs. Both device
+projects use dark mode.
+
+Autosave cases advance the browser clock through the real debounce timers,
+including the whitespace-only edit and the post-submit stale-save check.
+Network requests still go to PocketBase. The collapsed-summary case waits for
+the refresh response rather than sleeping for 400 milliseconds.
+
+The setup cache lives in `.cache/e2e/`. Build entries contain the frontend and
+custom PocketBase binary. Seed entries contain a gracefully closed database
+and validated account metadata. Keys include source contents, added and deleted
+files, migrations, hooks, seed scripts, lessons, assets, lockfile, test env files,
+relevant environment variables, and Node and Go versions. A frontend-only edit
+can reuse the database seed. Each run copies cache entries into private temporary
+directories, regenerates hooks with the current app path, and sets the current
+SMTP port and app URL on every test database. Concurrent cache writers publish
+complete entries by atomic rename. `E2E_CACHE=0` bypasses cache reads and writes.
+Deleting `.cache/e2e/` clears all entries.
+
+Tests execute the real notification cron job through PocketBase's API, with
+automatic wall-clock scheduling stopped in the temporary test hook.
 
 Subscription setup and teardown are serialized per collection in
 `ballots/data/realtime.ts`. PocketBase SDK 0.28.1 can lose a listener if the last
@@ -50,18 +75,21 @@ npm run test:e2e:benchmark -- --runs=5 /path/to/baseline /path/to/candidate
 
 The script alternates complete `npm run test:e2e -- --reporter=json` commands.
 The timer includes npm and runner startup, frontend and backend builds, schema
-and seed setup, tests, and teardown. Each invocation creates fresh databases
-and a fresh app build. Go and package caches are left warm, as in normal local
-work. The script saves raw output, exit codes, failure and retry counts,
+and seed setup, tests, and teardown. Each invocation creates fresh writable databases and private app files.
+Unchanged builds and seeds use the setup cache. Go and package caches are also
+left warm, as in normal local work. The script saves raw output, exit codes, failure and retry counts,
 normalized test identities and skips, database setup timings, and median and
 range summaries in a temporary results directory. It exits unsuccessfully if
 coverage differs or any run fails or needs a retry.
 
 Use one directory to measure a single revision. Set `--output=/path/to/results`
-to choose where reports are saved. Worker count defaults to eight and can be
-changed for an individual test command with `--workers`.
+to choose where reports are saved. Worker count can be changed for an individual test command with `--workers`.
+The benchmark harness accepts `--workers=8,12,16` to cycle through pool sizes
+and `--cold-cache` to bypass setup caches. It records the slowest tests and
+cache-hit metadata, and rejects empty runs, coverage changes, failures, or
+retries. It disables warm browser sessions so command times remain comparable.
 
-## Measured results
+## Original optimization results
 
 On a shared 16-core Mac, complete command time fell from a median of
 42.021 seconds to 15.300 seconds, a 63.6% reduction or 2.75 times faster.

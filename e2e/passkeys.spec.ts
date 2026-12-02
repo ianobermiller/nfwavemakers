@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
 import { z } from 'zod';
@@ -51,8 +52,9 @@ test('profile lists, adds, and removes only the signed-in user’s passkeys', as
   });
   const section = page.getByRole('region', { name: 'Passkeys', exact: true });
   async function screenshot(state: string): Promise<void> {
+    if (process.env['E2E_SCREENSHOTS'] !== '1') return;
     await section.scrollIntoViewIfNeeded();
-    await section.screenshot({
+    await reviewScreenshot(section, {
       path: `/tmp/nfw-y7z0-${state}-${testInfo.project.name}.png`,
       scale: 'css',
     });

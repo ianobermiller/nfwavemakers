@@ -18,9 +18,11 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const binary = join(root, 'pocketbase/pocketbase');
+function binary(): string {
+  return process.env['E2E_BINARY'] ?? join(root, 'pocketbase/pocketbase');
+}
 
-export function prepareTemplate(appDirectory: string): string {
+export function prepareTemplate(appDirectory: string, seededDirectory?: string): string {
   const directory = mkdtempSync(join(tmpdir(), 'nfw-e2e-template-'));
   mkdirSync(join(directory, 'pb_hooks'));
   for (const file of readdirSync(join(root, 'ballots/pocketbase/pb_hooks'))) {
@@ -39,8 +41,12 @@ routerAdd("POST", "/api/e2e/flush-notifications", (e) => {
 }, $apis.requireSuperuserAuth());
 routerAdd("GET", "/{path...}", $apis.static(${JSON.stringify(appDirectory)}, true));`,
   );
+  if (seededDirectory) {
+    cpSync(join(seededDirectory, 'pb_data'), join(directory, 'pb_data'), { recursive: true });
+    return directory;
+  }
   const result = spawnSync(
-    binary,
+    binary(),
     [
       'superuser',
       'upsert',
@@ -76,7 +82,7 @@ export async function startPocketBase(directory: string) {
   const logPath = join(directory, 'server.log');
   const log = openSync(logPath, 'w');
   const child = spawn(
-    binary,
+    binary(),
     ['serve', `--http=127.0.0.1:${address.port}`, `--dir=${join(directory, 'pb_data')}`],
     {
       cwd: directory,

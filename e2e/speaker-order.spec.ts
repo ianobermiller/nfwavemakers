@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
 
@@ -45,7 +46,7 @@ test('setup leaves speaker positions to the judge', async ({ page }, testInfo) =
   ).toBeVisible();
   await expect(page.locator('label').filter({ hasText: /1st Speaker|2nd Speaker/ })).toHaveCount(0);
   await expect(page.getByText('Partner', { exact: true })).toHaveCount(2);
-  await page.screenshot({
+  await reviewScreenshot(page, {
     path: `/tmp/nfw-dcd2-setup-${testInfo.project.name}.png`,
     fullPage: true,
   });
@@ -78,7 +79,7 @@ test('judges choose and change order without moving feedback between students', 
   await expect(aff.getByRole('radio', { checked: true })).toHaveCount(0);
   await expect(neg.getByRole('radio', { checked: true })).toHaveCount(0);
   await expect(page.getByRole('heading', { name: /1st Speaker|2nd Speaker/ })).toHaveCount(0);
-  await page.screenshot({
+  await reviewScreenshot(page, {
     path: `/tmp/nfw-dcd2-unselected-${testInfo.project.name}.png`,
     fullPage: true,
   });
@@ -116,7 +117,7 @@ test('judges choose and change order without moving feedback between students', 
   await expect(aff.getByRole('radio', { name: 'Dana Partner' })).toBeChecked();
   await expect(neg.getByRole('radio', { name: 'Eli Debater' })).toBeChecked();
   await expect(movedAlice.getByPlaceholder('Notes…')).toHaveValue('Alice: clear evidence');
-  await page.screenshot({
+  await reviewScreenshot(page, {
     path: `/tmp/nfw-dcd2-selected-${testInfo.project.name}.png`,
     fullPage: true,
   });
@@ -181,5 +182,8 @@ test('Lincoln-Douglas needs no speaking-order choices', async ({ page }, testInf
       .selectOption(String(index + 1));
   }
   await expect(page.getByRole('button', { name: 'Submit Debate Ballot' })).toBeEnabled();
-  await page.screenshot({ path: `/tmp/nfw-dcd2-ld-${testInfo.project.name}.png`, fullPage: true });
+  await reviewScreenshot(page, {
+    path: `/tmp/nfw-dcd2-ld-${testInfo.project.name}.png`,
+    fullPage: true,
+  });
 });

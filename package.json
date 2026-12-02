@@ -13,8 +13,8 @@
     "knip": "knip",
     "check": "run-p --print-label types lint knip",
     "check:push": "run-p --print-label types lint knip test:e2e",
-    "test:unit": "node --experimental-strip-types --test ballots/lib/**/*.test.ts ballots/services/**/*.test.ts ballots/utils/**/*.test.ts src/site/**/*.test.ts scripts/worktree-merge.test.mjs",
-    "test:e2e": "FLASHWRIGHT_SESSION=0 playwright test",
+    "test:unit": "node --experimental-strip-types --test ballots/lib/**/*.test.ts ballots/services/**/*.test.ts ballots/utils/**/*.test.ts src/site/**/*.test.ts scripts/worktree-merge.test.mjs scripts/e2e-cache.test.mjs",
+    "test:e2e": "playwright test",
     "seed:test": "node --env-file-if-exists=.env --env-file-if-exists=.env.local ballots/scripts/seed-test-accounts.mjs",
     "seed:lessons": "node --env-file-if-exists=.env --env-file-if-exists=.env.local ballots/scripts/seed-lessons.mjs",
     "deploy:hooks": "node ballots/scripts/deploy-hooks.mjs",
@@ -23,7 +23,8 @@
     "worktree:new": "node scripts/worktree-new.mjs",
     "worktree:merge": "node scripts/worktree-merge.mjs",
     "worktree:done": "node scripts/worktree-done.mjs",
-    "test:e2e:benchmark": "node scripts/benchmark-e2e.mjs"
+    "test:e2e:benchmark": "node scripts/benchmark-e2e.mjs",
+    "test:e2e:screenshots": "E2E_SCREENSHOTS=1 playwright test"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.17",

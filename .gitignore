@@ -21,3 +21,5 @@ pocketbase/dist/
 .pb-old2.tgz
 .pb-new.tgz
 .migrate.py
+
+.cache/e2e/

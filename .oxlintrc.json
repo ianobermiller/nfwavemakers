@@ -75,6 +75,13 @@
               }
             ]
           }
+        ],
+        "no-restricted-properties": [
+          "error",
+          {
+            "property": "screenshot",
+            "message": "Use reviewScreenshot from './screenshots' so review images are opt-in; automatic failure screenshots remain enabled."
+          }
         ]
       }
     }

@@ -1,3 +1,4 @@
+import { reviewScreenshot } from './screenshots';
 import { test, expect, type Page } from './fixtures';
 import PocketBase from 'pocketbase';
 
@@ -33,7 +34,11 @@ async function signIn(page: Page, email: string, navigate = true) {
 }
 
 const shot = (page: Page, name: string) =>
-  page.screenshot({ path: `/tmp/nfw-wl3x-${name}.png`, scale: 'css', animations: 'disabled' });
+  reviewScreenshot(page, {
+    path: `/tmp/nfw-wl3x-${name}.png`,
+    scale: 'css',
+    animations: 'disabled',
+  });
 
 async function fixture(pb: PocketBase, debateCount = 23) {
   const suffix = crypto.randomUUID().slice(0, 8);
