@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { isPasskeyCanceled, passkeysUsable, registerPasskey } from '../data/passkeys.ts';
+import {
+  isPasskeyCanceled,
+  listPasskeys,
+  passkeysUsable,
+  registerPasskey,
+} from '../data/passkeys.ts';
 import { errorMessage } from '../data/pocketbase.ts';
 import { useAppUser } from '../hooks/auth.tsx';
 
@@ -45,14 +50,19 @@ export function PasskeyPrompt(): React.JSX.Element | null {
     if (!user || !offerIsPending()) return undefined;
 
     let cancelled = false;
-    void passkeysUsable().then((usable) => {
-      if (cancelled) return;
-      if (!usable) {
+    async function checkOffer(): Promise<void> {
+      try {
+        const usable = await passkeysUsable();
+        const saved = usable ? await listPasskeys() : [];
+        if (cancelled) return;
         clearPasskeyOffer();
-        return;
+        setOpen(usable && saved.length === 0);
+      } catch {
+        // This optional offer requires confirmation that no passkeys are saved.
+        if (!cancelled) clearPasskeyOffer();
       }
-      setOpen(true);
-    });
+    }
+    void checkOffer();
     return () => {
       cancelled = true;
     };
