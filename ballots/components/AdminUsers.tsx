@@ -249,28 +249,31 @@ export function AdminUsers(): React.JSX.Element {
                   <span className="truncate text-sm font-semibold text-slate-800 dark:text-slate-100">
                     {u.name?.trim() || 'Unnamed'}
                   </span>
-                  <span className="truncate text-xs text-slate-500 dark:text-slate-400">
-                    {u.email ?? 'no email'}
-                  </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                    {u.created ? (
-                      <>
-                        Created{' '}
-                        <time
-                          dateTime={new Date(u.created).toISOString()}
-                          title={new Date(u.created).toLocaleString()}
-                        >
-                          {new Date(u.created).toLocaleDateString(undefined, {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                          })}
-                        </time>
-                      </>
-                    ) : (
-                      'Creation date unavailable'
-                    )}
-                  </span>
+                  <div className="flex min-w-0 items-baseline gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span className="truncate" title={u.email}>
+                      {u.email ?? 'no email'}
+                    </span>
+                    <span aria-hidden="true">·</span>
+                    <span className="shrink-0 whitespace-nowrap">
+                      {u.created ? (
+                        <>
+                          Created{' '}
+                          <time
+                            dateTime={new Date(u.created).toISOString()}
+                            title={new Date(u.created).toLocaleString()}
+                          >
+                            {new Date(u.created).toLocaleDateString(undefined, {
+                              year: 'numeric',
+                              month: 'short',
+                              day: 'numeric',
+                            })}
+                          </time>
+                        </>
+                      ) : (
+                        'Creation date unavailable'
+                      )}
+                    </span>
+                  </div>
                   {u.role === 'student' && u.approved && (u.category === 'tp' || u.partnerId) && (
                     <span className="truncate text-xs text-slate-500 dark:text-slate-400">
                       {partnerLabel(u, allUsers)}

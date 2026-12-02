@@ -124,9 +124,17 @@ test('admin lists show stored account creation dates in every view', async ({ pa
         ),
       );
       await expect(time).toHaveAttribute('title', /\d/);
+      const email = page.getByText(account['email'], { exact: true });
+      const emailBounds = await email.boundingBox();
+      const dateBounds = await time.boundingBox();
+      expect(emailBounds).not.toBeNull();
+      expect(dateBounds).not.toBeNull();
+      expect(Math.abs(emailBounds!.y - dateBounds!.y)).toBeLessThan(2);
       await page.screenshot({
         path: `/tmp/nfw-f0db-${view.toLowerCase()}-${testInfo.project.name}.png`,
         fullPage: true,
+        animations: 'disabled',
+        scale: 'css',
       });
     }
   } finally {
