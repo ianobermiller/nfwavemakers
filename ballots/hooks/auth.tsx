@@ -5,6 +5,7 @@ import type { User } from '../data/model.ts';
 import { clearLiveCache } from '../lib/liveQuery.ts';
 import { clearDashboardHistory } from './useDashboardHistory.ts';
 import { errorMessage, pb } from '../data/pocketbase.ts';
+import { clearPendingOtp } from '../lib/pendingOtp.ts';
 
 interface AuthContextValue {
   isLoading: boolean;
@@ -52,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }): React.JSX.E
         return;
       }
       const requestId = ++profileRequest;
+      clearPendingOtp();
       try {
         const user = await loadCurrentUser();
         if (requestId !== profileRequest) return;

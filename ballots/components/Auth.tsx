@@ -21,8 +21,12 @@ import { FieldError, StatusNote } from './ui/FieldError.tsx';
 import { Input } from './ui/Input.tsx';
 import { Muted } from './ui/Muted.tsx';
 import { clubPageTitle } from '@/site/PageLayout.tsx';
+import { clearPendingOtp, readPendingOtp, savePendingOtp } from '../lib/pendingOtp.ts';
 
-type Panel = 'code' | 'password' | 'verify';
+type Panel =
+  | { kind: 'code' }
+  | { kind: 'password' }
+  | { kind: 'verify'; otpId: string; email: string };
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -36,11 +40,13 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
       purpose === 'lessons' ? clubPageTitle('Sign in for lessons') : clubPageTitle('Sign in');
   }, [purpose]);
 
-  const [email, setEmail] = useState('');
+  const [panel, setPanel] = useState<Panel>(() => {
+    const pending = readPendingOtp();
+    return pending ? { kind: 'verify', ...pending } : { kind: 'code' };
+  });
+  const [email, setEmail] = useState(panel.kind === 'verify' ? panel.email : '');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [otpId, setOtpId] = useState<string>();
-  const [panel, setPanel] = useState<Panel>('code');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
@@ -59,21 +65,21 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
   }, []);
 
   function showCodePanel(): void {
-    setPanel('code');
+    clearPendingOtp();
+    setPanel({ kind: 'code' });
     setError('');
     setNotice('');
     setPassword('');
     setCode('');
-    setOtpId(undefined);
   }
 
   function showPasswordPanel(): void {
-    setPanel('password');
+    clearPendingOtp();
+    setPanel({ kind: 'password' });
     setError('');
     setNotice('');
     setPassword('');
     setCode('');
-    setOtpId(undefined);
   }
 
   async function sendCode(): Promise<void> {
@@ -84,8 +90,9 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
     setNotice('');
     try {
       await createPasswordlessAccount(normalizedEmail);
-      setOtpId(await requestSignInCode(normalizedEmail));
-      setPanel('verify');
+      const pending = { email: normalizedEmail, otpId: await requestSignInCode(normalizedEmail) };
+      savePendingOtp(pending);
+      setPanel({ kind: 'verify', ...pending });
       setCode('');
     } catch (cause: unknown) {
       setError(errorMessage(cause, 'Could not send a sign-in code'));
@@ -111,11 +118,11 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
   }
 
   async function verifyCode(): Promise<void> {
-    if (!otpId || !code.trim()) return;
+    if (panel.kind !== 'verify' || !code.trim()) return;
     setLoading(true);
     setError('');
     try {
-      await signInWithCode(otpId, code.trim());
+      await signInWithCode(panel.otpId, code.trim());
       schedulePasskeyOffer();
     } catch (cause: unknown) {
       setError(errorMessage(cause, 'Verification failed'));
@@ -165,7 +172,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
   // conditional mediation works — otherwise the `webauthn` token can stall
   // password managers on Android without Google Play Services.
   useEffect(() => {
-    if (panel === 'verify' || !offerPasskeyAutofill) return undefined;
+    if (panel.kind === 'verify' || !offerPasskeyAutofill) return undefined;
 
     const controller = new AbortController();
     autofillRef.current = controller;
@@ -195,7 +202,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
         <Muted>{subtitle}</Muted>
       </div>
 
-      {panel === 'verify' && otpId ? (
+      {panel.kind === 'verify' ? (
         <form
           className="flex flex-col gap-4"
           onSubmit={(event) => {
@@ -205,7 +212,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
         >
           <Muted>
             We sent a code to{' '}
-            <strong className="text-slate-700 dark:text-slate-200">{email}</strong>.
+            <strong className="text-slate-700 dark:text-slate-200">{panel.email}</strong>.
           </Muted>
           <div>
             <label htmlFor="code">Verification code</label>
@@ -234,7 +241,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
             Use a different email
           </Button>
         </form>
-      ) : panel === 'password' ? (
+      ) : panel.kind === 'password' ? (
         <form
           className="flex flex-col gap-4"
           onSubmit={(event) => {
