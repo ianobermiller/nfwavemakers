@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-02T04:54:13Z
-updated_at: 2026-12-02T13:48:05Z
+updated_at: 2026-12-02T13:54:13Z
 ---
 
 Show admin ballots in one table with Speech/Debate toggles and a user filter; remove stranded grouping. Tracked at the repo root because workspace scripts require root tracker beans.
@@ -50,3 +50,16 @@ Added a generic SegmentedControl that owns the Speech/Debate appearance, equal-s
 ### Ballot menu summary
 
 Moved Delete into a Radix popover menu behind each ballot row's ellipsis button. Narrowed the actions column and verified menu visibility, Escape/focus return, delete, and undo on desktop/mobile. Inspected dark-mode menu screenshots. Build, check, all 111 unit tests, and all 77 E2E tests pass. Workspace Vite server is running at http://127.0.0.1:5174/admin-ballots and responds HTTP 200; it uses the usual PocketBase backend.
+
+## Common searchable user selector correction
+
+- [x] Reuse the common picker for the ballot user filter and give the shared component a user-oriented name.
+- [x] Record the reuse rule, prove search regression coverage, and verify the running preview.
+
+### Searchable user picker and row presentation summary
+
+Renamed the common StudentPicker to UserPicker, migrated all callers, and replaced the ballot filter's native Select with it. Preserved student-specific copy while adding All users clearing and avatars to the filter. Corrected duplicate accessible option names. Recorded the mandatory common searchable picker rule in AGENTS.md. The search regression fails on the previous native dropdown and passes for matching, no results, selection, and clearing on desktop/mobile.
+
+Reused a shared vertical KebabIcon across admin menus and centered the ballot trigger icon; browser checks verify both axes. Debate rows now use the established abbreviated team formatter with periods and a vs separator, verified with four participants grouped by side.
+
+Build/check, all 111 unit tests, and all 77 E2E tests pass. Inspected dark screenshots of search results, no results, selected users, team rows, and the menu. Preview remains running at http://127.0.0.1:5174/admin-ballots; UserPicker module responds HTTP 200.

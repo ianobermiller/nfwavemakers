@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { KebabIcon } from './ui/KebabIcon.tsx';
 import * as Popover from '@radix-ui/react-popover';
 import { navigate } from '@/hooks/useHashRoute.ts';
 import type { Debate } from '../data/model.ts';
@@ -106,15 +107,5 @@ export function UndoDebateRow({
         <UndoNotice onUndo={onUndo}>Debate{ballotNote} deleted.</UndoNotice>
       </td>
     </tr>
-  );
-}
-
-function KebabIcon(): React.JSX.Element {
-  return (
-    <svg aria-hidden="true" className="size-4" fill="currentColor" viewBox="0 0 16 16">
-      <circle cx="8" cy="3" r="1.5" />
-      <circle cx="8" cy="8" r="1.5" />
-      <circle cx="8" cy="13" r="1.5" />
-    </svg>
   );
 }

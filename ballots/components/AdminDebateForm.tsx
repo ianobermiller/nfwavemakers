@@ -11,7 +11,7 @@ import { navigate } from '@/hooks/useHashRoute.ts';
 import { BackLink } from './BackLink.tsx';
 import { PageLayout } from '@/site/PageLayout.tsx';
 import { Input } from './ui/Input.tsx';
-import { StudentPicker } from './StudentPicker.tsx';
+import { UserPicker } from './UserPicker.tsx';
 import { JudgePicker } from './JudgePicker.tsx';
 import { SideLabel } from './ui/SideLabel.tsx';
 
@@ -256,22 +256,24 @@ function AdminDebateFormEditor({
             <div className="flex flex-col gap-2">
               <div>
                 <label htmlFor="aff1">{isLd ? 'Debater' : 'Student'}</label>
-                <StudentPicker
+                <UserPicker
+                  optionsLabel="Students"
                   id="aff1"
                   value={form.aff1}
                   onChange={(value) => onSpeaker('aff1', value)}
-                  students={studentOptions}
+                  users={studentOptions}
                   avatarURLs={studentAvatarURLs}
                 />
               </div>
               {!isLd && (
                 <div>
                   <label htmlFor="aff2">Partner</label>
-                  <StudentPicker
+                  <UserPicker
+                    optionsLabel="Students"
                     id="aff2"
                     value={form.aff2}
                     onChange={(value) => onSpeaker('aff2', value)}
-                    students={studentOptions}
+                    users={studentOptions}
                     avatarURLs={studentAvatarURLs}
                   />
                 </div>
@@ -286,22 +288,24 @@ function AdminDebateFormEditor({
             <div className="flex flex-col gap-2">
               <div>
                 <label htmlFor="neg1">{isLd ? 'Debater' : 'Student'}</label>
-                <StudentPicker
+                <UserPicker
+                  optionsLabel="Students"
                   id="neg1"
                   value={form.neg1}
                   onChange={(value) => onSpeaker('neg1', value)}
-                  students={studentOptions}
+                  users={studentOptions}
                   avatarURLs={studentAvatarURLs}
                 />
               </div>
               {!isLd && (
                 <div>
                   <label htmlFor="neg2">Partner</label>
-                  <StudentPicker
+                  <UserPicker
+                    optionsLabel="Students"
                     id="neg2"
                     value={form.neg2}
                     onChange={(value) => onSpeaker('neg2', value)}
-                    students={studentOptions}
+                    users={studentOptions}
                     avatarURLs={studentAvatarURLs}
                   />
                 </div>

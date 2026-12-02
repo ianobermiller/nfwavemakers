@@ -45,6 +45,18 @@ test(
     const unlinked = await pb
       .collection('ballots')
       .create({ judge: judge.id, debate: '', submitted_at: '2026-12-01 12:00:00.000Z' });
+    const partner = await pb.collection('users').getFirstListItem('email = "partner@example.com"');
+    const teamDebate = await pb.collection('debates').create({
+      date: '2026-12-01',
+      room: 'Team formatting',
+      event: 'tp',
+      aff_team: [student.id, partner.id],
+      neg_team: [judge.id, other.id],
+      judges: [other.id],
+    });
+    const teamBallot = await pb
+      .collection('ballots')
+      .create({ debate: teamDebate.id, judge: other.id, submitted_at: '2026-12-01 12:00:00.000Z' });
     try {
       await signIn(page);
       await expect(page.getByRole('radio', { name: 'Speech', exact: true })).toHaveAttribute(
@@ -56,6 +68,7 @@ test(
       await page.screenshot({
         path: `/tmp/nfw-q064-speech-${info.project.name}.png`,
         fullPage: true,
+        animations: 'disabled',
       });
       const toggle = page.getByRole('radiogroup', { name: 'Ballot type' });
       const speechButton = page.getByRole('radio', { name: 'Speech', exact: true });
@@ -87,26 +100,55 @@ test(
       await expect(page.getByRole('table', { name: 'Speech ballots', exact: true })).toBeVisible();
       expect(await speechButton.boundingBox()).toEqual(speechBounds);
       expect(await debateButton.boundingBox()).toEqual(debateBounds);
-      await page.getByRole('combobox', { name: 'User', exact: true }).selectOption(student.id);
+      async function selectUser(name: string): Promise<void> {
+        await filter.click();
+        await filter.fill(name);
+        await page.getByRole('option', { name: name || 'All users', exact: true }).click();
+      }
+      await filter.click();
+      await filter.fill('Alice');
+      await expect(page.getByRole('option', { name: 'Alice Student', exact: true })).toBeVisible();
+      await expect(page.getByRole('option', { name: 'Bob Judge', exact: true })).toHaveCount(0);
+      await page.screenshot({
+        path: `/tmp/nfw-q064-search-users-${info.project.name}.png`,
+        fullPage: true,
+        scale: 'css',
+        animations: 'disabled',
+      });
+      await filter.fill('No matching person');
+      await expect(page.getByText('No users found', { exact: true })).toBeVisible();
+      await page.screenshot({
+        path: `/tmp/nfw-q064-search-empty-${info.project.name}.png`,
+        fullPage: true,
+        scale: 'css',
+        animations: 'disabled',
+      });
+      await selectUser(String(student['name']));
       await expect(page.getByText('A brighter tomorrow', { exact: false })).toBeVisible();
-      await page.getByRole('combobox', { name: 'User', exact: true }).selectOption(judge.id);
+      await selectUser(String(judge['name']));
       await expect(page.getByText('A brighter tomorrow', { exact: false })).toBeVisible();
-      await page.getByRole('combobox', { name: 'User', exact: true }).selectOption(other.id);
+      await selectUser(String(other['name']));
       await expect(page.getByText('No speech ballots found.')).toBeVisible();
       await page.screenshot({
         path: `/tmp/nfw-q064-empty-${info.project.name}.png`,
         fullPage: true,
+        animations: 'disabled',
       });
-      await page.getByRole('combobox', { name: 'User', exact: true }).selectOption('');
+      await selectUser('');
       await page.getByRole('radio', { name: 'Debate', exact: true }).click();
       await expect(page.getByRole('table')).toHaveCount(1);
       await expect(page.locator(`#ballot-btn-${unlinked.id}`)).toBeVisible();
+      await expect(page.locator(`#ballot-btn-${teamBallot.id}`)).toContainText(
+        'Student, A. / Partner, D. vs Judge, B. / Admin, C.',
+      );
+
       await expect(page.getByRole('button', { name: 'Stranded', exact: true })).toHaveCount(0);
       await page.screenshot({
         path: `/tmp/nfw-q064-debate-${info.project.name}.png`,
         fullPage: true,
+        animations: 'disabled',
       });
-      await page.getByRole('combobox', { name: 'User', exact: true }).selectOption(student.id);
+      await selectUser(String(student['name']));
       await expect(page.locator(`#ballot-btn-${unlinked.id}`)).toHaveCount(0);
       const ballot = page.locator('[id^="ballot-btn-"]').first();
       await expect(ballot).toBeVisible();
@@ -117,12 +159,25 @@ test(
       await page.screenshot({
         path: `/tmp/nfw-q064-filtered-${info.project.name}.png`,
         fullPage: true,
+        animations: 'disabled',
       });
-      await page.getByRole('combobox', { name: 'User', exact: true }).selectOption(judge.id);
+      await selectUser(String(judge['name']));
       await expect(page.locator(`#ballot-btn-${unlinked.id}`)).toBeVisible();
       const row = page.locator(`#ballot-btn-${unlinked.id}`).locator('xpath=ancestor::tr');
       await expect(page.getByRole('menuitem', { name: 'Delete', exact: true })).toHaveCount(0);
       const actions = row.getByRole('button', { name: 'Ballot actions', exact: true });
+      await expect(actions.locator('svg')).toBeVisible();
+      const buttonBounds = await actions.boundingBox();
+      const iconBounds = await actions.locator('svg').boundingBox();
+      if (!buttonBounds || !iconBounds) throw new Error('Missing action icon bounds');
+      expect(buttonBounds.x + buttonBounds.width / 2).toBeCloseTo(
+        iconBounds.x + iconBounds.width / 2,
+        1,
+      );
+      expect(buttonBounds.y + buttonBounds.height / 2).toBeCloseTo(
+        iconBounds.y + iconBounds.height / 2,
+        1,
+      );
       await actions.click();
       await expect(page.getByRole('menuitem', { name: 'Delete', exact: true })).toBeVisible();
       await page.screenshot({
@@ -140,6 +195,7 @@ test(
       await page.screenshot({
         path: `/tmp/nfw-q064-deleted-${info.project.name}.png`,
         fullPage: true,
+        animations: 'disabled',
       });
       await page.getByRole('button', { name: 'Undo', exact: true }).click();
       await expect(page.locator(`#ballot-btn-${unlinked.id}`)).toBeVisible();
@@ -150,6 +206,8 @@ test(
         true,
       );
     } finally {
+      await pb.collection('ballots').delete(teamBallot.id);
+      await pb.collection('debates').delete(teamDebate.id);
       await pb.collection('speech_ballots').delete(speech.id);
       await pb.collection('ballots').delete(unlinked.id);
     }
@@ -175,7 +233,11 @@ test('ballot table paginates, refreshes live changes, and recovers from failed l
     );
     await page.getByRole('radio', { name: 'Debate', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('Temporarily unavailable');
-    await page.screenshot({ path: '/tmp/nfw-q064-error.png', fullPage: true });
+    await page.screenshot({
+      path: '/tmp/nfw-q064-error.png',
+      fullPage: true,
+      animations: 'disabled',
+    });
     await page.unroute('**/api/collections/ballots/records*');
     await page.getByRole('button', { name: 'Try again', exact: true }).click();
     await expect(page.locator('[id^="ballot-btn-"]')).toHaveCount(20);
@@ -188,7 +250,11 @@ test('ballot table paginates, refreshes live changes, and recovers from failed l
     await nav.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByText('Page 2', { exact: true })).toBeVisible();
     await expect(page.locator(`#ballot-btn-${id}`)).toHaveCount(0);
-    await page.screenshot({ path: '/tmp/nfw-q064-page-two.png', fullPage: true });
+    await page.screenshot({
+      path: '/tmp/nfw-q064-page-two.png',
+      fullPage: true,
+      animations: 'disabled',
+    });
     await nav.getByRole('button', { name: 'Previous', exact: true }).click();
     await expect(page.locator(`#ballot-btn-${id}`)).toBeVisible();
   } finally {

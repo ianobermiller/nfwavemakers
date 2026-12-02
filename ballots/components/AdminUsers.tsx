@@ -1,5 +1,6 @@
 import { ListTable } from './ui/ListTable.tsx';
 import { useState } from 'react';
+import { KebabIcon } from './ui/KebabIcon.tsx';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
 import { dialogClass } from './ui/Card.tsx';
@@ -27,7 +28,7 @@ import {
   type StudentCategory,
 } from '../types.ts';
 import { PageLayout } from '@/site/PageLayout.tsx';
-import { StudentPicker } from './StudentPicker.tsx';
+import { UserPicker } from './UserPicker.tsx';
 import { Input } from './ui/Input.tsx';
 import { SearchInput } from './ui/SearchInput.tsx';
 import { Select } from './ui/Select.tsx';
@@ -778,11 +779,12 @@ function EditUserForm({
               They become each other&apos;s regular partner. A debate can still use a different
               teammate.
             </p>
-            <StudentPicker
+            <UserPicker
+              optionsLabel="Students"
               id="edit-user-partner"
               value={partnerId}
               onChange={setPartnerId}
-              students={partnerOptions}
+              users={partnerOptions}
               avatarURLs={partnerAvatarURLs}
               disabled={busy}
             />
@@ -872,15 +874,5 @@ function UserRowMenu({
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
-  );
-}
-
-function KebabIcon(): React.JSX.Element {
-  return (
-    <svg aria-hidden="true" className="size-4" fill="currentColor" viewBox="0 0 16 16">
-      <circle cx="8" cy="3" r="1.5" />
-      <circle cx="8" cy="8" r="1.5" />
-      <circle cx="8" cy="13" r="1.5" />
-    </svg>
   );
 }

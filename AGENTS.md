@@ -66,3 +66,12 @@ Single-context repo — one CONTEXT.md + docs/adr/ at the repo root. See `docs/a
 ## Routing
 - Use Wouter with `useHashLocation` for client-side routing. Do NOT use Chicane (no hash routing support).
 - Define a `Route` union type and wrap Wouter's `useLocation` in a typed hook to enforce route name correctness at compile time.
+
+
+## Shared user controls
+
+Reuse existing shared controls before introducing a new control or variant. User-record selection must use the searchable `UserPicker` (single user, including filters, students, and partners) or `JudgePicker` (multiple judges). Do not use a native `<select>` / `<Select>` or build a one-off user dropdown. Extend the shared picker when a screen needs different copy or a clear/all-users option.
+
+| Rule | Enforcement |
+| --- | --- |
+| User selection is searchable and uses the common picker. | `UserPicker` owns single-user selection across callers; `e2e/admin-ballots.spec.ts` searches, selects, and clears the filter and fails on the former native dropdown. |

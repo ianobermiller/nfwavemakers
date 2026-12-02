@@ -9,13 +9,14 @@ import { useUndoDelete } from '../hooks/useUndoDelete.ts';
 import { PageLayout } from '@/site/PageLayout.tsx';
 import { ScoringRows } from './ScoringRows.tsx';
 import { positionLabel, positionsForEvent, type DebateEvent } from '../types.ts';
-import { formatSpeakerName, scoringTotal } from '../utils/format.ts';
+import { formatSpeakerName, formatTeam, scoringTotal } from '../utils/format.ts';
 import { Avatar } from './Avatar.tsx';
 import { SpeakerNotes } from './SpeakerNotes.tsx';
 import { JudgeSubmission } from './JudgeSubmission.tsx';
 import { ListTable } from './ui/ListTable.tsx';
 import { Button } from './ui/Button.tsx';
-import { Select } from './ui/Select.tsx';
+import { UserPicker } from './UserPicker.tsx';
+import { KebabIcon } from './ui/KebabIcon.tsx';
 import { SegmentedControl } from './ui/SegmentedControl.tsx';
 import { SpeechBallots } from './dashboard/SpeechBallots.tsx';
 
@@ -48,21 +49,20 @@ function Ballots(): React.JSX.Element {
           value={kind}
           onChange={setKind}
         />
-        <label className="mb-0 flex w-full flex-col gap-1 text-xs font-semibold sm:w-64">
-          <span className="sr-only">User</span>
-          <Select
+        <div className="w-full sm:w-64">
+          <label htmlFor="admin-ballot-user" className="sr-only">
+            User
+          </label>
+          <UserPicker
+            id="admin-ballot-user"
             className="h-12"
+            users={users}
             value={userId}
-            onChange={(event) => setUserId(event.target.value)}
-          >
-            <option value="">All users</option>
-            {users.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.name || user.email || user.id}
-              </option>
-            ))}
-          </Select>
-        </label>
+            onChange={setUserId}
+            placeholder="All users"
+            emptySelectionLabel="All users"
+          />
+        </div>
       </div>
       <Suspense fallback={<p role="status">Loading ballots…</p>}>
         {kind === 'speech' ? (
@@ -129,10 +129,20 @@ function DebateBallots({ userId }: { userId: string }): React.JSX.Element {
               .filter((ballot) => !pendingDeletes.has(ballot.id))
               .map((ballot) => {
                 const isOpen = expanded === ballot.id;
-                const speakers = ballot.speakerEvals
-                  .map((ev) => ev.speaker?.name)
-                  .filter(Boolean)
-                  .join(' / ');
+                const affTeam =
+                  ballot.debate?.affTeam ??
+                  ballot.speakerEvals
+                    .filter((ev) => ev.position.startsWith('aff'))
+                    .map((ev) => ev.speaker);
+                const negTeam =
+                  ballot.debate?.negTeam ??
+                  ballot.speakerEvals
+                    .filter((ev) => ev.position.startsWith('neg'))
+                    .map((ev) => ev.speaker);
+                const speakers =
+                  affTeam.length || negTeam.length
+                    ? `${formatTeam(affTeam.filter((user) => user !== null))} vs ${formatTeam(negTeam.filter((user) => user !== null))}`
+                    : 'Speakers not selected';
                 const date =
                   ballot.debate?.date ||
                   (ballot.submittedAt
@@ -155,9 +165,7 @@ function DebateBallots({ userId }: { userId: string }): React.JSX.Element {
                           aria-controls={`ballot-panel-${ballot.id}`}
                           onClick={() => setExpanded(isOpen ? null : ballot.id)}
                         >
-                          <span className="block font-semibold">
-                            {speakers || 'Speakers not selected'}
-                          </span>
+                          <span className="block font-semibold">{speakers}</span>
                           <span className="block text-xs text-slate-500 dark:text-slate-400">
                             {ballot.debate?.caseTitle || 'Untitled debate'}
                           </span>
@@ -234,9 +242,9 @@ function BallotActionsMenu({ onDelete }: { onDelete: () => void }): React.JSX.El
           type="button"
           aria-label="Ballot actions"
           aria-haspopup="menu"
-          className="min-h-11 min-w-11 rounded-lg p-1.5 text-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
         >
-          <span aria-hidden="true">…</span>
+          <KebabIcon />
         </button>
       </Popover.Trigger>
       <Popover.Portal>

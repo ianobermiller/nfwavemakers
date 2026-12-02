@@ -9,18 +9,26 @@ interface Props {
   id: string;
   value: string;
   onChange: (id: string) => void;
-  students: { id: string; name?: string | undefined }[];
+  users: { id: string; name?: string | undefined; avatarUrl?: string | null }[];
+  optionsLabel?: string;
+  placeholder?: string;
+  emptySelectionLabel?: string;
+  className?: string;
   avatarURLs?: Record<string, string>;
   disabled?: boolean;
 }
 
-export function StudentPicker({
+export function UserPicker({
   id: inputId,
   value,
   onChange,
-  students,
+  users,
   avatarURLs,
   disabled,
+  optionsLabel = 'Users',
+  placeholder,
+  emptySelectionLabel = '— None —',
+  className,
 }: Props): React.JSX.Element {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -28,15 +36,15 @@ export function StudentPicker({
   const containerRef = useRef<HTMLDivElement>(null);
   const optionRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const selected = students.find((s) => s.id === value);
+  const selected = users.find((s) => s.id === value);
   const displayText = open ? query : (selected?.name ?? selected?.id ?? '');
   const showAvatar = !open && selected !== undefined;
 
-  const sortedStudents = [...students].sort(compareByLastName);
+  const sortedUsers = [...users].sort(compareByLastName);
   // "None" option is index 0; filtered items start at index 1
   const filtered = query.trim()
-    ? sortedStudents.filter((s) => (s.name ?? s.id).toLowerCase().includes(query.toLowerCase()))
-    : sortedStudents;
+    ? sortedUsers.filter((s) => (s.name ?? s.id).toLowerCase().includes(query.toLowerCase()))
+    : sortedUsers;
 
   // Total options = 1 (None) + filtered.length
   const totalOptions = 1 + filtered.length;
@@ -86,7 +94,7 @@ export function StudentPicker({
         <div className="absolute left-1.5 top-1/2 -translate-y-1/2 pointer-events-none">
           <Avatar
             name={selected.name ?? selected.id}
-            imageURL={avatarURLs?.[selected.id]}
+            imageURL={avatarURLs?.[selected.id] ?? selected.avatarUrl ?? undefined}
             size="sm"
           />
         </div>
@@ -99,10 +107,10 @@ export function StudentPicker({
         aria-autocomplete="list"
         aria-haspopup="listbox"
         value={displayText}
-        placeholder="Search students…"
+        placeholder={placeholder ?? `Search ${optionsLabel.toLowerCase()}…`}
         autoComplete="off"
         disabled={disabled}
-        className={cn(showAvatar && 'pl-11')}
+        className={cn(showAvatar && 'pl-11', className)}
         onChange={(e) => {
           if (disabled) return;
           setQuery(e.target.value);
@@ -119,7 +127,7 @@ export function StudentPicker({
         <div
           id={`${inputId}-list`}
           role="listbox"
-          aria-label="Students"
+          aria-label={optionsLabel}
           className="absolute z-30 w-full mt-1 bg-white dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 rounded-lg shadow-lg max-h-48 overflow-y-auto"
         >
           <button
@@ -159,11 +167,12 @@ export function StudentPicker({
               setFocusedIndex(-1);
             }}
           >
-            — None —
+            {emptySelectionLabel}
           </button>
           {filtered.map((s, i) => (
             <button
               key={s.id}
+              aria-label={s.name ?? s.id}
               type="button"
               role="option"
               aria-selected={s.id === value}
@@ -201,11 +210,17 @@ export function StudentPicker({
                 setFocusedIndex(-1);
               }}
             >
-              <Avatar name={s.name ?? s.id} imageURL={avatarURLs?.[s.id]} size="sm" />
+              <Avatar
+                name={s.name ?? s.id}
+                imageURL={avatarURLs?.[s.id] ?? s.avatarUrl ?? undefined}
+                size="sm"
+              />
               <span className="truncate">{s.name ?? s.id}</span>
             </button>
           ))}
-          {filtered.length === 0 && <Muted className="px-3 py-2">No students found</Muted>}
+          {filtered.length === 0 && (
+            <Muted className="px-3 py-2">No {optionsLabel.toLowerCase()} found</Muted>
+          )}
         </div>
       )}
     </div>

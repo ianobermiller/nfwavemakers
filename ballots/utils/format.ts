@@ -24,14 +24,14 @@ export function compareByLastName(
   return (a.name ?? '').localeCompare(b.name ?? '', undefined, { sensitivity: 'base' });
 }
 
-/** "Alice Smith" → "Smith, A" */
+/** "Alice Smith" → "Smith, A." */
 export function formatSpeakerName(fullName: string): string {
   const lastName = lastNameOf(fullName);
   const initial = fullName.trim().split(/\s+/)[0]?.[0] ?? '';
-  return initial ? `${lastName}, ${initial}` : lastName;
+  return initial ? `${lastName}, ${initial}.` : lastName;
 }
 
-/** [{name: "Alice Smith"}, {name: "Bob Jones"}] → "Smith, A / Jones, B" */
+/** [{name: "Alice Smith"}, {name: "Bob Jones"}] → "Smith, A. / Jones, B." */
 export function formatTeam(speakers: { name?: string | null | undefined }[]): string {
   const names = speakers.map((s) => (s.name ? formatSpeakerName(s.name) : null)).filter(Boolean);
   return names.length > 0 ? names.join(' / ') : '—';

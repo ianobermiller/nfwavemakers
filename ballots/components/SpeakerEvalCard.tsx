@@ -3,7 +3,7 @@ import { SCORE_CATEGORIES, type Position, type SpeakerFormState } from '../types
 import { scoringTotal } from '../utils/format.ts';
 import { AutoTextarea } from './AutoTextarea.tsx';
 import { SpeakerPointsTotal } from './SpeakerPointsTotal.tsx';
-import { StudentPicker } from './StudentPicker.tsx';
+import { UserPicker } from './UserPicker.tsx';
 import { Select } from './ui/Select.tsx';
 
 interface ScoreRowProps {
@@ -89,11 +89,12 @@ export function SpeakerEvalCard({
       </div>
       <div className="flex items-center gap-2">
         <div className="flex-1 min-w-0">
-          <StudentPicker
+          <UserPicker
+            optionsLabel="Students"
             id={`speaker-${pos}`}
             value={speaker.userId}
             onChange={(uid) => onUpdate({ userId: uid })}
-            students={students}
+            users={students}
             avatarURLs={avatarURLs}
             disabled={locked === true}
           />

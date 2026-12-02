@@ -18,7 +18,7 @@ import {
   speechSubmissionError,
   type SpeechDraft,
 } from '../lib/speech.ts';
-import { StudentPicker } from './StudentPicker.tsx';
+import { UserPicker } from './UserPicker.tsx';
 import { BackLink } from './BackLink.tsx';
 import { Button } from './ui/Button.tsx';
 import { Card } from './ui/Card.tsx';
@@ -241,10 +241,11 @@ function SpeechEditor({
                 <label htmlFor={`speech-student-${index}`} className="font-semibold">
                   {draft.event === 'duo' ? `Student ${index + 1}` : 'Student'}
                 </label>
-                <StudentPicker
+                <UserPicker
+                  optionsLabel="Students"
                   id={`speech-student-${index}`}
                   value={draft.speakers[index] ?? ''}
-                  students={students.filter(
+                  users={students.filter(
                     (student) => !draft.speakers.some((id, i) => i !== index && id === student.id),
                   )}
                   onChange={(id) => {

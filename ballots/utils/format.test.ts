@@ -22,10 +22,10 @@ void test('compareByLastName treats missing names as empty', () => {
 });
 
 void test('formatSpeakerName uses last name and first initial', () => {
-  assert.equal(formatSpeakerName('Alice Smith'), 'Smith, A');
-  assert.equal(formatSpeakerName('Abe'), 'Abe, A');
+  assert.equal(formatSpeakerName('Alice Smith'), 'Smith, A.');
+  assert.equal(formatSpeakerName('Abe'), 'Abe, A.');
 });
 
 void test('formatTeam keeps speaker seat order', () => {
-  assert.equal(formatTeam([{ name: 'Ann Smith' }, { name: 'Bob Jones' }]), 'Smith, A / Jones, B');
+  assert.equal(formatTeam([{ name: 'Ann Smith' }, { name: 'Bob Jones' }]), 'Smith, A. / Jones, B.');
 });
