@@ -230,6 +230,7 @@ func ensurePasskeyField(app core.App) error {
 }
 
 type passkeySummary struct {
+	Provider     string    `json:"provider"`
 	ID           string    `json:"id"`
 	RPID         string    `json:"rpid"`
 	RegisteredAt time.Time `json:"registeredAt"`
@@ -239,6 +240,7 @@ func listPasskeys(e *core.RequestEvent) error {
 	items := make([]passkeySummary, 0)
 	for _, credential := range loadCredentials(e.Auth) {
 		items = append(items, passkeySummary{
+			Provider:     passkeyProvider(credential.Authenticator.AAGUID),
 			ID:           base64.RawURLEncoding.EncodeToString(credential.ID),
 			RPID:         credential.RPID,
 			RegisteredAt: credential.RegisteredAt,

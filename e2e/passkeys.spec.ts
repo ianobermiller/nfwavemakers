@@ -3,7 +3,9 @@ import PocketBase from 'pocketbase';
 import { z } from 'zod';
 
 const summaries = z.array(
-  z.object({ id: z.string(), rpid: z.string(), registeredAt: z.string() }).strict(),
+  z
+    .object({ id: z.string(), provider: z.string(), rpid: z.string(), registeredAt: z.string() })
+    .strict(),
 );
 
 test('profile lists, adds, and removes only the signed-in user’s passkeys', async ({
@@ -51,7 +53,7 @@ test('profile lists, adds, and removes only the signed-in user’s passkeys', as
   async function screenshot(state: string): Promise<void> {
     await section.scrollIntoViewIfNeeded();
     await section.screenshot({
-      path: `/tmp/nfw-58cf-${state}-${testInfo.project.name}.png`,
+      path: `/tmp/nfw-y7z0-${state}-${testInfo.project.name}.png`,
       scale: 'css',
     });
   }
@@ -133,11 +135,38 @@ test('profile lists, adds, and removes only the signed-in user’s passkeys', as
         authenticatorId = next.authenticatorId;
       }
     }
+    await expect(section.getByText('Unknown provider', { exact: true })).toHaveCount(2);
+    await screenshot('unknown-provider');
+    // Existing stored credentials gain provider names without re-registration.
+    const stored = await admin.collection('users').getOne(user.id);
+    const credentials = z
+      .array(
+        z.looseObject({
+          authenticator: z.looseObject({ AAGUID: z.string() }),
+        }),
+      )
+      .parse(stored['passkey_credentials']);
+    const aaguids = [
+      'd548826e79b4db40a3d811116f7e8349', // Bitwarden
+      'fbfc3007154e4ecc8c0b6e020557d7bd', // Apple Passwords
+    ];
+    await admin.collection('users').update(user.id, {
+      passkey_credentials: credentials.map((credential, index) => ({
+        ...credential,
+        authenticator: {
+          ...credential.authenticator,
+          AAGUID: Buffer.from(aaguids[index] ?? '', 'hex').toString('base64'),
+        },
+      })),
+    });
+    await page.reload();
+    await expect(section.getByText('Bitwarden', { exact: true })).toBeVisible();
+    await expect(section.getByText('Apple Passwords', { exact: true })).toBeVisible();
     await screenshot('list');
     const response = await list(owner.authStore.token);
     expect(response.ok()).toBe(true);
     const saved = summaries.parse(await response.json());
-    expect(saved).toHaveLength(2);
+    expect(saved.map((passkey) => passkey.provider)).toEqual(['Bitwarden', 'Apple Passwords']);
     const first = saved[0];
     if (!first) throw new Error('No registered passkey');
     expect((await remove(other.authStore.token, first.id)).status()).toBe(404);
@@ -146,14 +175,14 @@ test('profile lists, adds, and removes only the signed-in user’s passkeys', as
     await page.reload();
     await expect(section.getByRole('listitem')).toHaveCount(2);
     await section
-      .getByRole('button', { name: /^Remove Passkey/ })
+      .getByRole('button', { name: /^Remove (Bitwarden|Apple Passwords)/ })
       .first()
       .click();
     await screenshot('confirm');
     await section.getByRole('button', { name: 'Cancel', exact: true }).click();
     await expect(section.getByRole('listitem')).toHaveCount(2);
     await section
-      .getByRole('button', { name: /^Remove Passkey/ })
+      .getByRole('button', { name: /^Remove (Bitwarden|Apple Passwords)/ })
       .first()
       .click();
     await page.route('**/api/passkey/remove', (route) =>
@@ -186,7 +215,7 @@ test('profile lists, adds, and removes only the signed-in user’s passkeys', as
     await expect(section.getByRole('listitem')).toHaveCount(1);
     await expect(section.getByRole('button', { name: 'Add a passkey' })).toHaveCount(0);
     await screenshot('unsupported');
-    await section.getByRole('button', { name: /^Remove Passkey/ }).click();
+    await section.getByRole('button', { name: /^Remove (Bitwarden|Apple Passwords)/ }).click();
     await section.getByRole('button', { name: 'Remove passkey', exact: true }).click();
     await expect(section.getByText('You haven’t added any passkeys yet.')).toBeVisible();
     await screenshot('last-removed');

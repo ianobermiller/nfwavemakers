@@ -22,10 +22,6 @@ async function loadPasskeyList(): Promise<PasskeyList> {
   }
 }
 
-function passkeyName(passkey: SavedPasskey): string {
-  return `Passkey · ${passkey.id.slice(-6)}`;
-}
-
 export function PasskeyRegistration(): React.JSX.Element {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -150,7 +146,7 @@ export function PasskeyRegistration(): React.JSX.Element {
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-semibold text-sm text-slate-800 dark:text-slate-100">
-                      {passkeyName(passkey)}
+                      {passkey.provider}
                     </p>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                       Added{' '}
@@ -172,7 +168,7 @@ export function PasskeyRegistration(): React.JSX.Element {
                     <button
                       type="button"
                       disabled={busy !== null}
-                      aria-label={`Remove ${passkeyName(passkey)}`}
+                      aria-label={`Remove ${passkey.provider}`}
                       className="shrink-0 p-2 text-sm font-semibold text-red-600 dark:text-red-400 cursor-pointer disabled:opacity-50"
                       onClick={() => {
                         setConfirmId(passkey.id);

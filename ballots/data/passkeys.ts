@@ -265,6 +265,7 @@ export async function registerPasskey(): Promise<void> {
 }
 
 const savedPasskeySchema = z.object({
+  provider: z.string().min(1).default('Unknown provider'),
   id: z.string().min(1),
   rpid: z.string(),
   registeredAt: z.string().datetime({ offset: true }),
