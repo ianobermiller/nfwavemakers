@@ -47,8 +47,8 @@ test(
       .create({ judge: judge.id, debate: '', submitted_at: '2026-12-01 12:00:00.000Z' });
     try {
       await signIn(page);
-      await expect(page.getByRole('button', { name: 'Speech', exact: true })).toHaveAttribute(
-        'aria-pressed',
+      await expect(page.getByRole('radio', { name: 'Speech', exact: true })).toHaveAttribute(
+        'aria-checked',
         'true',
       );
       await expect(page.getByRole('table')).toHaveCount(1);
@@ -57,9 +57,9 @@ test(
         path: `/tmp/nfw-q064-speech-${info.project.name}.png`,
         fullPage: true,
       });
-      const toggle = page.getByRole('group', { name: 'Ballot type' });
-      const speechButton = page.getByRole('button', { name: 'Speech', exact: true });
-      const debateButton = page.getByRole('button', { name: 'Debate', exact: true });
+      const toggle = page.getByRole('radiogroup', { name: 'Ballot type' });
+      const speechButton = page.getByRole('radio', { name: 'Speech', exact: true });
+      const debateButton = page.getByRole('radio', { name: 'Debate', exact: true });
       const filter = page.getByRole('combobox', { name: 'User', exact: true });
       await toggle.locator('..').screenshot({
         path: `/tmp/nfw-q064-controls-speech-${info.project.name}.png`,
@@ -98,7 +98,7 @@ test(
         fullPage: true,
       });
       await page.getByRole('combobox', { name: 'User', exact: true }).selectOption('');
-      await page.getByRole('button', { name: 'Debate', exact: true }).click();
+      await page.getByRole('radio', { name: 'Debate', exact: true }).click();
       await expect(page.getByRole('table')).toHaveCount(1);
       await expect(page.locator(`#ballot-btn-${unlinked.id}`)).toBeVisible();
       await expect(page.getByRole('button', { name: 'Stranded', exact: true })).toHaveCount(0);
@@ -159,7 +159,7 @@ test('ballot table paginates, refreshes live changes, and recovers from failed l
     await page.route('**/api/collections/ballots/records*', (route) =>
       route.fulfill({ status: 503, json: { message: 'Temporarily unavailable' } }),
     );
-    await page.getByRole('button', { name: 'Debate', exact: true }).click();
+    await page.getByRole('radio', { name: 'Debate', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('Temporarily unavailable');
     await page.screenshot({ path: '/tmp/nfw-q064-error.png', fullPage: true });
     await page.unroute('**/api/collections/ballots/records*');

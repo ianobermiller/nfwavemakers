@@ -106,6 +106,18 @@ test(
       await page.locator('#email').waitFor({ state: 'hidden' });
       await page.goto('/admin-users');
       await page.getByRole('searchbox', { name: 'Search users' }).fill(suffix);
+      const toggle = page.getByRole('radiogroup', { name: 'User list' });
+      const pending = toggle.getByRole('radio', { name: 'Pending', exact: true });
+      await pending.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(toggle.getByRole('radio', { name: 'Students', exact: true })).toBeChecked();
+      await expect(toggle.getByRole('radio', { name: 'Students', exact: true })).toBeFocused();
+      await page.keyboard.press('End');
+      await expect(toggle.getByRole('radio', { name: 'Archived', exact: true })).toBeChecked();
+      await page.keyboard.press('Home');
+      await expect(pending).toBeChecked();
+      await expect(pending).toBeFocused();
+
       for (const [index, view] of [
         'Pending',
         'Students',
@@ -114,6 +126,17 @@ test(
         'Archived',
       ].entries()) {
         await page.getByRole('radio', { name: view, exact: true }).click();
+        await expect(toggle.getByRole('radio', { name: view, exact: true })).toBeChecked();
+        expect((await toggle.boundingBox())?.height).toBe(48);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+          true,
+        );
+        await toggle.screenshot({
+          path: `/tmp/nfw-q064-users-${view.toLowerCase()}-${testInfo.project.name}.png`,
+          scale: 'css',
+          animations: 'disabled',
+        });
+
         const account = await pb.collection('users').getOne(accounts[index]!);
         expect(account['created']).toBeTruthy();
         const date = new Date(account['created']);

@@ -1,8 +1,7 @@
 import { ListTable } from './ui/ListTable.tsx';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
-import { cn } from 'cnfast';
 import { dialogClass } from './ui/Card.tsx';
 import { headingClass } from './ui/Heading.tsx';
 import { mutedClass } from './ui/Muted.tsx';
@@ -32,6 +31,7 @@ import { StudentPicker } from './StudentPicker.tsx';
 import { Input } from './ui/Input.tsx';
 import { SearchInput } from './ui/SearchInput.tsx';
 import { Select } from './ui/Select.tsx';
+import { SegmentedControl } from './ui/SegmentedControl.tsx';
 
 const ROLE_OPTIONS: { value: Role; label: string }[] = [
   { value: 'student', label: 'Student' },
@@ -68,81 +68,6 @@ function roleFromSelect(value: string): Role {
 
 function roleLabel(role: Role): string {
   return ROLE_OPTIONS.find((option) => option.value === role)?.label ?? role;
-}
-
-function UserListToggle({
-  value,
-  onChange,
-}: {
-  value: UserListView;
-  onChange: (value: UserListView) => void;
-}): React.JSX.Element {
-  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-
-  function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>): void {
-    const delta =
-      event.key === 'ArrowRight' || event.key === 'ArrowDown'
-        ? 1
-        : event.key === 'ArrowLeft' || event.key === 'ArrowUp'
-          ? -1
-          : event.key === 'Home'
-            ? 'home'
-            : event.key === 'End'
-              ? 'end'
-              : null;
-    if (delta === null) return;
-    event.preventDefault();
-    const index = USER_LIST_VIEWS.findIndex((tab) => tab.value === value);
-    const nextIndex =
-      delta === 'home'
-        ? 0
-        : delta === 'end'
-          ? USER_LIST_VIEWS.length - 1
-          : (index + delta + USER_LIST_VIEWS.length) % USER_LIST_VIEWS.length;
-    const next = USER_LIST_VIEWS[nextIndex];
-    if (!next) return;
-    onChange(next.value);
-    buttons.current[nextIndex]?.focus();
-  }
-
-  return (
-    <div
-      aria-label="User list"
-      className="inline-flex h-11 max-w-full items-stretch overflow-x-auto rounded-lg border-2 border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800 sm:shrink-0"
-      onKeyDown={onKeyDown}
-      role="radiogroup"
-    >
-      {USER_LIST_VIEWS.map((tab, index) => {
-        const selected = value === tab.value;
-        const previousSelected = index > 0 && value === USER_LIST_VIEWS[index - 1]?.value;
-        return (
-          <button
-            key={tab.value}
-            ref={(node) => {
-              buttons.current[index] = node;
-            }}
-            aria-checked={selected}
-            className={cn(
-              'flex items-center px-4 text-sm font-semibold whitespace-nowrap cursor-pointer transition-colors',
-              index > 0 &&
-                !selected &&
-                !previousSelected &&
-                'border-l border-slate-200 dark:border-slate-600',
-              selected
-                ? 'bg-nf-blue text-white dark:bg-nf-blue-d'
-                : 'text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-700',
-            )}
-            onClick={() => onChange(tab.value)}
-            role="radio"
-            tabIndex={selected ? 0 : -1}
-            type="button"
-          >
-            {tab.label}
-          </button>
-        );
-      })}
-    </div>
-  );
 }
 
 export function AdminUsers(): React.JSX.Element {
@@ -214,11 +139,16 @@ export function AdminUsers(): React.JSX.Element {
         </button>
       </div>
       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <UserListToggle value={view} onChange={setView} />
+        <SegmentedControl
+          label="User list"
+          options={USER_LIST_VIEWS}
+          value={view}
+          onChange={setView}
+        />
         <div className="min-w-0 w-full flex-1 sm:min-w-48">
           <SearchInput
             aria-label="Search users"
-            className="h-11"
+            className="h-12"
             onValueChange={setQuery}
             placeholder="Search name or email"
             value={query}

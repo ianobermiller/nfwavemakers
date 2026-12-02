@@ -186,7 +186,7 @@ test(
       const speechTable = page.getByRole('table', { name: 'Speech ballots', exact: true });
       await expect(speechTable).toBeVisible();
       await shot('speech-ballots');
-      await page.getByRole('button', { name: 'Debate', exact: true }).click();
+      await page.getByRole('radio', { name: 'Debate', exact: true }).click();
       const debateTable = page.getByRole('table', { name: 'Debate ballots', exact: true });
       await expect(debateTable).toBeVisible();
       await expect(page.getByRole('table')).toHaveCount(1);

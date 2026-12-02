@@ -15,6 +15,7 @@ import { JudgeSubmission } from './JudgeSubmission.tsx';
 import { ListTable } from './ui/ListTable.tsx';
 import { Button } from './ui/Button.tsx';
 import { Select } from './ui/Select.tsx';
+import { SegmentedControl } from './ui/SegmentedControl.tsx';
 import { SpeechBallots } from './dashboard/SpeechBallots.tsx';
 
 type BallotKind = 'speech' | 'debate';
@@ -37,24 +38,15 @@ function Ballots(): React.JSX.Element {
   return (
     <>
       <div className="mb-5 flex flex-wrap items-end gap-4">
-        <div
-          role="group"
-          aria-label="Ballot type"
-          className="grid h-12 grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-900"
-        >
-          {(['speech', 'debate'] satisfies BallotKind[]).map((value) => (
-            <Button
-              key={value}
-              variant={kind === value ? 'primary' : 'ghost'}
-              size="md"
-              className="min-w-20"
-              aria-pressed={kind === value}
-              onClick={() => setKind(value)}
-            >
-              {value === 'speech' ? 'Speech' : 'Debate'}
-            </Button>
-          ))}
-        </div>
+        <SegmentedControl
+          label="Ballot type"
+          options={[
+            { value: 'speech', label: 'Speech' },
+            { value: 'debate', label: 'Debate' },
+          ]}
+          value={kind}
+          onChange={setKind}
+        />
         <label className="mb-0 flex w-full flex-col gap-1 text-xs font-semibold sm:w-64">
           <span className="sr-only">User</span>
           <Select

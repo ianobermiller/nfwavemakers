@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-02T04:54:13Z
-updated_at: 2026-12-02T13:41:12Z
+updated_at: 2026-12-02T13:44:48Z
 ---
 
 Show admin ballots in one table with Speech/Debate toggles and a user filter; remove stranded grouping. Tracked at the repo root because workspace scripts require root tracker beans.
@@ -32,3 +32,12 @@ Both toggle states now use sized button variants with equal-width grid cells. Th
 ### Filter label refinement
 
 Removed the visible User label while preserving its screen-reader label. Toggle and filter alignment remains verified. Build, check, all 111 unit tests, and all 77 E2E tests pass; inspected updated dark-mode screenshots of both toggle states.
+
+## Shared segmented control
+
+- [x] Extract the Speech/Debate appearance into a shared control and migrate both admin toggles.
+- [x] Preserve keyboard selection, verify desktop/mobile behavior, and inspect dark screenshots.
+
+### Shared control summary
+
+Added a generic SegmentedControl that owns the Speech/Debate appearance, equal-sized options, radio semantics, and roving keyboard focus. Migrated both admin toggles and deleted UserListToggle. Aligned users search height with the control. Updated browser coverage for radio semantics and arrow/Home/End selection, and inspected dark screenshots for all five user states and both ballot states on desktop/mobile. Build and check pass, all 111 unit tests pass, and all 77 E2E tests pass.
