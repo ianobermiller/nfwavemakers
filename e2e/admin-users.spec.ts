@@ -55,3 +55,81 @@ test('missing partner label only appears for Team Policy students', async ({ pag
     for (const id of ids) await pb.collection('users').delete(id);
   }
 });
+
+test('admin lists show stored account creation dates in every view', async ({ page }, testInfo) => {
+  const pb = new PocketBase(process.env['POCKETBASE_TEST_URL']);
+  pb.autoCancellation(false);
+  await pb
+    .collection('_superusers')
+    .authWithPassword(
+      process.env['PB_SUPERUSER_EMAIL'] ?? '',
+      process.env['PB_SUPERUSER_PASSWORD'] ?? '',
+    );
+  const suffix = crypto.randomUUID().slice(0, 8);
+  const accounts: string[] = [];
+  try {
+    for (const [view, role, approved, archived] of [
+      ['Pending', 'student', false, false],
+      ['Students', 'student', true, false],
+      ['Parents', 'parent', true, false],
+      ['Admins', 'admin', true, false],
+      ['Archived', 'student', true, true],
+    ] as const) {
+      const account = await pb.collection('users').create({
+        name: `Creation Date ${view}`,
+        email: `created-${view.toLowerCase()}-${suffix}@example.com`,
+        password: 'creation-date-test',
+        passwordConfirm: 'creation-date-test',
+        role,
+        approved,
+        archived,
+        verified: true,
+        category: 'speech',
+      });
+      accounts.push(account.id);
+    }
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/admin-users');
+    await page.getByRole('button', { name: 'Use a password' }).click();
+    await page.locator('#email').fill(process.env['E2E_ADMIN_EMAIL'] ?? '');
+    await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
+    await page.getByRole('button', { name: 'Sign In', exact: true }).click();
+    await page.locator('#email').waitFor({ state: 'hidden' });
+    const notNow = page.getByRole('button', { name: 'Not now' });
+    if (await notNow.isVisible()) await notNow.click();
+    await page.goto('/admin-users');
+    await page.getByRole('searchbox', { name: 'Search users' }).fill(suffix);
+    for (const [index, view] of [
+      'Pending',
+      'Students',
+      'Parents',
+      'Admins',
+      'Archived',
+    ].entries()) {
+      await page.getByRole('radio', { name: view, exact: true }).click();
+      const account = await pb.collection('users').getOne(accounts[index]!);
+      expect(account['created']).toBeTruthy();
+      const date = new Date(account['created']);
+      const time = page.locator('time');
+      await expect(time).toHaveAttribute('datetime', date.toISOString());
+      await expect(time).toHaveText(
+        await page.evaluate(
+          (created) =>
+            new Date(created).toLocaleDateString(undefined, {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+            }),
+          date.toISOString(),
+        ),
+      );
+      await expect(time).toHaveAttribute('title', /\d/);
+      await page.screenshot({
+        path: `/tmp/nfw-f0db-${view.toLowerCase()}-${testInfo.project.name}.png`,
+        fullPage: true,
+      });
+    }
+  } finally {
+    await Promise.all(accounts.map((id) => pb.collection('users').delete(id)));
+  }
+});

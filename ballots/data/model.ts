@@ -2,6 +2,7 @@ import type { DebateEvent, Position, Role, StudentCategory, Winner } from '../ty
 
 export interface User {
   id: string;
+  created: string | null;
   approved: boolean;
   archived: boolean;
   avatarUrl: string | null;

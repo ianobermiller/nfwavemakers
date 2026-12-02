@@ -5,6 +5,7 @@ import { affectsBallots, debateHasUser } from './liveEvents.ts';
 
 const user: User = {
   id: 'speaker',
+  created: null,
   name: 'Speaker',
   approved: true,
   archived: false,

@@ -26,6 +26,7 @@ import { collections, pb } from './pocketbase.ts';
 import { planBallotSave, type PreparedBallotSave } from '../services/ballotSave.ts';
 
 interface UserRecord extends RecordModel {
+  created?: string;
   approved?: boolean;
   archived?: boolean;
   avatar: string;
@@ -141,6 +142,7 @@ function optionalText(value: string): string | undefined {
 function mapUser(record: UserRecord): User {
   return {
     id: record.id,
+    created: record.created || null,
     approved: record.approved ?? false,
     archived: record.archived ?? false,
     avatarUrl: record.avatar ? pb.files.getURL(record, record.avatar, { thumb: '100x100' }) : null,
