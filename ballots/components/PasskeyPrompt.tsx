@@ -55,8 +55,11 @@ export function PasskeyPrompt(): React.JSX.Element | null {
         const usable = await passkeysUsable();
         const saved = usable ? await listPasskeys() : [];
         if (cancelled) return;
-        clearPasskeyOffer();
-        setOpen(usable && saved.length === 0);
+        if (!usable || saved.length > 0) {
+          clearPasskeyOffer();
+          return;
+        }
+        setOpen(true);
       } catch {
         // This optional offer requires confirmation that no passkeys are saved.
         if (!cancelled) clearPasskeyOffer();
