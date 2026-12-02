@@ -99,6 +99,6 @@ Ready. Work entirely inside the workspace:
   cd ${path.relative(root, worktreeDir)}
 
 Commit with the bean id (${bean}). Verify with \`npm run build\`,
-\`npm run check\`, and \`npm run test:e2e\`. The main checkout owns port 3000. Serve this workspace
+\`npm run check\`, \`npm run test:unit\`, and the full \`npm run test:e2e\` suite. The main checkout owns port 3000. Serve this workspace
 with \`npx vite --port 0\`.
 `);

@@ -301,30 +301,34 @@ test('switching ballot grouping keeps the current list visible while loading', a
   }
 });
 
-test('ballot summary views enforce admin-only collection rules', async () => {
-  const url = process.env['POCKETBASE_TEST_URL'];
-  const guest = new PocketBase(url);
-  const student = new PocketBase(url);
-  await student
-    .collection('users')
-    .authWithPassword(process.env['E2E_STUDENT_EMAIL'] ?? '', process.env['E2E_PASSWORD'] ?? '');
-  const admin = new PocketBase(url);
-  await admin
-    .collection('users')
-    .authWithPassword(process.env['E2E_ADMIN_EMAIL'] ?? '', process.env['E2E_PASSWORD'] ?? '');
-  for (const collection of ['admin_ballot_debates', 'admin_ballot_students']) {
-    expect((await guest.collection(collection).getList(1, 20)).items).toEqual([]);
-    expect((await student.collection(collection).getList(1, 20)).items).toEqual([]);
-    const allowed = await admin.collection(collection).getList(1, 20);
-    expect(allowed.items.length).toBeGreaterThan(0);
-    await expect(
-      guest.collection(collection).getOne(allowed.items[0]?.id ?? ''),
-    ).rejects.toMatchObject({ status: 404 });
-    await expect(
-      student.collection(collection).getOne(allowed.items[0]?.id ?? ''),
-    ).rejects.toMatchObject({ status: 404 });
-  }
-});
+test(
+  'ballot summary views enforce admin-only collection rules',
+  { tag: '@integration' },
+  async () => {
+    const url = process.env['POCKETBASE_TEST_URL'];
+    const guest = new PocketBase(url);
+    const student = new PocketBase(url);
+    await student
+      .collection('users')
+      .authWithPassword(process.env['E2E_STUDENT_EMAIL'] ?? '', process.env['E2E_PASSWORD'] ?? '');
+    const admin = new PocketBase(url);
+    await admin
+      .collection('users')
+      .authWithPassword(process.env['E2E_ADMIN_EMAIL'] ?? '', process.env['E2E_PASSWORD'] ?? '');
+    for (const collection of ['admin_ballot_debates', 'admin_ballot_students']) {
+      expect((await guest.collection(collection).getList(1, 20)).items).toEqual([]);
+      expect((await student.collection(collection).getList(1, 20)).items).toEqual([]);
+      const allowed = await admin.collection(collection).getList(1, 20);
+      expect(allowed.items.length).toBeGreaterThan(0);
+      await expect(
+        guest.collection(collection).getOne(allowed.items[0]?.id ?? ''),
+      ).rejects.toMatchObject({ status: 404 });
+      await expect(
+        student.collection(collection).getOne(allowed.items[0]?.id ?? ''),
+      ).rejects.toMatchObject({ status: 404 });
+    }
+  },
+);
 
 test('admin ballot views fit a phone and keep feedback inside the selected row', async ({
   page,

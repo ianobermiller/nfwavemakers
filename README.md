@@ -85,7 +85,10 @@ and PocketBase logs. Notification tests run the real cron job explicitly while
 the temporary instance's automatic scheduler is stopped.
 
 All specs import `test` from `e2e/fixtures.ts` to receive an isolated backend.
-Lint rejects direct runner imports in spec files.
+Lint rejects direct runner imports in spec files. Backend and build checks tagged
+`@integration` run once without a browser. Browser scenarios run on desktop
+and mobile. `npm run test:e2e` includes all three projects; use
+`npm run test:e2e -- --project=integration` for backend and build checks alone.
 Run a smaller worker pool with `npm run test:e2e -- --workers=4`.
 See [E2E performance](docs/e2e-performance.md) for measurements and reproduction.
 
@@ -94,7 +97,8 @@ See [E2E performance](docs/e2e-performance.md) for measurements and reproduction
 - `npm run dev` — Vite development server
 - `npm run check` — types, lint, and unused-code checks
 - `npm run build` — production build
-- `npm run test:e2e` — Flashwright against a private PocketBase database per test
+- `npm run test:unit` — application unit tests and landing-script tests
+- `npm run test:e2e` — full browser and integration suite against private PocketBase databases
 - `npm run seed:lessons` — create missing lesson records from `ballots/content/lessons`
 - `npm run deploy:hooks` — emergency SCP of `pb_hooks` to `/opt/pb-nfw` (prefer the Action)
 - `npm run pages:deploy` — deploy `_site` to Cloudflare Pages

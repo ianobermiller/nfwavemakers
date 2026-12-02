@@ -136,9 +136,12 @@ test.describe('Student picker', () => {
 });
 
 test.describe('Judge ballot view', () => {
-  test('judge sees submitted ballot in dashboard', async ({ page }) => {
+  test('judge opens dashboard feedback and can load the submitted ballot directly', async ({
+    page,
+  }) => {
     const judgeEmail = process.env['E2E_JUDGE_EMAIL'];
-    if (!judgeEmail) throw new Error('Missing E2E_JUDGE_EMAIL');
+    const ballotId = process.env['E2E_BALLOT_ID'];
+    if (!judgeEmail || !ballotId) throw new Error('Missing e2e env vars');
 
     await signIn(page, judgeEmail);
     await page.goto(`/dashboard`);
@@ -153,14 +156,10 @@ test.describe('Judge ballot view', () => {
       await expect(seeded).toBeVisible({ timeout: 2_000 });
       await expect(seeded).toContainText('2024-01-15');
     });
-  });
 
-  test('judge can view submitted ballot as read-only', async ({ page }) => {
-    const judgeEmail = process.env['E2E_JUDGE_EMAIL'];
-    const ballotId = process.env['E2E_BALLOT_ID'];
-    if (!judgeEmail || !ballotId) throw new Error('Missing e2e env vars');
-
-    await signIn(page, judgeEmail);
+    await page.locator(`[id="history-ballot-${ballotId}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`/ballot/${ballotId}$`));
+    await expect(page.getByText('Affirmative had stronger evidence.')).toBeVisible();
     await page.goto(`/ballot/${ballotId}`);
 
     await waitForLoaded(page, async () => {
@@ -181,9 +180,12 @@ test.describe('Judge ballot view', () => {
 });
 
 test.describe('Student ballot view', () => {
-  test('student sees submitted ballot in dashboard', async ({ page }) => {
+  test('student opens dashboard feedback and can load the full debate directly', async ({
+    page,
+  }) => {
     const studentEmail = process.env['E2E_STUDENT_EMAIL'];
-    if (!studentEmail) throw new Error('Missing E2E_STUDENT_EMAIL');
+    const debateId = process.env['E2E_DEBATE_ID'];
+    if (!studentEmail || !debateId) throw new Error('Missing e2e env vars');
 
     await signIn(page, studentEmail);
     await page.goto(`/dashboard`);
@@ -194,14 +196,10 @@ test.describe('Student ballot view', () => {
         timeout: 2_000,
       });
     });
-  });
 
-  test('student can view full ballot for their debate', async ({ page }) => {
-    const studentEmail = process.env['E2E_STUDENT_EMAIL'];
-    const debateId = process.env['E2E_DEBATE_ID'];
-    if (!studentEmail || !debateId) throw new Error('Missing e2e env vars');
-
-    await signIn(page, studentEmail);
+    await page.getByRole('button').filter({ hasText: 'Judge: Bob Judge' }).click();
+    await expect(page).toHaveURL(new RegExp(`/debate/${debateId}$`));
+    await expect(page.getByText('Affirmative had stronger evidence.')).toBeVisible();
     await page.goto(`/debate/${debateId}`);
 
     await waitForLoaded(page, async () => {
@@ -223,25 +221,6 @@ test.describe('Student ballot view', () => {
       });
     });
     await expect(page.locator('text=No submitted ballots yet')).not.toBeVisible();
-  });
-});
-
-test.describe('Routing', () => {
-  test('hash routing renders app without crash', async ({ page }) => {
-    const debateId = process.env['E2E_DEBATE_ID'];
-    const routes = ['', 'dashboard', 'admin', ...(debateId ? [`judge/${debateId}`] : [])];
-    for (const route of routes) {
-      await page.goto(`/${route}`);
-      await expect(page.locator('body')).toBeVisible();
-    }
-  });
-});
-
-test.describe('Mobile layout', () => {
-  test('app renders auth screen on mobile viewport', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/ballots');
-    await expect(page.locator('#email')).toBeVisible();
   });
 });
 

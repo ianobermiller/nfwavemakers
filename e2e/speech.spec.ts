@@ -174,58 +174,64 @@ test('Duo uses interpretation criteria, resets event scores, and shares feedback
   }
 });
 
-test('API rejects unauthorized writes and incomplete speech submissions', async () => {
-  const f = await fixture();
-  const base = {
-    judge: f.judge.record.id,
-    speakers: [f.student.record.id],
-    event: 'open',
-    date: '2026-11-30',
-    duration: '6:20',
-    notes: 'Good characterization',
-    content: 4,
-    organization: 4,
-    characterization: 4,
-    blocking: 4,
-    impact: 4,
-  };
-  const ballot = await f.judge.client.collection('speech_ballots').create(base);
-  await expect(
-    f.stranger.client.collection('speech_ballots').update(ballot.id, { notes: 'Changed' }),
-  ).rejects.toMatchObject({ status: 404 });
-  await expect(
-    f.student.client.collection('speech_ballots').create({ ...base, judge: f.student.record.id }),
-  ).rejects.toMatchObject({ status: 400 });
-  await expect(
-    f.judge.client.collection('speech_ballots').create({ ...base, judge: f.stranger.record.id }),
-  ).rejects.toMatchObject({ status: 400 });
-  await expect(
-    f.judge.client
-      .collection('speech_ballots')
-      .update(ballot.id, { speakers: [f.judge.record.id] }),
-  ).rejects.toMatchObject({ status: 400 });
-  await expect(
-    f.judge.client
-      .collection('speech_ballots')
-      .update(ballot.id, { submitted_at: new Date().toISOString(), duration: '6:99' }),
-  ).rejects.toMatchObject({ status: 400 });
-  const partial = await f.judge.client.collection('speech_ballots').update(ballot.id, {
-    submitted_at: new Date().toISOString(),
-    blocking: 0,
-    duration: '',
-  });
-  expect(partial['blocking']).toBe(0);
-  expect(partial['duration']).toBe('');
-  expect(partial['characterization']).toBe(4);
-  const anonymous = new PocketBase(process.env['POCKETBASE_TEST_URL']);
-  await expect(anonymous.collection('speech_ballots').getOne(ballot.id)).rejects.toMatchObject({
-    status: 404,
-  });
-  await f.admin.collection('users').update(f.stranger.record.id, { approved: false });
-  await expect(
-    f.stranger.client.collection('speech_ballots').create({ ...base, judge: f.stranger.record.id }),
-  ).rejects.toMatchObject({ status: 400 });
-});
+test(
+  'API rejects unauthorized writes and incomplete speech submissions',
+  { tag: '@integration' },
+  async () => {
+    const f = await fixture();
+    const base = {
+      judge: f.judge.record.id,
+      speakers: [f.student.record.id],
+      event: 'open',
+      date: '2026-11-30',
+      duration: '6:20',
+      notes: 'Good characterization',
+      content: 4,
+      organization: 4,
+      characterization: 4,
+      blocking: 4,
+      impact: 4,
+    };
+    const ballot = await f.judge.client.collection('speech_ballots').create(base);
+    await expect(
+      f.stranger.client.collection('speech_ballots').update(ballot.id, { notes: 'Changed' }),
+    ).rejects.toMatchObject({ status: 404 });
+    await expect(
+      f.student.client.collection('speech_ballots').create({ ...base, judge: f.student.record.id }),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      f.judge.client.collection('speech_ballots').create({ ...base, judge: f.stranger.record.id }),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      f.judge.client
+        .collection('speech_ballots')
+        .update(ballot.id, { speakers: [f.judge.record.id] }),
+    ).rejects.toMatchObject({ status: 400 });
+    await expect(
+      f.judge.client
+        .collection('speech_ballots')
+        .update(ballot.id, { submitted_at: new Date().toISOString(), duration: '6:99' }),
+    ).rejects.toMatchObject({ status: 400 });
+    const partial = await f.judge.client.collection('speech_ballots').update(ballot.id, {
+      submitted_at: new Date().toISOString(),
+      blocking: 0,
+      duration: '',
+    });
+    expect(partial['blocking']).toBe(0);
+    expect(partial['duration']).toBe('');
+    expect(partial['characterization']).toBe(4);
+    const anonymous = new PocketBase(process.env['POCKETBASE_TEST_URL']);
+    await expect(anonymous.collection('speech_ballots').getOne(ballot.id)).rejects.toMatchObject({
+      status: 404,
+    });
+    await f.admin.collection('users').update(f.stranger.record.id, { approved: false });
+    await expect(
+      f.stranger.client
+        .collection('speech_ballots')
+        .create({ ...base, judge: f.stranger.record.id }),
+    ).rejects.toMatchObject({ status: 400 });
+  },
+);
 
 test('student searches for a peer, saves a private draft, submits and shares final feedback', async ({
   page,
@@ -297,37 +303,49 @@ test('student searches for a peer, saves a private draft, submits and shares fin
   await context.close();
 });
 
-test('student cannot judge themselves or a Duo including themselves, but can manage their own peer draft', async () => {
-  const f = await fixture();
-  const data = { judge: f.student.record.id, speakers: [f.partner.record.id], event: 'impromptu' };
-  const draft = await f.student.client.collection('speech_ballots').create(data);
-  await f.student.client.collection('speech_ballots').update(draft.id, { title: 'Peer draft' });
-  await expect(
-    f.student.client.collection('speech_ballots').update(draft.id, { judge: f.partner.record.id }),
-  ).rejects.toMatchObject({ status: 404 });
-  for (const speakers of [[f.student.record.id], [f.student.record.id, f.partner.record.id]]) {
+test(
+  'student cannot judge themselves or a Duo including themselves, but can manage their own peer draft',
+  { tag: '@integration' },
+  async () => {
+    const f = await fixture();
+    const data = {
+      judge: f.student.record.id,
+      speakers: [f.partner.record.id],
+      event: 'impromptu',
+    };
+    const draft = await f.student.client.collection('speech_ballots').create(data);
+    await f.student.client.collection('speech_ballots').update(draft.id, { title: 'Peer draft' });
     await expect(
-      f.student.client.collection('speech_ballots').create({ ...data, event: 'duo', speakers }),
-    ).rejects.toMatchObject({ status: 400 });
+      f.student.client
+        .collection('speech_ballots')
+        .update(draft.id, { judge: f.partner.record.id }),
+    ).rejects.toMatchObject({ status: 404 });
+    for (const speakers of [[f.student.record.id], [f.student.record.id, f.partner.record.id]]) {
+      await expect(
+        f.student.client.collection('speech_ballots').create({ ...data, event: 'duo', speakers }),
+      ).rejects.toMatchObject({ status: 400 });
+      await expect(
+        f.student.client.collection('speech_ballots').update(draft.id, { event: 'duo', speakers }),
+      ).rejects.toMatchObject({ status: 400 });
+    }
+    await f.student.client.collection('speech_ballots').delete(draft.id);
     await expect(
-      f.student.client.collection('speech_ballots').update(draft.id, { event: 'duo', speakers }),
-    ).rejects.toMatchObject({ status: 400 });
-  }
-  await f.student.client.collection('speech_ballots').delete(draft.id);
-  await expect(
-    f.student.client.collection('speech_ballots').getOne(draft.id),
-  ).rejects.toMatchObject({ status: 404 });
-  for (const restriction of [
-    { approved: false },
-    { approved: true, archived: true },
-    { archived: false, verified: false },
-  ]) {
-    await f.admin.collection('users').update(f.student.record.id, restriction);
-    await expect(f.student.client.collection('speech_ballots').create(data)).rejects.toMatchObject({
-      status: 400,
-    });
-  }
-});
+      f.student.client.collection('speech_ballots').getOne(draft.id),
+    ).rejects.toMatchObject({ status: 404 });
+    for (const restriction of [
+      { approved: false },
+      { approved: true, archived: true },
+      { archived: false, verified: false },
+    ]) {
+      await f.admin.collection('users').update(f.student.record.id, restriction);
+      await expect(
+        f.student.client.collection('speech_ballots').create(data),
+      ).rejects.toMatchObject({
+        status: 400,
+      });
+    }
+  },
+);
 
 test('admin My Judging shows only own speeches while Ballots shows every judge', async ({
   page,

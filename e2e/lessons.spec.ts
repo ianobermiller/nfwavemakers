@@ -32,10 +32,6 @@ async function waitForLoaded(
 }
 
 test.describe('Lessons', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.emulateMedia({ colorScheme: 'dark' });
-  });
-
   test('asks visitors to sign in before showing lesson notes', async ({ page }) => {
     await page.goto('/lessons');
     await expect(page.getByRole('heading', { name: 'Sign in or create account' })).toBeVisible();
@@ -189,19 +185,23 @@ test.describe('Lessons', () => {
     ).toBeVisible();
   });
 
-  test('lesson bodies are not shipped in the public client bundle', async ({ request }) => {
-    const response = await request.get('/');
-    expect(response.ok()).toBeTruthy();
-    const html = await response.text();
-    const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((match) => match[1]!);
-    expect(scriptSrcs.length).toBeGreaterThan(0);
+  test(
+    'lesson bodies are not shipped in the public client bundle',
+    { tag: '@integration' },
+    async ({ request }) => {
+      const response = await request.get('/');
+      expect(response.ok()).toBeTruthy();
+      const html = await response.text();
+      const scriptSrcs = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((match) => match[1]!);
+      expect(scriptSrcs.length).toBeGreaterThan(0);
 
-    for (const src of scriptSrcs) {
-      const asset = await request.get(src);
-      expect(asset.ok()).toBeTruthy();
-      const body = await asset.text();
-      expect(body).not.toContain('Your voice isn’t just how you sound');
-      expect(body).not.toContain('Three dimensions of characterization');
-    }
-  });
+      for (const src of scriptSrcs) {
+        const asset = await request.get(src);
+        expect(asset.ok()).toBeTruthy();
+        const body = await asset.text();
+        expect(body).not.toContain('Your voice isn’t just how you sound');
+        expect(body).not.toContain('Three dimensions of characterization');
+      }
+    },
+  );
 });

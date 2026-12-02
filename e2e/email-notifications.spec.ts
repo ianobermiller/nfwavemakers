@@ -134,7 +134,7 @@ async function passwordSignIn(page: Page, email: string) {
   await expect(page.locator('#email')).toBeHidden();
 }
 
-test.beforeEach(async ({ page }) => {
+async function prepareNotificationPage(page: Page) {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.addLocatorHandler(
     page.getByRole('dialog', { name: 'Sign in faster next time' }),
@@ -145,13 +145,14 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     PublicKeyCredential.isConditionalMediationAvailable = async () => false;
   });
-});
+}
 
 test('judge assignment emails contain working links, notify only additions, and retry SMTP failures', async ({
   page,
   request,
   f,
 }, info) => {
+  await prepareNotificationPage(page);
   await f.admin.collection('debates').update(f.debate.id, { judges: [f.judge.id] });
   await flush(f);
   await expect.poll(async () => (await mail(request, f.judge['email'])).length).toBe(1);
@@ -227,6 +228,7 @@ test('submitted debate feedback emails survive OTP sign-in and approval gates; d
   request,
   f,
 }, info) => {
+  await prepareNotificationPage(page);
   const ballotId = crypto.randomUUID().replaceAll('-', '').slice(0, 15);
   const batch = f.admin.createBatch();
   batch.collection('ballots').create({
@@ -339,6 +341,7 @@ test('speech and standalone debate submissions email each participant a direct f
   request,
   f,
 }, info) => {
+  await prepareNotificationPage(page);
   const speech = await f.admin.collection('speech_ballots').create({
     judge: f.judge.id,
     speakers: [f.alice.id, f.bob.id],
@@ -388,6 +391,7 @@ test('a judge email destination survives an expired session and passkey sign-in'
   request,
   f,
 }, info) => {
+  await prepareNotificationPage(page);
   test.skip(
     info.project.name !== 'chromium',
     'Virtual WebAuthn authenticator uses desktop Chromium',
@@ -438,56 +442,59 @@ test('a judge email destination survives an expired session and passkey sign-in'
   }
 });
 
-test('delivery suppresses deleted ballots and archived recipients, and resumes an expired worker lease', async ({
-  request,
-  f,
-}) => {
-  async function submittedSpeech() {
-    return f.admin.collection('speech_ballots').create({
+test(
+  'delivery suppresses deleted ballots and archived recipients, and resumes an expired worker lease',
+  { tag: '@integration' },
+  async ({ request, f }) => {
+    async function submittedSpeech() {
+      return f.admin.collection('speech_ballots').create({
+        judge: f.judge.id,
+        speakers: [f.alice.id, f.bob.id],
+        event: 'duo',
+        date: '2026-12-01',
+        title: 'A fresh submission',
+        duration: '6:30',
+        notes: 'Well prepared.',
+        content: 4,
+        organization: 4,
+        impact: 4,
+        characterization: 4,
+        blocking: 4,
+        submitted_at: new Date().toISOString(),
+      });
+    }
+    const removed = await submittedSpeech();
+    await f.admin.collection('speech_ballots').delete(removed.id);
+    const deleted = await f.admin.collection('ballots').create({
       judge: f.judge.id,
-      speakers: [f.alice.id, f.bob.id],
-      event: 'duo',
-      date: '2026-12-01',
-      title: 'A fresh submission',
-      duration: '6:30',
-      notes: 'Well prepared.',
-      content: 4,
-      organization: 4,
-      impact: 4,
-      characterization: 4,
-      blocking: 4,
+      debate: f.debate.id,
       submitted_at: new Date().toISOString(),
     });
-  }
-  const removed = await submittedSpeech();
-  await f.admin.collection('speech_ballots').delete(removed.id);
-  const deleted = await f.admin.collection('ballots').create({
-    judge: f.judge.id,
-    debate: f.debate.id,
-    submitted_at: new Date().toISOString(),
-  });
-  await f.admin
-    .collection('speaker_evals')
-    .create({ ballot: deleted.id, speaker: f.alice.id, position: 'aff1' });
-  await f.admin.collection('ballots').update(deleted.id, { deleted_at: new Date().toISOString() });
-  await flush(f);
-  expect(await mail(request, f.alice['email'])).toHaveLength(0);
-  expect(await mail(request, f.bob['email'])).toHaveLength(0);
+    await f.admin
+      .collection('speaker_evals')
+      .create({ ballot: deleted.id, speaker: f.alice.id, position: 'aff1' });
+    await f.admin
+      .collection('ballots')
+      .update(deleted.id, { deleted_at: new Date().toISOString() });
+    await flush(f);
+    expect(await mail(request, f.alice['email'])).toHaveLength(0);
+    expect(await mail(request, f.bob['email'])).toHaveLength(0);
 
-  await f.admin.collection('users').update(f.alice.id, { archived: true });
-  const speech = await submittedSpeech();
-  const job = await f.admin
-    .collection('ballot_notifications')
-    .getFirstListItem(f.admin.filter('source = {:id}', { id: speech.id }));
-  // A worker died while holding this lease. Expired leases are eligible again.
-  await f.admin.collection('ballot_notifications').update(job.id, {
-    next_attempt: '2020-01-01 00:00:00Z',
-    attempts: 1,
-  });
-  await flush(f);
-  await expect.poll(async () => (await mail(request, f.bob['email'])).length).toBe(1);
-  expect(await mail(request, f.alice['email'])).toHaveLength(0);
-  const recovered = await f.admin.collection('ballot_notifications').getOne(job.id);
-  expect(recovered['attempts']).toBe(2);
-  expect(recovered['completed_at']).not.toBe('');
-});
+    await f.admin.collection('users').update(f.alice.id, { archived: true });
+    const speech = await submittedSpeech();
+    const job = await f.admin
+      .collection('ballot_notifications')
+      .getFirstListItem(f.admin.filter('source = {:id}', { id: speech.id }));
+    // A worker died while holding this lease. Expired leases are eligible again.
+    await f.admin.collection('ballot_notifications').update(job.id, {
+      next_attempt: '2020-01-01 00:00:00Z',
+      attempts: 1,
+    });
+    await flush(f);
+    await expect.poll(async () => (await mail(request, f.bob['email'])).length).toBe(1);
+    expect(await mail(request, f.alice['email'])).toHaveLength(0);
+    const recovered = await f.admin.collection('ballot_notifications').getOne(job.id);
+    expect(recovered['attempts']).toBe(2);
+    expect(recovered['completed_at']).not.toBe('');
+  },
+);

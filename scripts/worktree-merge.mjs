@@ -174,9 +174,11 @@ console.log("\nVerifying workspace (npm run build)…");
 const build = spawnSync("npm", ["run", "build"], { cwd: wt, stdio: "inherit" });
 console.log("\nVerifying workspace types and lint (npm run check)…");
 const check = spawnSync("npm", ["run", "check"], { cwd: wt, stdio: "inherit" });
+console.log("\nVerifying workspace unit tests (npm run test:unit)…");
+const unit = spawnSync("npm", ["run", "test:unit"], { cwd: wt, stdio: "inherit" });
 console.log("\nVerifying workspace E2E tests (npm run test:e2e)…");
 const e2e = spawnSync("npm", ["run", "test:e2e"], { cwd: wt, stdio: "inherit" });
-if (build.status !== 0 || check.status !== 0 || e2e.status !== 0) {
+if (build.status !== 0 || check.status !== 0 || unit.status !== 0 || e2e.status !== 0) {
   fail(`Verification failed in ${displayPath(wt)}. Main is unchanged. Fix and commit there, then retry.`);
 }
 

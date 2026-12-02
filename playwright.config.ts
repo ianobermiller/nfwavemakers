@@ -40,9 +40,11 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    { name: 'integration', grep: /@integration/ },
+    { name: 'chromium', grepInvert: /@integration/, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'mobile',
+      grepInvert: /@integration/,
       // The large refresh fixture runs once, as before.
       testIgnore: '**/admin-refresh.spec.ts',
       use: { ...devices['Pixel 7'] },
