@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-02T03:14:37Z
-updated_at: 2026-12-02T04:42:18Z
+updated_at: 2026-12-02T04:47:28Z
 ---
 
 Replace card lists with responsive tables and verify desktop and mobile dark mode layouts.
@@ -51,3 +51,9 @@ Build and code checks passed. Full suite: 130 passed, 9 skipped. Final focused u
 Moved debate partner information from the name/email cell beneath the student category. Categories use stronger semibold text; partner details use muted italic text. Preserved the rule that only Team Policy students show a missing-partner message, while existing partner assignments remain visible. Updated visual fixtures to show a linked partnership.
 
 Build and code checks passed; full suite: 130 passed, 9 skipped. Final desktop/mobile partner screenshots passed. Still unlanded for review.
+
+### Partner copy and column priority
+
+Removed partner italics and the Partner: prefix. Assigned partners display their name; unset partners read No Partner. Moved Created after Category/Type as the last data column, keeping actions at the far right. Updated assertions for the new order and copy.
+
+Build and code checks passed; full suite: 130 passed, 9 skipped. Dark-mode screenshots refreshed for all user tabs on desktop and mobile. Still unlanded for review.

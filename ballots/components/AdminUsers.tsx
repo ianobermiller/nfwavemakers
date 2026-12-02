@@ -235,8 +235,8 @@ export function AdminUsers(): React.JSX.Element {
         label="Users"
         columns={[
           { label: 'Name / Email' },
-          { label: 'Created' },
           ...(showUserDetails ? [{ label: userDetailsHeading }] : []),
+          { label: 'Created' },
           {
             label: 'Actions',
             className:
@@ -273,22 +273,6 @@ export function AdminUsers(): React.JSX.Element {
                   </div>
                 </div>
               </td>
-              <td className="text-xs text-slate-500 dark:text-slate-400">
-                {u.created ? (
-                  <time
-                    dateTime={new Date(u.created).toISOString()}
-                    title={new Date(u.created).toLocaleString()}
-                  >
-                    {new Date(u.created).toLocaleDateString(undefined, {
-                      year: 'numeric',
-                      month: 'short',
-                      day: 'numeric',
-                    })}
-                  </time>
-                ) : (
-                  <span title="Creation date unavailable">—</span>
-                )}
-              </td>
               {showUserDetails && (
                 <td>
                   <div className="flex flex-col items-start gap-1.5">
@@ -313,7 +297,7 @@ export function AdminUsers(): React.JSX.Element {
                           {STUDENT_CATEGORY_LABELS[u.category ?? 'speech']}
                         </span>
                         {u.approved && (u.category === 'tp' || u.partnerId) && (
-                          <span className="break-words text-xs italic text-slate-500 dark:text-slate-400">
+                          <span className="break-words text-xs text-slate-500 dark:text-slate-400">
                             {partnerLabel(u, allUsers)}
                           </span>
                         )}
@@ -322,6 +306,22 @@ export function AdminUsers(): React.JSX.Element {
                   </div>
                 </td>
               )}
+              <td className="text-xs text-slate-500 dark:text-slate-400">
+                {u.created ? (
+                  <time
+                    dateTime={new Date(u.created).toISOString()}
+                    title={new Date(u.created).toLocaleString()}
+                  >
+                    {new Date(u.created).toLocaleDateString(undefined, {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </time>
+                ) : (
+                  <span title="Creation date unavailable">—</span>
+                )}
+              </td>
               <td>
                 <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center">
                   {!isMe && pending && (
@@ -364,11 +364,11 @@ export function AdminUsers(): React.JSX.Element {
 }
 
 function partnerLabel(student: User, users: User[]): string {
-  if (!student.partnerId) return 'No debate partner';
+  if (!student.partnerId) return 'No Partner';
   const partner = users.find((user) => user.id === student.partnerId);
   if (!partner) return 'Debate partner set';
   const name = partner.name ?? partner.email ?? 'Unnamed';
-  return partner.archived ? `Partner: ${name} (archived)` : `Partner: ${name}`;
+  return partner.archived ? `${name} (archived)` : name;
 }
 
 function CreateAccountsDialog({

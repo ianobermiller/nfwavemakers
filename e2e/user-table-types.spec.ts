@@ -85,9 +85,9 @@ test('user types appear only in mixed-role lists', async ({ page }, info) => {
           await expect(table).toContainText('Lincoln-Douglas');
           await expect(table).toContainText('Speech-only');
           const maya = table.getByRole('row').filter({ hasText: 'Maya Chen' });
-          await expect(maya.getByRole('cell').nth(2)).toContainText('Team Policy');
-          await expect(maya.getByRole('cell').nth(2)).toContainText('Partner: Noah Kim');
-          await expect(maya.getByRole('cell').first()).not.toContainText('Partner:');
+          await expect(maya.getByRole('cell').nth(1)).toContainText('Team Policy');
+          await expect(maya.getByRole('cell').nth(1)).toContainText('Noah Kim');
+          await expect(maya.getByRole('cell').first()).not.toContainText('Noah Kim');
         }
       }
       const bounds = await table.boundingBox();
