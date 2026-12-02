@@ -57,6 +57,36 @@ test(
         path: `/tmp/nfw-q064-speech-${info.project.name}.png`,
         fullPage: true,
       });
+      const toggle = page.getByRole('group', { name: 'Ballot type' });
+      const speechButton = page.getByRole('button', { name: 'Speech', exact: true });
+      const debateButton = page.getByRole('button', { name: 'Debate', exact: true });
+      const filter = page.getByRole('combobox', { name: 'User', exact: true });
+      await toggle.locator('..').screenshot({
+        path: `/tmp/nfw-q064-controls-speech-${info.project.name}.png`,
+        scale: 'css',
+        animations: 'disabled',
+      });
+      const toggleBounds = await toggle.boundingBox();
+      const filterBounds = await filter.boundingBox();
+      const speechBounds = await speechButton.boundingBox();
+      const debateBounds = await debateButton.boundingBox();
+      expect(toggleBounds?.height).toBe(filterBounds?.height);
+      expect(speechBounds?.width).toBe(debateBounds?.width);
+      expect(speechBounds?.height).toBe(debateBounds?.height);
+      if (!info.project.use.isMobile) expect(toggleBounds?.y).toBe(filterBounds?.y);
+      await debateButton.click();
+      await expect(page.getByRole('table', { name: 'Debate ballots', exact: true })).toBeVisible();
+      expect(await speechButton.boundingBox()).toEqual(speechBounds);
+      expect(await debateButton.boundingBox()).toEqual(debateBounds);
+      await toggle.locator('..').screenshot({
+        path: `/tmp/nfw-q064-controls-debate-${info.project.name}.png`,
+        scale: 'css',
+        animations: 'disabled',
+      });
+      await speechButton.click();
+      await expect(page.getByRole('table', { name: 'Speech ballots', exact: true })).toBeVisible();
+      expect(await speechButton.boundingBox()).toEqual(speechBounds);
+      expect(await debateButton.boundingBox()).toEqual(debateBounds);
       await page.getByRole('combobox', { name: 'User', exact: true }).selectOption(student.id);
       await expect(page.getByText('A brighter tomorrow', { exact: false })).toBeVisible();
       await page.getByRole('combobox', { name: 'User', exact: true }).selectOption(judge.id);

@@ -40,13 +40,14 @@ function Ballots(): React.JSX.Element {
         <div
           role="group"
           aria-label="Ballot type"
-          className="flex gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-900"
+          className="grid h-12 grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-900"
         >
           {(['speech', 'debate'] satisfies BallotKind[]).map((value) => (
             <Button
               key={value}
-              variant={kind === value ? 'primary' : 'text'}
+              variant={kind === value ? 'primary' : 'ghost'}
               size="md"
+              className="min-w-20"
               aria-pressed={kind === value}
               onClick={() => setKind(value)}
             >
@@ -54,9 +55,13 @@ function Ballots(): React.JSX.Element {
             </Button>
           ))}
         </div>
-        <label className="flex w-full flex-col gap-1 text-xs font-semibold sm:w-64">
+        <label className="mb-0 flex w-full flex-col gap-1 text-xs font-semibold sm:w-64">
           User
-          <Select value={userId} onChange={(event) => setUserId(event.target.value)}>
+          <Select
+            className="h-12"
+            value={userId}
+            onChange={(event) => setUserId(event.target.value)}
+          >
             <option value="">All users</option>
             {users.map((user) => (
               <option key={user.id} value={user.id}>
