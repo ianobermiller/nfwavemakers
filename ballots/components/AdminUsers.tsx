@@ -235,6 +235,7 @@ export function AdminUsers(): React.JSX.Element {
         label="Users"
         columns={[
           { label: 'Name / Email' },
+          { label: 'Created' },
           ...(showUserDetails ? [{ label: userDetailsHeading }] : []),
           {
             label: 'Actions',
@@ -259,43 +260,41 @@ export function AdminUsers(): React.JSX.Element {
                 <div className="flex items-start gap-3">
                   <div className="min-w-0">
                     <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="break-all text-sm font-semibold text-slate-800 dark:text-slate-100">
+                      <span className="break-words text-sm font-semibold text-slate-800 dark:text-slate-100">
                         {u.name?.trim() || 'Unnamed'}
                       </span>
-                      <div className="flex min-w-0 items-baseline gap-2 text-xs text-slate-500 dark:text-slate-400">
-                        <span className="max-w-full truncate" title={u.email}>
-                          {u.email ?? 'no email'}
-                        </span>
-                        <span className="shrink-0 whitespace-nowrap">
-                          {u.created ? (
-                            <>
-                              Created{' '}
-                              <time
-                                dateTime={new Date(u.created).toISOString()}
-                                title={new Date(u.created).toLocaleString()}
-                              >
-                                {new Date(u.created).toLocaleDateString(undefined, {
-                                  year: 'numeric',
-                                  month: 'short',
-                                  day: 'numeric',
-                                })}
-                              </time>
-                            </>
-                          ) : (
-                            'Creation date unavailable'
-                          )}
-                        </span>
-                      </div>
+                      <span
+                        className="block truncate text-xs text-slate-500 dark:text-slate-400"
+                        title={u.email}
+                      >
+                        {u.email ?? 'no email'}
+                      </span>
                       {u.role === 'student' &&
                         u.approved &&
                         (u.category === 'tp' || u.partnerId) && (
-                          <span className="break-all text-xs text-slate-500 dark:text-slate-400">
+                          <span className="break-words text-xs text-slate-500 dark:text-slate-400">
                             {partnerLabel(u, allUsers)}
                           </span>
                         )}
                     </div>
                   </div>
                 </div>
+              </td>
+              <td className="text-xs text-slate-500 dark:text-slate-400">
+                {u.created ? (
+                  <time
+                    dateTime={new Date(u.created).toISOString()}
+                    title={new Date(u.created).toLocaleString()}
+                  >
+                    {new Date(u.created).toLocaleDateString(undefined, {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </time>
+                ) : (
+                  <span title="Creation date unavailable">—</span>
+                )}
               </td>
               {showUserDetails && (
                 <td>

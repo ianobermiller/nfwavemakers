@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-02T03:14:37Z
-updated_at: 2026-12-02T04:33:48Z
+updated_at: 2026-12-02T04:38:29Z
 ---
 
 Replace card lists with responsive tables and verify desktop and mobile dark mode layouts.
@@ -39,3 +39,9 @@ Rebased onto current main, preserving account creation dates and the Team Policy
 Integrated the layout test with isolated fixtures and removed duplicate passkey dismissal that could wait on an already-closed prompt. Updated legacy card selectors to table rows. Added coverage and dark-mode screenshots for all five user views on desktop/mobile. Build and code checks passed; full suite: 130 passed, 9 skipped. Landing remains paused for review.
 
 Pending tables reserve enough action-column width to keep Approve buttons readable. Rechecked build, code checks, and full suite: 130 passed, 9 skipped.
+
+### Created column
+
+Moved creation dates out of the email line into a dedicated Created column in every user view. Dates wrap within their column on mobile, and names wrap at word boundaries. Kept the localized date, machine-readable datetime, and full timestamp tooltip.
+
+Build and code checks passed. Full suite: 130 passed, 9 skipped. Final focused user/layout checks: 8 passed across desktop and mobile. Refreshed screenshots for all five tabs. Still unlanded for review.

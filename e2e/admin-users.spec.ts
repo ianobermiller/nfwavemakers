@@ -131,12 +131,10 @@ test(
           ),
         );
         await expect(time).toHaveAttribute('title', /\d/);
+        await expect(page.getByRole('columnheader', { name: 'Created', exact: true })).toBeVisible();
         const email = page.getByText(account['email'], { exact: true });
-        const emailBounds = await email.boundingBox();
-        const dateBounds = await time.boundingBox();
-        expect(emailBounds).not.toBeNull();
-        expect(dateBounds).not.toBeNull();
-        expect(Math.abs(emailBounds!.y - dateBounds!.y)).toBeLessThan(2);
+        const createdCell = page.getByRole('row').filter({ has: email }).getByRole('cell').nth(1);
+        await expect(createdCell.locator('time')).toHaveAttribute('datetime', date.toISOString());
         await page.screenshot({
           path: `/tmp/nfw-f0db-${view.toLowerCase()}-${testInfo.project.name}.png`,
           fullPage: true,
