@@ -1,0 +1,21 @@
+---
+# nfw-ccav
+title: Investigate remaining E2E performance opportunities
+status: todo
+type: task
+priority: normal
+created_at: 2026-12-02T04:16:09Z
+updated_at: 2026-12-02T04:20:03Z
+---
+
+Compare current test infrastructure and recorded benchmark with Flashwright documentation; recommend further experiments without changing suite behavior.
+
+## Summary of Changes
+
+Reviewed runner configuration, isolated database fixtures, global setup, autosave tests, screenshot calls, prior benchmark report, and upstream Flashwright documentation. Recommended measuring optional explicit screenshot capture, worker counts, controlled browser clocks for timer behavior, animation waits, and setup caching. Distinguished existing recorded measurements from hypotheses; no application or test configuration changed.
+
+## Implementation
+
+- [ ] Enable Flashwright speed defaults and optional review screenshots.
+- [ ] Use controlled time for debounce tests and cache build/template inputs.
+- [ ] Benchmark worker counts and complete checks plus dark screenshots.
