@@ -199,7 +199,7 @@ test.describe('Student ballot view', () => {
       });
     });
 
-    await page.getByRole('button').filter({ hasText: 'Judge: Bob Judge' }).click();
+    await page.getByRole('row').filter({ hasText: 'Judge: Bob Judge' }).getByRole('button').click();
     await expect(page).toHaveURL(new RegExp(`/debate/${debateId}$`));
     await expect(page.getByText('Affirmative had stronger evidence.')).toBeVisible();
     await page.goto(`/debate/${debateId}`);
