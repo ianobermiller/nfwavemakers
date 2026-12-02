@@ -1,7 +1,9 @@
 import { test, expect } from './fixtures';
 
 for (const role of ['admin', 'student', 'judge'] as const) {
-  test(`${role} dashboard fetches only data used by its sections`, async ({ page }, info) => {
+  test(`${role} dashboard fetches only data used by its sections @mobile`, async ({
+    page,
+  }, info) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.addLocatorHandler(page.getByRole('button', { name: 'Not now' }), async (button) => {
       await button.click();
@@ -49,10 +51,11 @@ for (const role of ['admin', 'student', 'judge'] as const) {
       expect(requests.filter((url) => url.pathname.includes('/speaker_evals/'))).toHaveLength(0);
     }
     await expect(page.getByText('Loading history…', { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Speech Ballots', exact: true })).toHaveCount(0);
     const nav = page.getByRole('navigation', { name: 'Ballots', exact: true });
     await expect(nav).toHaveCount(1);
-    await expect(nav.getByRole('link', { name: 'Judge Speech', exact: true })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Judge Debate', exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Speech', exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Debates', exact: true })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Users', exact: true })).toHaveCount(
       role === 'admin' ? 1 : 0,
     );
@@ -82,9 +85,13 @@ for (const role of ['admin', 'student', 'judge'] as const) {
       });
       await page.getByText('Can’t find your debate?', { exact: true }).click();
     }
-    await nav.getByRole('link', { name: 'Judge Speech', exact: true }).click();
-    await expect(page.getByRole('heading', { name: 'Judge a speech', exact: true })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Judge Speech', exact: true })).toHaveAttribute(
+    await nav.getByRole('link', { name: 'Speech', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Speech Ballots', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Upcoming Debates', exact: true })).toHaveCount(
+      0,
+    );
+    await expect(page.getByRole('button', { name: 'Judge a speech', exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Speech', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -92,7 +99,7 @@ for (const role of ['admin', 'student', 'judge'] as const) {
       path: `/tmp/nfw-r4vq-${role}-speech-${info.project.name}.png`,
       fullPage: true,
     });
-    await nav.getByRole('link', { name: 'Judge Debate', exact: true }).click();
+    await nav.getByRole('link', { name: 'Debates', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Debate Ballots', exact: true })).toBeVisible();
     await page.screenshot({
       path: `/tmp/nfw-r4vq-${role}-debate-${info.project.name}.png`,
@@ -100,7 +107,7 @@ for (const role of ['admin', 'student', 'judge'] as const) {
     });
     if (role === 'admin') {
       for (const { label, heading } of [
-        { label: 'Debates', heading: 'Manage Debates' },
+        { label: 'Manage Debates', heading: 'Manage Debates' },
         { label: 'Ballots', heading: 'All Debate Ballots' },
         { label: 'Users', heading: 'Manage Users' },
       ]) {
@@ -122,10 +129,9 @@ for (const role of ['admin', 'student', 'judge'] as const) {
       ]) {
         await page.goto(path);
         await expect(page.locator('#debate-date')).toBeVisible();
-        await expect(nav.getByRole('link', { name: 'Debates', exact: true })).toHaveAttribute(
-          'aria-current',
-          'page',
-        );
+        await expect(
+          nav.getByRole('link', { name: 'Manage Debates', exact: true }),
+        ).toHaveAttribute('aria-current', 'page');
         await expect(page.getByRole('link', { name: /^←/ })).toHaveCount(0);
         await expect(page.getByRole('button', { name: /^←/ })).toHaveCount(0);
         await page.screenshot({
@@ -138,10 +144,10 @@ for (const role of ['admin', 'student', 'judge'] as const) {
       await expect(
         page.getByRole('heading', { name: 'Debate Ballots', exact: true }),
       ).toBeVisible();
-      await expect(nav.getByRole('link').first()).toHaveText('Judge Debate');
-      const myJudging = nav.getByRole('link', { name: 'Judge Debate', exact: true });
+      await expect(nav.getByRole('link').first()).toHaveText('Speech');
+      const myJudging = nav.getByRole('link', { name: 'Debates', exact: true });
       await expect(myJudging).toHaveAttribute('aria-current', 'page');
-      await nav.getByRole('link', { name: 'Debates', exact: true }).click();
+      await nav.getByRole('link', { name: 'Manage Debates', exact: true }).click();
       await expect(
         page.getByRole('heading', { name: 'Manage Debates', exact: true }),
       ).toBeVisible();

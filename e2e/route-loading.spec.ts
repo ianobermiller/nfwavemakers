@@ -216,7 +216,7 @@ test('member and sign-in gates do not download unauthorized screen modules', asy
   expect(scripts).not.toContain(modulePath('ballots/components/AdminUsers.tsx'));
   await signIn(page, 'STUDENT');
   await page.goto('/admin-users');
-  await expect(page).toHaveTitle('Ballots — North Florida Wavemakers');
+  await expect(page).toHaveTitle('Debates — North Florida Wavemakers');
   await expect(page.getByRole('heading', { name: 'Debate Ballots', exact: true })).toBeVisible();
   expect(scripts).not.toContain(modulePath('ballots/components/AdminUsers.tsx'));
   await page.screenshot({

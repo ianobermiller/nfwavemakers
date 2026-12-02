@@ -36,7 +36,7 @@ async function fixture() {
   };
 }
 
-async function enter(page: Page, client: PocketBase, path = '/ballots') {
+async function enter(page: Page, client: PocketBase, path = '/speech') {
   await page.addInitScript(
     ({ token, record }) => {
       localStorage.setItem('pocketbase_auth', JSON.stringify({ token, record }));
@@ -96,7 +96,7 @@ test('judge starts a blank speech, recovers and saves a draft, submits, and stud
   await expect(page.getByText(/Ratings are optional/)).toBeVisible();
   await screenshot(page, 'unrated', info.project.name);
   await page.getByRole('button', { name: 'Submit speech ballot' }).click();
-  await expect(page).toHaveURL(/\/ballots$/);
+  await expect(page).toHaveURL(/\/speech$/);
   await expect(page.getByRole('button', { name: /Protecting our local waterways/ })).toBeVisible();
   await screenshot(page, 'history', info.project.name);
   const submitted = await f.student.client.collection('speech_ballots').getOne(id);
@@ -166,7 +166,7 @@ test('Duo uses interpretation criteria, resets event scores, and shares feedback
   await expect(page).toHaveURL(/\/speech\/[a-z0-9]{15}$/);
   const id = page.url().split('/').at(-1) ?? '';
   await page.getByRole('button', { name: 'Submit speech ballot' }).click();
-  await expect(page).toHaveURL(/\/ballots$/);
+  await expect(page).toHaveURL(/\/speech$/);
   for (const student of [f.student, f.partner]) {
     const ballot = await student.client.collection('speech_ballots').getOne(id);
     expect(ballot['rank']).toBe(2);
@@ -279,7 +279,7 @@ test('student searches for a peer, saves a private draft, submits and shares fin
     f.partner.client.collection('speech_ballots').update(id, { notes: 'Changed' }),
   ).rejects.toMatchObject({ status: 404 });
   await page.getByRole('button', { name: 'Submit speech ballot' }).click();
-  await expect(page).toHaveURL(/\/ballots$/);
+  await expect(page).toHaveURL(/\/speech$/);
   await expect(page.getByRole('button', { name: /Peer practice speech/ })).toBeVisible();
   const ballot = await f.partner.client.collection('speech_ballots').getOne(id);
   expect(ballot['judge']).toBe(f.student.record.id);
@@ -391,7 +391,7 @@ test('admin My Judging shows only own speeches while Ballots shows every judge',
   });
   await speeches.getByRole('button', { name: new RegExp(otherTitle) }).click();
   await expect(page.getByText('Clear examples and a strong conclusion.')).toBeVisible();
-  await page.goto('/ballots');
+  await page.goto('/speech');
   await expect(speeches.getByRole('button', { name: new RegExp(ownTitle) })).toBeVisible();
   await expect(speeches.getByRole('button', { name: new RegExp(otherTitle) })).toHaveCount(0);
 });

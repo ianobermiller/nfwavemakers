@@ -3,12 +3,12 @@ import { cn } from 'cnfast';
 import { useAppUser } from '../hooks/auth.tsx';
 import { navigate } from '@/hooks/useHashRoute.ts';
 
-export type AdminSection = 'dashboard' | 'speech/new' | 'admin' | 'admin-ballots' | 'admin-users';
+export type AdminSection = 'dashboard' | 'speech' | 'admin' | 'admin-ballots' | 'admin-users';
 
 const ITEMS: { path: AdminSection; label: string }[] = [
-  { path: 'dashboard', label: 'Judge Debate' },
-  { path: 'speech/new', label: 'Judge Speech' },
-  { path: 'admin', label: 'Debates' },
+  { path: 'speech', label: 'Speech' },
+  { path: 'dashboard', label: 'Debates' },
+  { path: 'admin', label: 'Manage Debates' },
   { path: 'admin-ballots', label: 'Ballots' },
   { path: 'admin-users', label: 'Users' },
 ];
@@ -28,7 +28,7 @@ export function AdminNavigation({
   const user = useAppUser();
   if (!user?.role) return null;
   const items = ITEMS.filter(
-    ({ path }) => user.role === 'admin' || path === 'dashboard' || path === 'speech/new',
+    ({ path }) => user.role === 'admin' || path === 'dashboard' || path === 'speech',
   );
   return (
     <div className="mb-6">

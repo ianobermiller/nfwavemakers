@@ -140,8 +140,12 @@ const BALLOT_ROUTES: {
   },
   {
     segment: 'speech',
-    requiresParam: true,
-    render: ({ param, userId }) => <SpeechBallot ballotId={param} userId={userId} />,
+    render: ({ param, userId, role }) =>
+      param ? (
+        <SpeechBallot ballotId={param} userId={userId} />
+      ) : (
+        <Dashboard userId={userId} role={role} section="speech" />
+      ),
   },
   {
     segment: 'judge',

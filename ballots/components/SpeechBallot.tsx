@@ -56,8 +56,8 @@ function ExistingSpeech({
     return <SpeechEditor userId={userId} initial={ballot} />;
   const criteria = ballot.event ? speechCriteria(ballot.event) : [];
   return (
-    <PageLayout title="Speech Ballot">
-      <BackLink to="ballots" label="Ballots" />
+    <PageLayout title="Speech Ballot" adminSection="speech">
+      <BackLink to="speech" label="Speech" />
       <Card padding="md" className="flex flex-col gap-4">
         <div>
           <Heading variant="page">{ballot.title || 'Speech Ballot'}</Heading>
@@ -169,7 +169,7 @@ function SpeechEditor({
       } catch {
         /* The server copy is saved. */
       }
-      if (submit) navigate('ballots');
+      if (submit) navigate('speech');
       else if (!initial) navigate(`speech/${local.id}`);
       else setMessage('Draft saved. Only you and club admins can see it.');
     } catch (err) {
@@ -179,8 +179,8 @@ function SpeechEditor({
     }
   }
   return (
-    <PageLayout title="Judge a speech" adminSection="speech/new">
-      <BackLink to="ballots" label="Ballots" />
+    <PageLayout title="Judge a speech" adminSection="speech">
+      <BackLink to="speech" label="Speech" />
       <div className="mb-5">
         <Heading variant="page">Judge a speech</Heading>
         <Muted>Start with a blank ballot. No scheduled speech needed.</Muted>
