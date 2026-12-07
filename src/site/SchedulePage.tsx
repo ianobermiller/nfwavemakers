@@ -18,12 +18,22 @@ interface Tournament {
   date: string;
   name: string;
   loc: string;
-  href?: string;
+  href: string;
 }
 
 const REGIONAL: Tournament[] = [
-  { date: 'Jan 5–7, 2027', name: 'West Palm Beach Qualifier', loc: 'Palm Beach Atlantic' },
-  { date: 'Feb 16–18, 2027', name: 'Jacksonville Qualifier', loc: 'Aspire Church' },
+  {
+    date: 'Jan 5–7, 2027',
+    name: 'West Palm Beach Qualifier',
+    loc: 'Palm Beach Atlantic',
+    href: 'https://ncfca.org/tournaments/west-palm-beach-fl-qualifier/',
+  },
+  {
+    date: 'Feb 16–18, 2027',
+    name: 'Jacksonville Qualifier',
+    loc: 'Aspire Church',
+    href: 'https://ncfca.org/tournaments/jacksonville-fl-qualifier/',
+  },
   {
     date: 'Mar 3–5, 2027',
     name: 'Sanford Qualifier',
@@ -36,7 +46,12 @@ const REGIONAL: Tournament[] = [
     loc: 'Madison Street Baptist Church',
     href: 'https://ncfca.org/tournaments/starke-fl-qualifier/',
   },
-  { date: 'May 11–13, 2027', name: 'Regional Championship', loc: 'Florida College, Tampa' },
+  {
+    date: 'May 11–13, 2027',
+    name: 'Regional Championship',
+    loc: 'Florida College, Tampa',
+    href: 'https://ncfca.org/tournaments/tampa-fl-region-15-championship/',
+  },
 ];
 
 const NATIONAL: Tournament[] = [
@@ -105,18 +120,14 @@ function EventList({ events }: { events: Tournament[] }): React.JSX.Element {
             {event.date}
           </span>
           <span>
-            {event.href ? (
-              <a
-                href={event.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-slate-800 hover:underline dark:text-slate-100"
-              >
-                {event.name}
-              </a>
-            ) : (
-              <span className="text-slate-800 dark:text-slate-100">{event.name}</span>
-            )}
+            <a
+              href={event.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-800 hover:underline dark:text-slate-100"
+            >
+              {event.name}
+            </a>
             <Muted as="span" size="xs" className="block">
               {event.loc}
             </Muted>
@@ -189,7 +200,6 @@ export function SchedulePage(): React.JSX.Element {
               <h3 className="text-lg font-bold text-nf-blue dark:text-white">Regional</h3>
               <EventList events={REGIONAL} />
               <Muted className="mt-4">
-                Dates not yet linked are tentative.{' '}
                 <a
                   href="https://ncfca.org/tournaments?_region=region-15"
                   target="_blank"
