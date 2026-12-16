@@ -5,8 +5,6 @@ import {
   writeNoClubNoticeDismissed,
 } from './noClubNotice.ts';
 
-const TOURNAMENT = 'https://ncfca.org/tournaments/online-fall-speech-practice/';
-
 export function NoClubNotice(): React.JSX.Element | null {
   const when = noClubNoticeWhen();
   const [dismissed, setDismissed] = useState(() => readNoClubNoticeDismissed(localStorage));
@@ -26,19 +24,10 @@ export function NoClubNotice(): React.JSX.Element | null {
     <aside aria-label="Club announcement" className="relative bg-amber-300 text-nf-blue">
       <div className="px-14 py-4 text-center">
         <p className="text-xl font-extrabold tracking-tight">
-          {when === 'today' ? 'No club today' : 'No club next week'}
+          {when === 'today' ? 'Club meets today' : 'Next club: January 12'}
         </p>
         <p className="mx-auto mt-1 max-w-2xl text-base leading-relaxed">
-          We will not meet on Tuesday, November 10 because of the{' '}
-          <a
-            href={TOURNAMENT}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-semibold underline underline-offset-2 hover:text-nf-blue-mid"
-          >
-            online speech tournament
-          </a>
-          {'.'}
+          Our next club meeting is Tuesday, January 12, 2027.
         </p>
       </div>
       <button

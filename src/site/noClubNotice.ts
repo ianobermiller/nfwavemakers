@@ -1,7 +1,7 @@
-/** Last Eastern calendar day the cancellation stays on the site. */
-const VISIBLE_THROUGH = '2026-11-10';
+/** Last Eastern calendar day the announcement stays on the site. */
+const VISIBLE_THROUGH = '2027-01-12';
 
-/** Dismissal is stored only for this cancellation, not a later one. */
+/** Dismissal is stored only for this announcement, not a later one. */
 export const NO_CLUB_NOTICE_STORAGE_KEY = `nfw-no-club-notice:${VISIBLE_THROUGH}`;
 
 const DISMISSED = 'dismissed';
@@ -25,14 +25,14 @@ const easternDate = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 });
 
-export type NoClubNoticeWhen = 'next-week' | 'today';
+export type NoClubNoticeWhen = 'upcoming' | 'today';
 
 /**
- * Which cancellation headline to show, or null once Tuesday, November 10, 2026
+ * Which announcement headline to show, or null once Tuesday, January 12, 2027
  * has ended in Eastern time.
  */
 export function noClubNoticeWhen(now: Date = new Date()): NoClubNoticeWhen | null {
   const day = easternDate.format(now);
   if (day > VISIBLE_THROUGH) return null;
-  return day === VISIBLE_THROUGH ? 'today' : 'next-week';
+  return day === VISIBLE_THROUGH ? 'today' : 'upcoming';
 }
