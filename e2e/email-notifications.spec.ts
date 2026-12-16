@@ -76,8 +76,20 @@ async function flush(f: Awaited<ReturnType<typeof fixture>>) {
     { judge: f.judge.id, other: f.secondJudge.id, alice: f.alice.id, bob: f.bob.id },
   );
   await poll(async () => {
-    // Wait for the real job to finish; the standard cron API only schedules it.
+    // Drain immediate jobs, then advance to this fixture's next digest cutoff.
     await f.admin.send('/api/e2e/flush-notifications', { method: 'POST' });
+    const digests = await f.admin.collection('ballot_notifications').getFullList({
+      filter: f.admin.filter(
+        'kind = "digest" && completed_at = "" && (recipient = {:alice} || recipient = {:bob})',
+        { alice: f.alice['email'], bob: f.bob['email'] },
+      ),
+      sort: '-source',
+    });
+    if (digests[0])
+      await f.admin.send('/api/e2e/flush-notifications', {
+        method: 'POST',
+        query: { at: digests[0]['source'] },
+      });
     return (await f.admin.collection('ballot_notifications').getFullList({ filter })).length;
   }).toBe(0);
 }
@@ -339,14 +351,21 @@ test('speech and standalone debate submissions email each participant a direct f
   });
   await flush(f);
   expect(await mail(request, f.alice['email'])).toHaveLength(0);
+  await digestSpeech(f, 'Another speech from today');
   await f.admin
     .collection('speech_ballots')
     .update(speech.id, { submitted_at: new Date().toISOString() });
   await flush(f);
   await poll(async () => (await mail(request, f.alice['email'])).length).toBe(1);
   expect(await mail(request, f.bob['email'])).toHaveLength(1);
-  const url = link((await mail(request, f.alice['email']))[0]!.data, 'View your feedback');
-  expect(new URL(url).pathname).toBe(`/speech/${speech.id}`);
+  await emailScreenshot(
+    page,
+    (await mail(request, f.alice['email']))[0]!.data,
+    'daily-digest-email',
+    info.project.name,
+  );
+  const url = `${process.env['APP_TEST_URL']}speech/${speech.id}`;
+  expect((await mail(request, f.alice['email']))[0]!.data).toContain(url);
   await page.goto(url);
   await passwordSignIn(page, f.alice['email']);
   await expect(page.getByRole('heading', { name: 'The river story' })).toBeVisible();
@@ -608,5 +627,136 @@ test(
       await flushSignup(f.admin, pending.id);
     }
     expect(await mail(request, recipient['email'])).toHaveLength(1);
+  },
+);
+
+async function digestSpeech(f: Awaited<ReturnType<typeof fixture>>, title: string) {
+  return f.admin.collection('speech_ballots').create({
+    judge: f.judge.id,
+    speakers: [f.alice.id],
+    event: 'impromptu',
+    date: '2026-12-01',
+    title,
+    notes: 'Clear delivery and strong evidence.',
+    duration: '5:00',
+    content: 4,
+    organization: 4,
+    delivery: 4,
+    impact: 4,
+    submitted_at: new Date().toISOString(),
+  });
+}
+
+async function tick(f: Awaited<ReturnType<typeof fixture>>, at?: string) {
+  return f.admin.send('/api/e2e/flush-notifications', {
+    method: 'POST',
+    ...(at ? { query: { at } } : {}),
+  });
+}
+
+async function pendingDigest(f: Awaited<ReturnType<typeof fixture>>) {
+  return f.admin
+    .collection('ballot_notifications')
+    .getFirstListItem(
+      f.admin.filter('kind = "digest" && recipient = {:email}', { email: f.alice['email'] }),
+    );
+}
+
+test(
+  'daily digests combine speech and debate feedback, wait until 8 PM Eastern, and keep assignments immediate',
+  { tag: '@integration' },
+  async ({ f, request }) => {
+    const first = await digestSpeech(f, 'First <speech>');
+    const second = await digestSpeech(f, 'Second speech');
+    const ballot = await f.admin.collection('ballots').create({ judge: f.judge.id });
+    await f.admin
+      .collection('speaker_evals')
+      .create({ ballot: ballot.id, speaker: f.alice.id, position: 'aff1' });
+    await f.admin
+      .collection('ballots')
+      .update(ballot.id, { submitted_at: new Date().toISOString() });
+    await f.admin.collection('debates').update(f.debate.id, { judges: [f.judge.id] });
+    await tick(f);
+    expect(await mail(request, f.alice['email'])).toHaveLength(0);
+    expect(await mail(request, f.judge['email'])).toHaveLength(1);
+    const digest = await pendingDigest(f);
+    const due = Date.parse(digest['source']);
+    await tick(f, new Date(due - 1).toISOString());
+    expect(await mail(request, f.alice['email'])).toHaveLength(0);
+    await Promise.all([tick(f, new Date(due).toISOString()), tick(f, new Date(due).toISOString())]);
+    const messages = await mail(request, f.alice['email']);
+    expect(messages).toHaveLength(1);
+    for (const path of [`speech/${first.id}`, `speech/${second.id}`, `ballot/${ballot.id}`]) {
+      expect(messages[0]!.data).toContain(path);
+    }
+    expect(messages[0]!.data).toContain('First &lt;speech&gt;');
+    await digestSpeech(f, 'After the digest');
+    await tick(f, new Date(due + 60_000).toISOString());
+    expect(await mail(request, f.alice['email'])).toHaveLength(1);
+    const tomorrow = await pendingDigest(f);
+    expect(Date.parse(tomorrow['source'])).toBeGreaterThan(due);
+    await tick(f, tomorrow['source']);
+    expect(await mail(request, f.alice['email'])).toHaveLength(2);
+  },
+);
+
+test(
+  'daily digest SMTP retries retain all feedback and suppress removed ballots',
+  { tag: '@integration' },
+  async ({ f, request }) => {
+    const first = await digestSpeech(f, 'Retried speech');
+    const second = await digestSpeech(f, 'Another retried speech');
+    const removed = await digestSpeech(f, 'Removed speech');
+    await tick(f);
+    await f.admin.collection('speech_ballots').delete(removed.id);
+    const digest = await pendingDigest(f);
+    await request.post(
+      `${process.env['MAIL_TEST_URL']}/fail-next?to=${encodeURIComponent(f.alice['email'])}`,
+    );
+    await tick(f, digest['source']);
+    expect(await mail(request, f.alice['email'])).toHaveLength(0);
+    const failed = await pendingDigest(f);
+    expect(failed['last_error']).toContain('451');
+    await Promise.all([tick(f, failed['next_attempt']), tick(f, failed['next_attempt'])]);
+    const messages = await mail(request, f.alice['email']);
+    expect(messages).toHaveLength(1);
+    expect(messages[0]!.data).toContain(first.id);
+    expect(messages[0]!.data).toContain(second.id);
+    expect(messages[0]!.data).not.toContain(removed.id);
+  },
+);
+
+test(
+  'daily digest schedule follows Eastern daylight saving time and the 8 PM cutoff',
+  { tag: '@integration' },
+  async ({ f }) => {
+    const schema = z.object({ nextDigest: z.string() });
+    for (const [at, due] of [
+      ['2026-01-15T23:00:00Z', '2026-01-16T01:00:00Z'],
+      ['2026-07-15T23:00:00Z', '2026-07-16T00:00:00Z'],
+      ['2026-03-08T01:00:00Z', '2026-03-09T00:00:00Z'],
+      ['2026-11-01T00:00:00Z', '2026-11-02T01:00:00Z'],
+    ]) {
+      const result = schema.parse(await tick(f, at));
+      expect(Date.parse(result.nextDigest)).toBe(Date.parse(due!));
+    }
+  },
+);
+
+test(
+  'feedback queued before 8 PM keeps its cutoff when the worker resumes late',
+  { tag: '@integration' },
+  async ({ f, request }) => {
+    const speech = await digestSpeech(f, 'Queued before the cutoff');
+    const root = await f.admin
+      .collection('ballot_notifications')
+      .getFirstListItem(
+        f.admin.filter('kind = "speech" && source = {:id} && recipient = ""', { id: speech.id }),
+      );
+    const due = Date.parse(root['digest_at']);
+    await tick(f, new Date(due + 60_000).toISOString());
+    expect(await mail(request, f.alice['email'])).toHaveLength(1);
+    await tick(f, new Date(due + 120_000).toISOString());
+    expect(await mail(request, f.alice['email'])).toHaveLength(1);
   },
 );

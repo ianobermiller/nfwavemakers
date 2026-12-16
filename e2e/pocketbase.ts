@@ -35,9 +35,11 @@ export function prepareTemplate(appDirectory: string, seededDirectory?: string):
     join(directory, 'pb_hooks/e2e-static.pb.js'),
     `$app.onServe().bindFunc((e) => { e.next(); e.app.cron().stop(); });
 routerAdd("POST", "/api/e2e/flush-notifications", (e) => {
-  const job = e.app.cron().jobs().find((job) => job.id() === "ballot-notifications");
-  job.run();
-  return e.noContent(204);
+  const notifications = require(\`\${__hooks}/ballot_notifications.js\`);
+  const at = e.requestInfo().query["at"];
+  const now = at ? Date.parse(at) : Date.now();
+  notifications.deliver(e.app, at ? now : undefined);
+  return e.json(200, { nextDigest: notifications.nextDigest(now) });
 }, $apis.requireSuperuserAuth());
 routerAdd("GET", "/{path...}", $apis.static(${JSON.stringify(appDirectory)}, true));`,
   );

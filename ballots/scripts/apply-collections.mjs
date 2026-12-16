@@ -112,6 +112,12 @@ function collectDefinitions() {
     Collection: function Collection(definition) {
       return { ...definition };
     },
+    TextField: function TextField(definition) {
+      return { type: 'text', ...definition };
+    },
+    DateField: function DateField(definition) {
+      return { type: 'date', ...definition };
+    },
     RelationField: function RelationField(definition) {
       return { type: 'relation', maxSelect: 1, ...definition };
     },
