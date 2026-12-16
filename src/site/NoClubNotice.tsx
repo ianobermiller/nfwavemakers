@@ -23,9 +23,7 @@ export function NoClubNotice(): React.JSX.Element | null {
   return (
     <aside aria-label="Club announcement" className="relative bg-amber-300 text-nf-blue">
       <div className="px-14 py-4 text-center">
-        <p className="text-xl font-extrabold tracking-tight">
-          {when === 'today' ? 'Club meets today' : 'Next club: January 12'}
-        </p>
+        <p className="text-xl font-extrabold tracking-tight">Merry Christmas!</p>
         <p className="mx-auto mt-1 max-w-2xl text-base leading-relaxed">
           Our next club meeting is Tuesday, January 12, 2027.
         </p>
