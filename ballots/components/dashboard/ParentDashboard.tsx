@@ -1,3 +1,4 @@
+import { PendingTableRow } from '@/TableSkeleton.tsx';
 import { DebateTable } from '../ui/ListTable.tsx';
 import { useOpenAssignedDebates } from '../../hooks/data.ts';
 import { useSubmittedHistory } from '../../hooks/useDashboardHistory.ts';
@@ -64,6 +65,7 @@ export function ParentDashboard(): React.JSX.Element {
               onClick={() => navigate(`ballot/${ballot.id}`)}
             />
           ))}
+          {history.isLoadingMore && <PendingTableRow layout="debates" />}
         </DebateTable>
         <HistoryControls query={history} />
       </section>

@@ -106,7 +106,9 @@ test('profile lists, adds, and removes only the signed-in user’s passkeys', as
       await route.continue();
     });
     await page.goto('/profile');
-    await expect(section.getByText('Loading passkeys…')).toBeVisible();
+    await expect(
+      section.getByRole('status', { name: 'Loading passkeys', exact: true }),
+    ).toBeVisible();
     await screenshot('loading');
     holdList = false;
     release();

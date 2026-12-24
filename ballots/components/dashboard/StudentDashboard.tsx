@@ -1,9 +1,10 @@
+import { PendingTableRow } from '@/TableSkeleton.tsx';
 import { JudgeSubmission } from '../JudgeSubmission.tsx';
 import { useStudentFeedback } from '../../hooks/useDashboardHistory.ts';
 import { HistoryControls } from './HistoryControls.tsx';
 import { navigate } from '@/hooks/useHashRoute.ts';
 import { compareByLastName } from '../../utils/format.ts';
-import { ListTable } from '../ui/ListTable.tsx';
+import { ListTable, tableColumns } from '../ui/ListTable.tsx';
 import { EmptyState } from '../ui/EmptyState.tsx';
 import { Heading } from '../ui/Heading.tsx';
 import { Muted } from '../ui/Muted.tsx';
@@ -18,7 +19,7 @@ export function StudentDashboard({ userId: _userId }: { userId: string }): React
       {history.state.status === 'ready' && groups.length === 0 && (
         <EmptyState>No submitted debate ballots yet.</EmptyState>
       )}
-      <ListTable label="Debate feedback" columns={[{ label: 'Date / Room' }, { label: 'Judges' }]}>
+      <ListTable label="Debate feedback" columns={tableColumns.feedback}>
         {groups.map((group) => {
           const displayDate = group.date || new Date(group.submittedAt).toLocaleDateString();
           const viewRoute = group.debateId
@@ -62,8 +63,9 @@ export function StudentDashboard({ userId: _userId }: { userId: string }): React
             </tr>
           );
         })}
+        {history.isLoadingMore && <PendingTableRow layout="feedback" />}
       </ListTable>
-      <HistoryControls query={history} />
+      <HistoryControls query={history} table="feedback" />
     </div>
   );
 }

@@ -124,8 +124,8 @@ test('Manage Debates uses cursor summaries and fetches ballot IDs only for delet
     await route.continue();
   });
   await page.getByRole('button', { name: 'Try again', exact: true }).click();
-  await expect(page.getByText('Loading more…')).toBeVisible();
-  await page.getByText('Loading more…').scrollIntoViewIfNeeded();
+  await expect(page.getByRole('status', { name: 'Loading more', exact: true })).toBeVisible();
+  await page.getByRole('status', { name: 'Loading more', exact: true }).scrollIntoViewIfNeeded();
   await reviewScreenshot(page, {
     path: '/tmp/nfw-u466-append-loading.png',
     animations: 'disabled',
@@ -230,14 +230,14 @@ test(
       await route.continue();
     });
     await page.reload();
-    await expect(page.getByText('Loading debates…')).toBeVisible();
+    await expect(page.getByRole('status', { name: 'Loading debates', exact: true })).toBeVisible();
     await reviewScreenshot(page, {
       path: `/tmp/nfw-u466-loading-${device}.png`,
       animations: 'disabled',
       scale: 'css',
     });
     release();
-    await expect(page.getByText('Loading debates…')).toHaveCount(0);
+    await expect(page.getByRole('status', { name: 'Loading debates', exact: true })).toHaveCount(0);
     await page.unroute('**/api/collections/admin_debate_summaries/records*');
     await page.route('**/api/collections/admin_debate_summaries/records*', (route) =>
       route.fulfill({ json: { page: 1, perPage: 21, totalItems: -1, totalPages: -1, items: [] } }),

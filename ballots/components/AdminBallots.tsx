@@ -1,3 +1,4 @@
+import { ContentSkeleton } from '@/ContentSkeleton.tsx';
 import { Fragment, Suspense, useCallback, useState } from 'react';
 import { cn } from 'cnfast';
 import * as Popover from '@radix-ui/react-popover';
@@ -13,7 +14,7 @@ import { formatSpeakerName, formatTeam, scoringTotal } from '../utils/format.ts'
 import { Avatar } from './Avatar.tsx';
 import { SpeakerNotes } from './SpeakerNotes.tsx';
 import { JudgeSubmission } from './JudgeSubmission.tsx';
-import { ListTable } from './ui/ListTable.tsx';
+import { ListTable, tableColumns } from './ui/ListTable.tsx';
 import { Button } from './ui/Button.tsx';
 import { UserPicker } from './UserPicker.tsx';
 import { MoreActionsButton } from './ui/MoreActionsButton.tsx';
@@ -26,7 +27,7 @@ export function AdminBallots(): React.JSX.Element {
   return (
     <PageLayout adminSection="admin-ballots" title="All Ballots">
       <h1 className="mb-4 text-lg font-bold text-slate-800 dark:text-slate-100">All Ballots</h1>
-      <Suspense fallback={<p role="status">Loading ballots…</p>}>
+      <Suspense fallback={<ContentSkeleton table="speech" filters label="Loading ballots" />}>
         <Ballots />
       </Suspense>
     </PageLayout>
@@ -64,7 +65,7 @@ function Ballots(): React.JSX.Element {
           />
         </div>
       </div>
-      <Suspense fallback={<p role="status">Loading ballots…</p>}>
+      <Suspense fallback={<ContentSkeleton table="speech" label="Loading ballots" />}>
         {kind === 'speech' ? (
           <SpeechBallots role="admin" userId={userId} adminTable />
         ) : (
@@ -87,7 +88,8 @@ function DebateBallots({ userId }: { userId: string }): React.JSX.Element {
     },
   );
   const { state, retry } = query;
-  if (state.status === 'loading') return <p role="status">Loading debate ballots…</p>;
+  if (state.status === 'loading')
+    return <ContentSkeleton table="ballots" label="Loading debate ballots" />;
   return (
     <>
       {state.error && (
@@ -108,12 +110,7 @@ function DebateBallots({ userId }: { userId: string }): React.JSX.Element {
           <ListTable
             label="Debate ballots"
             className="sm:table-fixed"
-            columns={[
-              { label: 'Speakers / Debate', className: 'sm:w-[44%]' },
-              { label: 'Date / Room', className: 'hidden sm:table-cell sm:w-[20%]' },
-              { label: 'Judge', className: 'hidden sm:table-cell' },
-              { label: 'Actions', className: 'w-16 max-sm:text-[0px] sm:w-20' },
-            ]}
+            columns={tableColumns.ballots}
           >
             {[...pendingDeletes.values()].map((ballot) => (
               <tr key={ballot.id}>

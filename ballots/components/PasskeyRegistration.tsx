@@ -1,3 +1,4 @@
+import { ContentSkeleton } from '@/ContentSkeleton.tsx';
 import { useEffect, useState } from 'react';
 import {
   isPasskeyCanceled,
@@ -110,11 +111,7 @@ export function PasskeyRegistration(): React.JSX.Element {
           ? 'Use Face ID, Touch ID, or your device screen lock to sign in.'
           : 'You can manage saved passkeys here. To add one, use a browser with a device authenticator.'}
       </p>
-      {list.kind === 'loading' && (
-        <p role="status" className="text-sm text-slate-500 dark:text-slate-400 mb-3">
-          Loading passkeys…
-        </p>
-      )}
+      {list.kind === 'loading' && <ContentSkeleton label="Loading passkeys" />}
       {list.kind === 'error' && (
         <div className="mb-3">
           <p role="alert" className="text-sm text-red-600 dark:text-red-400">

@@ -1,3 +1,5 @@
+import { PendingTableRow } from '@/TableSkeleton.tsx';
+import { ContentSkeleton } from '@/ContentSkeleton.tsx';
 import { DebateTable } from './ui/ListTable.tsx';
 import { useState } from 'react';
 import {
@@ -72,9 +74,7 @@ export function AdminDebates(): React.JSX.Element {
         </Button>
       </div>
       {query.state.status === 'loading' && (
-        <p role="status" className="py-4 text-sm text-slate-500 dark:text-slate-400">
-          Loading debates…
-        </p>
+        <ContentSkeleton table="manage" label="Loading debates" />
       )}
       {query.state.status !== 'loading' && query.state.error && (
         <div role="alert" className="my-3 text-sm text-red-600 dark:text-red-400">
@@ -116,14 +116,11 @@ export function AdminDebates(): React.JSX.Element {
               onDelete={() => void handleDelete(d.id)}
             />
           ))}
+        {query.isLoadingMore && <PendingTableRow layout="manage" />}
       </DebateTable>
       {query.state.status === 'ready' && query.state.data.hasMore && (
         <div className="py-3">
-          {query.isLoadingMore ? (
-            <span role="status" className="text-sm text-slate-500 dark:text-slate-400">
-              Loading more…
-            </span>
-          ) : (
+          {!query.isLoadingMore && (
             <Button variant="link" onClick={query.loadMore}>
               Load more
             </Button>

@@ -138,16 +138,16 @@ test.describe('Lessons', () => {
       page.getByRole('heading', { name: 'Finding Your Voice', exact: true }),
     ).toBeVisible();
     await expect(page.getByText(/Your voice isn’t just how you sound/)).toBeVisible();
-    await expect(page.getByText('Loading lesson navigation…')).toBeVisible();
+    await expect(page.getByRole('status', { name: 'Loading lesson navigation' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'All lessons', exact: true })).toBeVisible();
     await page.getByRole('navigation', { name: 'Lesson', exact: true }).scrollIntoViewIfNeeded();
     await reviewScreenshot(page, {
-      path: `/tmp/nfw-saa1-navigation-pending-${testInfo.project.name}.png`,
+      path: `/tmp/nfw-qhq6-navigation-pending-${testInfo.project.name}.png`,
       scale: 'css',
     });
     releaseNavigation();
     await expect(page.getByRole('link', { name: 'Lesson 2 →' })).toBeVisible();
-    await expect(page.getByText('Loading lesson navigation…')).toHaveCount(0);
+    await expect(page.getByRole('status', { name: 'Loading lesson navigation' })).toHaveCount(0);
     await page.evaluate(() => window.scrollTo(0, 0));
     await reviewScreenshot(page, {
       path: `/tmp/nfw-saa1-article-${testInfo.project.name}.png`,

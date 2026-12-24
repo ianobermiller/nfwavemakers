@@ -114,6 +114,128 @@ test('cold route loads retain a visible skeleton until its module arrives', asyn
   await expect(page).toHaveTitle('About — North Florida Wavemakers');
 });
 
+for (const quick of [true, false]) {
+  test(
+    quick ? 'short cold waits never paint a loader' : 'cold skeleton waits 200ms before appearing',
+    async ({ page }) => {
+      await page.clock.install();
+      await page.clock.pauseAt(new Date());
+      let release = (): void => {};
+      const gate = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      await page.route(
+        (url) => url.pathname === modulePath('src/site/AboutPage.tsx'),
+        async (route) => {
+          await gate;
+          await route.continue();
+        },
+      );
+      try {
+        await page.goto('/about', { waitUntil: 'domcontentloaded' });
+        await expect(page.getByRole('main')).toBeAttached();
+        await page.clock.runFor(199);
+        await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+        if (quick) {
+          release();
+          await expect(page.getByRole('heading', { name: 'About', exact: true })).toBeVisible();
+          await page.clock.runFor(1000);
+          await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+        } else {
+          await page.clock.runFor(1);
+          await expect(page.getByRole('status', { name: 'Loading page' })).toBeVisible();
+          release();
+          await expect(page.getByRole('heading', { name: 'About', exact: true })).toBeVisible();
+          await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+        }
+      } finally {
+        release();
+      }
+    },
+  );
+}
+
+for (const scenario of [
+  {
+    name: 'lesson-editor',
+    path: '/lessons/new',
+    source: 'ballots/components/AdminLessonForm.tsx',
+    signedIn: true,
+  },
+
+  { name: 'sign-in', path: '/sign-in', source: 'ballots/components/Auth.tsx', signedIn: false },
+  {
+    name: 'dashboard',
+    path: '/dashboard',
+    source: 'ballots/components/Dashboard.tsx',
+    signedIn: true,
+  },
+  {
+    name: 'manage-table',
+    path: '/admin',
+    source: 'ballots/components/AdminDebates.tsx',
+    signedIn: true,
+  },
+  {
+    name: 'users-table',
+    path: '/admin-users',
+    source: 'ballots/components/AdminUsers.tsx',
+    signedIn: true,
+  },
+  {
+    name: 'profile-form',
+    path: '/profile',
+    source: 'ballots/components/ProfileEdit.tsx',
+    signedIn: true,
+  },
+  {
+    name: 'debate-form',
+    path: '/admin/new',
+    source: 'ballots/components/AdminDebateForm.tsx',
+    signedIn: true,
+  },
+  { name: 'lesson-list', path: '/lessons', source: 'src/site/LessonsIndex.tsx', signedIn: true },
+  {
+    name: 'lesson-article',
+    path: '/lessons/2026/1',
+    source: 'src/site/LessonPage.tsx',
+    signedIn: true,
+  },
+]) {
+  test(`cold ${scenario.name} fallback matches its screen layout`, async ({ page }, info) => {
+    if (scenario.signedIn) await signIn(page, 'ADMIN');
+    let release = (): void => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const target = modulePath(scenario.source);
+    await page.route(
+      (url) => url.pathname === target,
+      async (route) => {
+        await gate;
+        await route.continue();
+      },
+    );
+    try {
+      const requested = page.waitForRequest(
+        (request) => new URL(request.url()).pathname === target,
+      );
+      await page.goto(scenario.path, { waitUntil: 'domcontentloaded' });
+      await requested;
+      await expect(page.getByRole('status', { name: 'Loading page', exact: true })).toBeVisible();
+      await reviewScreenshot(page, {
+        path: `/tmp/nfw-qhq6-route-${scenario.name}-${info.project.name}.png`,
+        scale: 'css',
+      });
+      release();
+      await expect(page.getByRole('status', { name: 'Loading page', exact: true })).toHaveCount(0);
+      await expect(page.getByText('Couldn’t load this page.')).toHaveCount(0);
+    } finally {
+      release();
+    }
+  });
+}
+
 test('in-app navigation retains the current page and reuses warm route modules', async ({
   page,
 }, testInfo) => {

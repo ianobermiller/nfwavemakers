@@ -173,8 +173,8 @@ test('student histories page whole debate groups without fetching private bodies
     await route.continue();
   });
   await page.getByRole('button', { name: 'Try again', exact: true }).click();
-  await expect(page.getByText('Loading more…')).toBeVisible();
-  await page.getByText('Loading more…').scrollIntoViewIfNeeded();
+  await expect(page.getByRole('status', { name: 'Loading more', exact: true })).toBeVisible();
+  await page.getByRole('status', { name: 'Loading more', exact: true }).scrollIntoViewIfNeeded();
   await shot(page, 'student-append-loading');
   release();
   await expect(cards).toHaveCount(23);
@@ -316,8 +316,10 @@ test('same-user relogin abandons pending preloaded history', async ({ page }, in
   });
   try {
     await signIn(page, student.email);
-    await expect(page.getByText('Loading history…')).toBeVisible();
-    await page.getByText('Loading history…').scrollIntoViewIfNeeded();
+    await expect(page.getByRole('status', { name: 'Loading history', exact: true })).toBeVisible();
+    await page
+      .getByRole('status', { name: 'Loading history', exact: true })
+      .scrollIntoViewIfNeeded();
     await shot(page, `student-loading-${info.project.name}`);
     await page.getByRole('button', { name: 'Menu', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Sign Out', exact: true }).click();

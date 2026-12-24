@@ -1,3 +1,4 @@
+import { DelayedLoader } from '../DelayedLoader.tsx';
 import { Component, Suspense, useEffect, type ReactNode } from 'react';
 import { adjacentLessons } from '../../ballots/data/lessons.ts';
 import { useAppUser } from '../../ballots/hooks/auth.tsx';
@@ -108,7 +109,7 @@ function LoadedLesson({ lesson }: { lesson: Lesson }): React.JSX.Element {
         <div className="mx-auto max-w-5xl">
           <div className={article} dangerouslySetInnerHTML={{ __html: body }} />
           <LessonNavigationBoundary key={lesson.id}>
-            <Suspense fallback={<LessonNavigationLinks message="Loading lesson navigation…" />}>
+            <Suspense fallback={<LessonNavigationLinks pending />}>
               <LessonNavigation lesson={lesson} />
             </Suspense>
           </LessonNavigationBoundary>
@@ -127,12 +128,12 @@ function LessonNavigation({ lesson }: { lesson: LessonMetadata }): React.JSX.Ele
 function LessonNavigationLinks({
   prev,
   next,
-  message,
+  pending,
   children,
 }: {
   prev?: LessonMetadata | undefined;
   next?: LessonMetadata | undefined;
-  message?: string;
+  pending?: boolean;
   children?: ReactNode;
 }): React.JSX.Element {
   return (
@@ -178,13 +179,19 @@ function LessonNavigationLinks({
       ) : (
         <span />
       )}
-      {message && (
-        <p
-          role="status"
-          className="col-span-3 text-center text-sm font-normal text-slate-500 dark:text-slate-400"
-        >
-          {message}
-        </p>
+      {pending && (
+        <DelayedLoader>
+          <div
+            role="status"
+            aria-label="Loading lesson navigation"
+            aria-busy="true"
+            className="col-span-3 flex justify-between gap-4 animate-pulse motion-reduce:animate-none"
+          >
+            <span className="sr-only">Loading lesson navigation</span>
+            <span aria-hidden="true" className="h-5 w-24 rounded bg-slate-200 dark:bg-slate-700" />
+            <span aria-hidden="true" className="h-5 w-24 rounded bg-slate-200 dark:bg-slate-700" />
+          </div>
+        </DelayedLoader>
       )}
       {children}
     </nav>

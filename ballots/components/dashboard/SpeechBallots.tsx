@@ -2,7 +2,7 @@ import { navigate } from '@/hooks/useHashRoute.ts';
 import { useSpeechBallots } from '../../hooks/data.ts';
 import { SPEECH_EVENTS } from '../../lib/speech.ts';
 import type { Role } from '../../types.ts';
-import { ListTable } from '../ui/ListTable.tsx';
+import { ListTable, tableColumns } from '../ui/ListTable.tsx';
 import { JudgeSubmission } from '../JudgeSubmission.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Heading } from '../ui/Heading.tsx';
@@ -43,15 +43,7 @@ export function SpeechBallots({
         </Muted>
       )}
       {ballots.length > 0 && (
-        <ListTable
-          label="Speech ballots"
-          className="sm:table-fixed"
-          columns={[
-            { label: 'Student / Speech', className: 'sm:w-[48%]' },
-            { label: 'Date', className: 'hidden sm:table-cell sm:w-[20%]' },
-            { label: 'Judge', className: 'hidden sm:table-cell' },
-          ]}
-        >
+        <ListTable label="Speech ballots" className="sm:table-fixed" columns={tableColumns.speech}>
           {ballots.map((ballot) => (
             <tr key={ballot.id}>
               <td className="w-full max-w-0 sm:w-[48%]">
