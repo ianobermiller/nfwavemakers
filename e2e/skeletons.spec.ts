@@ -109,3 +109,65 @@ for (const scenario of [
     }
   });
 }
+
+test('All Ballots controls and results load independently', async ({ page }, info) => {
+  await signIn(page, 'ADMIN');
+  let releaseUsers = (): void => {};
+  let releaseBallots = (): void => {};
+  const usersGate = new Promise<void>((resolve) => {
+    releaseUsers = resolve;
+  });
+  const ballotsGate = new Promise<void>((resolve) => {
+    releaseBallots = resolve;
+  });
+  await page.route(
+    (url) => url.pathname.endsWith('/collections/users/records'),
+    async (route) => {
+      await usersGate;
+      await route.continue();
+    },
+  );
+  await page.route(
+    (url) => url.pathname.endsWith('/collections/speech_ballots/records'),
+    async (route) => {
+      await ballotsGate;
+      await route.continue();
+    },
+  );
+  try {
+    await page.goto('/admin-ballots');
+    const picker = page.getByRole('combobox', { name: 'User', exact: true });
+    const speech = page.getByRole('radio', { name: 'Speech', exact: true });
+    const debate = page.getByRole('radio', { name: 'Debate', exact: true });
+    await expect(speech).toBeEnabled();
+    await expect(debate).toBeEnabled();
+    await expect(picker).toBeVisible();
+    await expect(picker).toBeDisabled();
+    await expect(page.getByRole('status', { name: 'Loading ballots', exact: true })).toBeVisible();
+    await reviewScreenshot(page, {
+      path: `/tmp/nfw-qhq6-independent-controls-${info.project.name}.png`,
+      scale: 'css',
+    });
+
+    await debate.click();
+    await expect(page.getByRole('table', { name: 'Debate ballots', exact: true })).toBeVisible();
+    await expect(picker).toBeDisabled();
+    await expect(debate).toBeChecked();
+
+    releaseUsers();
+    await expect(picker).toBeEnabled();
+    await speech.click();
+    await expect(page.getByRole('status', { name: 'Loading ballots', exact: true })).toBeVisible();
+    await expect(picker).toBeEnabled();
+    await expect(speech).toBeEnabled();
+    await reviewScreenshot(page, {
+      path: `/tmp/nfw-qhq6-independent-results-${info.project.name}.png`,
+      scale: 'css',
+    });
+    releaseBallots();
+    await expect(page.getByRole('status', { name: 'Loading ballots', exact: true })).toHaveCount(0);
+  } finally {
+    releaseUsers();
+    releaseBallots();
+  }
+});

@@ -118,8 +118,8 @@ for (const quick of [true, false]) {
   test(
     quick ? 'short cold waits never paint a loader' : 'cold skeleton waits 200ms before appearing',
     async ({ page }) => {
-      await page.clock.install();
-      await page.clock.pauseAt(new Date());
+      await page.clock.install({ time: new Date('2026-12-24T12:00:00Z') });
+      await page.clock.pauseAt(new Date('2026-12-24T13:00:00Z'));
       let release = (): void => {};
       const gate = new Promise<void>((resolve) => {
         release = resolve;

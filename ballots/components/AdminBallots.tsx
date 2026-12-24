@@ -27,9 +27,7 @@ export function AdminBallots(): React.JSX.Element {
   return (
     <PageLayout adminSection="admin-ballots" title="All Ballots">
       <h1 className="mb-4 text-lg font-bold text-slate-800 dark:text-slate-100">All Ballots</h1>
-      <Suspense fallback={<ContentSkeleton table="speech" filters label="Loading ballots" />}>
-        <Ballots />
-      </Suspense>
+      <Ballots />
     </PageLayout>
   );
 }
@@ -37,7 +35,6 @@ export function AdminBallots(): React.JSX.Element {
 function Ballots(): React.JSX.Element {
   const [kind, setKind] = useState<BallotKind>('speech');
   const [userId, setUserId] = useState('');
-  const users = useUsers(true).read();
   return (
     <>
       <div className="mb-5 flex flex-wrap items-end gap-4">
@@ -54,15 +51,9 @@ function Ballots(): React.JSX.Element {
           <label htmlFor="admin-ballot-user" className="sr-only">
             User
           </label>
-          <UserPicker
-            id="admin-ballot-user"
-            className="h-12"
-            users={users}
-            value={userId}
-            onChange={setUserId}
-            placeholder="All users"
-            emptySelectionLabel="All users"
-          />
+          <Suspense fallback={<BallotUserFilter value={userId} onChange={setUserId} />}>
+            <LoadedBallotUserFilter value={userId} onChange={setUserId} />
+          </Suspense>
         </div>
       </div>
       <Suspense fallback={<ContentSkeleton table="speech" label="Loading ballots" />}>
@@ -74,6 +65,37 @@ function Ballots(): React.JSX.Element {
       </Suspense>
     </>
   );
+}
+
+interface BallotUserFilterProps {
+  value: string;
+  onChange: (id: string) => void;
+}
+
+function BallotUserFilter({
+  value,
+  onChange,
+  users,
+}: BallotUserFilterProps & {
+  users?: Parameters<typeof UserPicker>[0]['users'];
+}): React.JSX.Element {
+  return (
+    <UserPicker
+      id="admin-ballot-user"
+      className="h-12"
+      users={users ?? []}
+      disabled={users === undefined}
+      value={value}
+      onChange={onChange}
+      placeholder="All users"
+      emptySelectionLabel="All users"
+    />
+  );
+}
+
+function LoadedBallotUserFilter(props: BallotUserFilterProps): React.JSX.Element {
+  const users = useUsers(true).read();
+  return <BallotUserFilter {...props} users={users} />;
 }
 
 function DebateBallots({ userId }: { userId: string }): React.JSX.Element {

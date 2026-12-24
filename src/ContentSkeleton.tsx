@@ -4,11 +4,9 @@ import { DelayedLoader } from './DelayedLoader.tsx';
 export function ContentSkeleton({
   rows = 3,
   table,
-  filters = false,
   label = 'Loading content',
 }: {
   rows?: number;
-  filters?: boolean;
   table?: SkeletonTableLayout;
   label?: string;
 }): React.JSX.Element {
@@ -22,12 +20,6 @@ export function ContentSkeleton({
       >
         <span className="sr-only">{label}</span>
         <div aria-hidden="true" className="space-y-3">
-          {filters && (
-            <div className="mb-5 flex flex-wrap items-end gap-4">
-              <div className="h-12 w-44 rounded-lg bg-slate-200 dark:bg-slate-700" />
-              <div className="h-12 w-full rounded-lg bg-slate-200 dark:bg-slate-700 sm:w-64" />
-            </div>
-          )}
           {table ? (
             <TableSkeleton layout={table} rows={rows} />
           ) : (
