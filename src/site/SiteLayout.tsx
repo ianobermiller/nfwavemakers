@@ -66,6 +66,8 @@ export function SiteLayout({ children, current }: Props): React.JSX.Element {
             <img
               src="/images/logo.svg"
               alt=""
+              width={436}
+              height={209}
               className="h-9 w-auto shrink-0 brightness-0 invert sm:h-10"
             />
             <div className="min-w-0">
@@ -92,7 +94,7 @@ export function SiteLayout({ children, current }: Props): React.JSX.Element {
                   className={cn(
                     'rounded-md px-2.5 py-3 text-sm font-medium text-sky-100 no-underline hover:bg-white/10 hover:text-white hover:no-underline md:py-2',
                     current === item.page && 'bg-white/15 text-white',
-                    item.cta && 'bg-nf-accent text-center text-white hover:bg-sky-600 md:ml-2',
+                    item.cta && 'bg-sky-700 text-center text-white hover:bg-sky-800 md:ml-2',
                   )}
                   onClick={(event) => {
                     event.preventDefault();
@@ -124,7 +126,7 @@ export function SiteLayout({ children, current }: Props): React.JSX.Element {
       <main className="flex-1">{children}</main>
       <PasskeyOffer />
 
-      <footer className="bg-[#080f1a] px-5 py-6 text-center text-sm leading-relaxed text-slate-500">
+      <footer className="bg-[#080f1a] px-5 py-6 text-center text-sm leading-relaxed text-slate-400">
         <p>North Florida Wavemakers — NCFCA Speech &amp; Debate — St. Johns County, FL</p>
         <p>
           Affiliated with{' '}
@@ -132,16 +134,16 @@ export function SiteLayout({ children, current }: Props): React.JSX.Element {
             href="https://www.ncfca.org"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-slate-400 underline-offset-2 hover:text-sky-200 hover:underline"
+            className="text-slate-300 underline underline-offset-2 hover:text-sky-200 hover:underline"
           >
             NCFCA
           </a>
         </p>
-        <p className="text-xs text-slate-600">
+        <p className="text-xs text-slate-400">
           Website questions:{' '}
           <a
             href="mailto:web@nfwavemakers.com"
-            className="text-slate-400 underline-offset-2 hover:text-sky-200 hover:underline"
+            className="text-slate-300 underline underline-offset-2 hover:text-sky-200 hover:underline"
           >
             web@nfwavemakers.com
           </a>

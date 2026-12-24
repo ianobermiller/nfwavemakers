@@ -49,7 +49,9 @@ export function HomePage(): React.JSX.Element {
         <img
           src="/images/logo.svg"
           alt=""
-          className="mx-auto mb-4 h-16 brightness-0 invert opacity-80"
+          width={436}
+          height={209}
+          className="mx-auto mb-4 h-16 w-auto brightness-0 invert opacity-80"
         />
         <blockquote>
           <p className="text-xl leading-relaxed">
