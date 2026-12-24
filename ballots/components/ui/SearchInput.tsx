@@ -60,8 +60,11 @@ const styles = stylex.create({
     display: 'flex',
     height: 'calc(var(--spacing) * 11)',
     width: 'calc(var(--spacing) * 11)',
-    '--style-translate-y': 'calc(calc(1 / 2 * 100%) * -1)',
-    translate: 'var(--style-translate-x) var(--style-translate-y)',
+    translate: '0 -50%',
+    transform: {
+      default: null,
+      '@supports not (translate: 0)': 'translate(0, -50%)',
+    },
     cursor: 'pointer',
     alignItems: 'center',
     justifyContent: 'center',

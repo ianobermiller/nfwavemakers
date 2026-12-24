@@ -18,9 +18,24 @@ for (const colorScheme of ['dark', 'light'] as const) {
         await document.fonts.ready;
         await Promise.all(Array.from(document.images, (image) => image.decode().catch(() => {})));
         window.scrollTo(0, 0);
-        await new Promise<void>((resolve) =>
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
-        );
+        // Autofocus may scroll a Radix trigger while Floating UI is positioning its portal.
+        let previous = '';
+        let stableFrames = 0;
+        for (let frame = 0; frame < 60 && stableFrames < 4; frame++) {
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+          const positions = Array.from(
+            document.querySelectorAll(
+              'header, [data-radix-popper-content-wrapper], [role="dialog"]',
+            ),
+            (element) => {
+              const { x, y, width, height } = element.getBoundingClientRect();
+              return [x, y, width, height];
+            },
+          );
+          const current = JSON.stringify([window.scrollX, window.scrollY, positions]);
+          stableFrames = current === previous ? stableFrames + 1 : 0;
+          previous = current;
+        }
       });
       await expect.soft(page).toHaveScreenshot(`${colorScheme}-${name}.png`, {
         fullPage: true,

@@ -1,4 +1,36 @@
 :root {
+  /* Lightning CSS lowers light-dark() to these switches. Follow the system theme
+     without changing the original native control or root compositor appearance. */
+  --lightningcss-light: initial;
+  --lightningcss-dark: ;
+  --color-white-a25: color-mix(in oklab, #fff 25%, transparent);
+  --color-white-a10: color-mix(in oklab, #fff 10%, transparent);
+  --color-aff-a40: color-mix(in oklab, #1a6d3a 40%, transparent);
+  --color-aff-d-a40: color-mix(in oklab, #4eca7a 40%, transparent);
+  --color-nf-blue-a40: color-mix(in oklab, #0f2d57 40%, transparent);
+  --color-nf-blue-d-a55: color-mix(in oklab, #4a8fd4 55%, transparent);
+  --color-amber-900-a40: color-mix(in oklab, oklch(41.4% 0.112 45.904) 40%, transparent);
+  --color-sky-900-a50: color-mix(in oklab, oklch(39.1% 0.09 240.876) 50%, transparent);
+  --color-sky-950-a40: color-mix(in oklab, oklch(29.3% 0.066 243.157) 40%, transparent);
+  --color-nf-blue-a10: color-mix(in oklab, #0f2d57 10%, transparent);
+  --color-nf-blue-d-a20: color-mix(in oklab, #4a8fd4 20%, transparent);
+  --color-amber-950-a30: color-mix(in oklab, oklch(27.9% 0.077 45.635) 30%, transparent);
+  --color-aff-a5: color-mix(in oklab, #1a6d3a 5%, transparent);
+  --color-aff-d-a10: color-mix(in oklab, #4eca7a 10%, transparent);
+  --color-nf-blue-d-a10: color-mix(in oklab, #4a8fd4 10%, transparent);
+  --color-nf-blue-a20: color-mix(in oklab, #0f2d57 20%, transparent);
+  --color-nf-blue-d-a40: color-mix(in oklab, #4a8fd4 40%, transparent);
+  --color-slate-800-a50: color-mix(in oklab, oklch(27.9% 0.041 260.031) 50%, transparent);
+  --color-slate-900-a50: color-mix(in oklab, oklch(20.8% 0.042 265.755) 50%, transparent);
+  --color-white-a70: color-mix(in oklab, #fff 70%, transparent);
+  --color-white-a15: color-mix(in oklab, #fff 15%, transparent);
+  --color-white-a5: color-mix(in oklab, #fff 5%, transparent);
+  --color-white-a40: color-mix(in oklab, #fff 40%, transparent);
+  --color-white-a20: color-mix(in oklab, #fff 20%, transparent);
+  --color-sky-200-a80: color-mix(in oklab, oklch(90.1% 0.058 230.902) 80%, transparent);
+  --color-black-a50: color-mix(in oklab, #000 50%, transparent);
+  --color-black-a40: color-mix(in oklab, #000 40%, transparent);
+  --color-slate-700-a50: color-mix(in oklab, oklch(37.2% 0.044 257.287) 50%, transparent);
   --animate-pulse: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-spin: spin 1s linear infinite;
   --color-aff: #1a6d3a;
@@ -93,10 +125,8 @@
   --container-md: 28rem;
   --container-sm: 24rem;
   --container-xl: 36rem;
-  --default-font-family: --theme(--font-sans, initial);
   --default-font-feature-settings: --theme(--font-sans--font-feature-settings, initial);
   --default-font-variation-settings: --theme(--font-sans--font-variation-settings, initial);
-  --default-mono-font-family: --theme(--font-mono, initial);
   --default-mono-font-feature-settings: --theme(--font-mono--font-feature-settings, initial);
   --default-mono-font-variation-settings: --theme(--font-mono--font-variation-settings, initial);
   --default-transition-duration: 150ms;
@@ -104,9 +134,6 @@
   --font-mono:
     ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
     monospace;
-  --font-sans:
-    ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-    'Noto Color Emoji';
   --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
   --font-weight-bold: 700;
   --font-weight-extrabold: 800;
@@ -143,6 +170,44 @@
   --tracking-wide: 0.025em;
   --tracking-wider: 0.05em;
   --tracking-widest: 0.1em;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --lightningcss-light: ;
+    --lightningcss-dark: initial;
+  }
+}
+@supports (color: color-mix(in oklab, white, transparent)) {
+  :root {
+    --color-white-a25: color-mix(in oklab, var(--color-white) 25%, transparent);
+    --color-white-a10: color-mix(in oklab, var(--color-white) 10%, transparent);
+    --color-aff-a40: color-mix(in oklab, var(--color-aff) 40%, transparent);
+    --color-aff-d-a40: color-mix(in oklab, var(--color-aff-d) 40%, transparent);
+    --color-nf-blue-a40: color-mix(in oklab, var(--color-nf-blue) 40%, transparent);
+    --color-nf-blue-d-a55: color-mix(in oklab, var(--color-nf-blue-d) 55%, transparent);
+    --color-amber-900-a40: color-mix(in oklab, var(--color-amber-900) 40%, transparent);
+    --color-sky-900-a50: color-mix(in oklab, var(--color-sky-900) 50%, transparent);
+    --color-sky-950-a40: color-mix(in oklab, var(--color-sky-950) 40%, transparent);
+    --color-nf-blue-a10: color-mix(in oklab, var(--color-nf-blue) 10%, transparent);
+    --color-nf-blue-d-a20: color-mix(in oklab, var(--color-nf-blue-d) 20%, transparent);
+    --color-amber-950-a30: color-mix(in oklab, var(--color-amber-950) 30%, transparent);
+    --color-aff-a5: color-mix(in oklab, var(--color-aff) 5%, transparent);
+    --color-aff-d-a10: color-mix(in oklab, var(--color-aff-d) 10%, transparent);
+    --color-nf-blue-d-a10: color-mix(in oklab, var(--color-nf-blue-d) 10%, transparent);
+    --color-nf-blue-a20: color-mix(in oklab, var(--color-nf-blue) 20%, transparent);
+    --color-nf-blue-d-a40: color-mix(in oklab, var(--color-nf-blue-d) 40%, transparent);
+    --color-slate-800-a50: color-mix(in oklab, var(--color-slate-800) 50%, transparent);
+    --color-slate-900-a50: color-mix(in oklab, var(--color-slate-900) 50%, transparent);
+    --color-white-a70: color-mix(in oklab, var(--color-white) 70%, transparent);
+    --color-white-a15: color-mix(in oklab, var(--color-white) 15%, transparent);
+    --color-white-a5: color-mix(in oklab, var(--color-white) 5%, transparent);
+    --color-white-a40: color-mix(in oklab, var(--color-white) 40%, transparent);
+    --color-white-a20: color-mix(in oklab, var(--color-white) 20%, transparent);
+    --color-sky-200-a80: color-mix(in oklab, var(--color-sky-200) 80%, transparent);
+    --color-black-a50: color-mix(in oklab, var(--color-black) 50%, transparent);
+    --color-black-a40: color-mix(in oklab, var(--color-black) 40%, transparent);
+    --color-slate-700-a50: color-mix(in oklab, var(--color-slate-700) 50%, transparent);
+  }
 }
 
 *,
@@ -407,9 +472,6 @@ summary,
 [data-list-table] td {
   overflow-wrap: anywhere;
 }
-[data-list-table] tbody > tr:hover {
-  background: light-dark(#f8fafc, #33415540);
-}
 [data-list-table] button {
   cursor: pointer;
 }
@@ -424,305 +486,47 @@ summary,
     padding: 0.75rem 0.625rem;
   }
 }
-@property --style-font-weight {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-border-style {
-  syntax: '*';
-  inherits: false;
-  initial-value: solid;
-}
-@supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or
-  ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {
-  *,
-  ::before,
-  ::after,
-  ::backdrop {
-    --style-border-style: solid;
-  }
-}
-
-@property --style-shadow {
-  syntax: '*';
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --style-shadow-color {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-shadow-alpha {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 100%;
-}
-@property --style-inset-shadow {
-  syntax: '*';
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --style-inset-shadow-color {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-inset-shadow-alpha {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 100%;
-}
-@property --style-ring-color {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-ring-shadow {
-  syntax: '*';
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --style-inset-ring-color {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-inset-ring-shadow {
-  syntax: '*';
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --style-ring-inset {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-ring-offset-width {
-  syntax: '<length>';
-  inherits: false;
-  initial-value: 0px;
-}
-@property --style-ring-offset-color {
-  syntax: '*';
-  inherits: false;
-  initial-value: #fff;
-}
-@property --style-ring-offset-shadow {
-  syntax: '*';
-  inherits: false;
-  initial-value: 0 0 #0000;
-}
-@property --style-space-y-reverse {
-  syntax: '*';
-  inherits: false;
-  initial-value: 0;
-}
-@property --style-border-style {
-  syntax: '*';
-  inherits: false;
-  initial-value: solid;
-}
-@property --style-font-weight {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-gradient-position {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-gradient-from {
-  syntax: '<color>';
-  inherits: false;
-  initial-value: #0000;
-}
-@property --style-gradient-via {
-  syntax: '<color>';
-  inherits: false;
-  initial-value: #0000;
-}
-@property --style-gradient-to {
-  syntax: '<color>';
-  inherits: false;
-  initial-value: #0000;
-}
-@property --style-gradient-stops {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-gradient-via-stops {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-gradient-from-position {
-  syntax: '<length-percentage>';
-  inherits: false;
-  initial-value: 0%;
-}
-@property --style-gradient-via-position {
-  syntax: '<length-percentage>';
-  inherits: false;
-  initial-value: 50%;
-}
-@property --style-gradient-to-position {
-  syntax: '<length-percentage>';
-  inherits: false;
-  initial-value: 100%;
-}
-@property --style-blur {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-brightness {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-contrast {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-grayscale {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-hue-rotate {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-invert {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-opacity {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-saturate {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-sepia {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-drop-shadow {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-drop-shadow-color {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-drop-shadow-alpha {
-  syntax: '<percentage>';
-  inherits: false;
-  initial-value: 100%;
-}
-@property --style-drop-shadow-size {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-leading {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-tracking {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-scale-x {
-  syntax: '*';
-  inherits: false;
-  initial-value: 1;
-}
-@property --style-scale-y {
-  syntax: '*';
-  inherits: false;
-  initial-value: 1;
-}
-@property --style-scale-z {
-  syntax: '*';
-  inherits: false;
-  initial-value: 1;
-}
-@property --style-translate-x {
-  syntax: '*';
-  inherits: false;
-  initial-value: 0;
-}
-@property --style-translate-y {
-  syntax: '*';
-  inherits: false;
-  initial-value: 0;
-}
-@property --style-translate-z {
-  syntax: '*';
-  inherits: false;
-  initial-value: 0;
-}
-@property --style-outline-style {
-  syntax: '*';
-  inherits: false;
-  initial-value: solid;
-}
-@property --style-divide-y-reverse {
-  syntax: '*';
-  inherits: false;
-  initial-value: 0;
-}
-@property --style-duration {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-ordinal {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-slashed-zero {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-numeric-figure {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-numeric-spacing {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-numeric-fraction {
-  syntax: '*';
-  inherits: false;
-}
-@property --style-content {
-  syntax: '*';
-  initial-value: '';
-  inherits: false;
+/* Reset component-local CSS values in browsers without @property support. */
+*,
+::before,
+::after,
+::backdrop {
+  --style-shadow: 0 0 #0000;
+  --style-shadow-color: initial;
+  --style-inset-shadow: 0 0 #0000;
+  --style-ring-color: initial;
+  --style-ring-shadow: 0 0 #0000;
+  --style-inset-ring-shadow: 0 0 #0000;
+  --style-ring-inset: initial;
+  --style-ring-offset-width: 0px;
+  --style-ring-offset-color: #fff;
+  --style-ring-offset-shadow: 0 0 #0000;
+  --style-blur: initial;
+  --style-brightness: initial;
+  --style-contrast: initial;
+  --style-grayscale: initial;
+  --style-hue-rotate: initial;
+  --style-invert: initial;
+  --style-saturate: initial;
+  --style-sepia: initial;
+  --style-drop-shadow: initial;
+  --style-leading: initial;
+  --style-scale-x: 1;
+  --style-scale-y: 1;
+  --style-duration: initial;
+  --style-ordinal: initial;
+  --style-slashed-zero: initial;
+  --style-numeric-figure: initial;
+  --style-numeric-spacing: initial;
+  --style-numeric-fraction: initial;
 }
 :where([data-stack='content'] > :not(:last-child)) {
-  --style-space-y-reverse: 0;
-  margin-block-start: calc(calc(var(--spacing) * 3) * var(--style-space-y-reverse));
-  margin-block-end: calc(calc(var(--spacing) * 3) * calc(1 - var(--style-space-y-reverse)));
-}
-:where([data-stack='content'] > :not(:last-child)) {
-  --style-space-y-reverse: 0;
-  margin-block-start: calc(calc(var(--spacing) * 3) * var(--style-space-y-reverse));
-  margin-block-end: calc(calc(var(--spacing) * 3) * calc(1 - var(--style-space-y-reverse)));
+  margin-block-start: 0;
+  margin-block-end: calc(var(--spacing) * 3);
 }
 :where([data-stack='form'] > :not(:last-child)) {
-  --style-space-y-reverse: 0;
-  margin-block-start: calc(calc(var(--spacing) * 4) * var(--style-space-y-reverse));
-  margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--style-space-y-reverse)));
-}
-:where([data-stack='form'] > :not(:last-child)) {
-  --style-space-y-reverse: 0;
-  margin-block-start: calc(calc(var(--spacing) * 4) * var(--style-space-y-reverse));
-  margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--style-space-y-reverse)));
-}
-:where([data-stack='form'] > :not(:last-child)) {
-  --style-space-y-reverse: 0;
-  margin-block-start: calc(calc(var(--spacing) * 4) * var(--style-space-y-reverse));
-  margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--style-space-y-reverse)));
-}
-:where([data-stack='form'] > :not(:last-child)) {
-  --style-space-y-reverse: 0;
-  margin-block-start: calc(calc(var(--spacing) * 4) * var(--style-space-y-reverse));
-  margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--style-space-y-reverse)));
+  margin-block-start: 0;
+  margin-block-end: calc(var(--spacing) * 4);
 }
 [data-typography='lesson'] h3 {
   margin-top: calc(var(--spacing) * 7);
@@ -780,27 +584,26 @@ summary,
   font-weight: var(--font-weight-semibold);
 }
 :where([data-dividers='schedule'] > :not(:last-child)) {
-  --style-divide-y-reverse: 0;
-  border-bottom-style: var(--style-border-style);
-  border-top-style: var(--style-border-style);
-  border-top-width: calc(1px * var(--style-divide-y-reverse));
-  border-bottom-width: calc(1px * calc(1 - var(--style-divide-y-reverse)));
+  border-bottom-style: solid;
+  border-top-style: solid;
+  border-top-width: 0;
+  border-bottom-width: 1px;
   border-color: var(--color-slate-200);
 }
 @media (prefers-color-scheme: dark) {
   :where([data-dividers='schedule'] > :not(:last-child)) {
-    border-color: color-mix(in oklab, var(--color-white) 10%, transparent);
+    border-color: var(--color-white-a10);
   }
 }
 [data-schedule-table] td {
-  border-bottom-style: var(--style-border-style);
+  border-bottom-style: solid;
   border-bottom-width: 1px;
   border-color: var(--color-slate-200);
   padding-block: calc(var(--spacing) * 2);
 }
 @media (prefers-color-scheme: dark) {
   [data-schedule-table] td {
-    border-color: color-mix(in oklab, var(--color-white) 10%, transparent);
+    border-color: var(--color-white-a10);
   }
 }
 [data-schedule-table] td:first-child {
@@ -817,31 +620,17 @@ summary,
   color: var(--color-slate-200);
 }
 [data-schedule-table] tr:last-child td {
-  border-bottom-style: var(--style-border-style);
+  border-bottom-style: solid;
   border-bottom-width: 0px;
 }
 [data-homework] h3 {
   margin-top: calc(var(--spacing) * 0);
 }
 :where([data-dividers='subtle'] > :not(:last-child)) {
-  --style-divide-y-reverse: 0;
-  border-bottom-style: var(--style-border-style);
-  border-top-style: var(--style-border-style);
-  border-top-width: calc(1px * var(--style-divide-y-reverse));
-  border-bottom-width: calc(1px * calc(1 - var(--style-divide-y-reverse)));
-  border-color: var(--color-slate-100);
-}
-@media (prefers-color-scheme: dark) {
-  :where([data-dividers='subtle'] > :not(:last-child)) {
-    border-color: var(--color-slate-700);
-  }
-}
-:where([data-dividers='subtle'] > :not(:last-child)) {
-  --style-divide-y-reverse: 0;
-  border-bottom-style: var(--style-border-style);
-  border-top-style: var(--style-border-style);
-  border-top-width: calc(1px * var(--style-divide-y-reverse));
-  border-bottom-width: calc(1px * calc(1 - var(--style-divide-y-reverse)));
+  border-bottom-style: solid;
+  border-top-style: solid;
+  border-top-width: 0;
+  border-bottom-width: 1px;
   border-color: var(--color-slate-100);
 }
 @media (prefers-color-scheme: dark) {
@@ -850,48 +639,15 @@ summary,
   }
 }
 :where([data-dividers='table'] > :not(:last-child)) {
-  --style-divide-y-reverse: 0;
-  border-bottom-style: var(--style-border-style);
-  border-top-style: var(--style-border-style);
-  border-top-width: calc(1px * var(--style-divide-y-reverse));
-  border-bottom-width: calc(1px * calc(1 - var(--style-divide-y-reverse)));
+  border-bottom-style: solid;
+  border-top-style: solid;
+  border-top-width: 0;
+  border-bottom-width: 1px;
   border-color: var(--color-slate-200);
 }
 @media (prefers-color-scheme: dark) {
   :where([data-dividers='table'] > :not(:last-child)) {
     border-color: var(--color-slate-700);
-  }
-}
-[data-about='section'] a {
-  color: var(--color-nf-blue-mid);
-}
-@media (hover: hover) {
-  [data-about='section']:hover a {
-    text-decoration-line: underline;
-  }
-}
-[data-about='section'] > div > h2 {
-  margin-bottom: calc(var(--spacing) * 4);
-  font-size: var(--text-3xl);
-  line-height: var(--style-leading, var(--text-3xl--line-height));
-  font-weight: var(--font-weight-bold);
-  color: var(--color-nf-blue);
-}
-@media (prefers-color-scheme: dark) {
-  [data-about='section'] > div > h2 {
-    color: var(--color-white);
-  }
-}
-[data-about='section'] > div > p {
-  margin-bottom: calc(var(--spacing) * 4);
-  max-width: var(--container-3xl);
-  --style-leading: var(--leading-relaxed);
-  line-height: var(--leading-relaxed);
-  color: var(--color-slate-600);
-}
-@media (prefers-color-scheme: dark) {
-  [data-about='section'] > div > p {
-    color: var(--color-slate-300);
   }
 }
 [data-about='program-card'] h3 {
@@ -951,7 +707,7 @@ summary,
   }
 }
 [data-about='faq'] p {
-  border-top-style: var(--style-border-style);
+  border-top-style: solid;
   border-top-width: 1px;
   border-color: var(--color-slate-100);
   padding-inline: calc(var(--spacing) * 5);
@@ -964,7 +720,7 @@ summary,
 }
 @media (prefers-color-scheme: dark) {
   [data-about='faq'] p {
-    border-color: color-mix(in oklab, var(--color-white) 10%, transparent);
+    border-color: var(--color-white-a10);
     color: var(--color-slate-300);
   }
 }
@@ -980,17 +736,12 @@ summary,
   color: var(--color-nf-blue);
 }
 [data-about='faq'] summary::after {
-  content: var(--style-content);
   margin-left: calc(var(--spacing) * 4);
-  content: var(--style-content);
   font-size: var(--text-xl);
   line-height: var(--style-leading, var(--text-xl--line-height));
-  content: var(--style-content);
   font-weight: var(--font-weight-light);
-  content: var(--style-content);
   color: var(--color-nf-accent);
-  --style-content: '+';
-  content: var(--style-content);
+  content: '+';
 }
 @media (prefers-color-scheme: dark) {
   [data-about='faq'] summary {
@@ -1001,13 +752,11 @@ summary,
   display: none;
 }
 [data-about='faq'][open] summary::after {
-  content: var(--style-content);
-  rotate: 45deg;
+  transform: rotate(45deg);
 }
 :where([data-about='fees'] > :not(:last-child)) {
-  --style-space-y-reverse: 0;
-  margin-block-start: calc(calc(var(--spacing) * 1) * var(--style-space-y-reverse));
-  margin-block-end: calc(calc(var(--spacing) * 1) * calc(1 - var(--style-space-y-reverse)));
+  margin-block-start: 0;
+  margin-block-end: calc(var(--spacing) * 1);
 }
 [data-about='fees'] *::marker {
   color: var(--color-nf-accent);

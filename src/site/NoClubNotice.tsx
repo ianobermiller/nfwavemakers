@@ -132,8 +132,11 @@ const styles = stylex.create({
     },
     height: 'calc(var(--spacing) * 20)',
     width: 'calc(var(--spacing) * 24)',
-    '--style-translate-y': 'calc(calc(1 / 2 * 100%) * -1)',
-    translate: 'var(--style-translate-x) var(--style-translate-y)',
+    translate: '0 -50%',
+    transform: {
+      default: null,
+      '@supports not (translate: 0)': 'translate(0, -50%)',
+    },
   },
   content: {
     position: 'relative',
@@ -211,7 +214,7 @@ const styles = stylex.create({
       default: 'transparent',
       '@media (hover: hover)': {
         default: null,
-        ':hover': 'color-mix(in oklab, var(--color-white) 10%, transparent)',
+        ':hover': 'var(--color-white-a10)',
       },
     },
     fontSize: 'var(--text-2xl)',

@@ -1166,7 +1166,7 @@ const styles = stylex.create({
     position: 'fixed',
     inset: 'calc(var(--spacing) * 0)',
     zIndex: 40,
-    backgroundColor: 'color-mix(in oklab, var(--color-black) 50%, transparent)',
+    backgroundColor: 'var(--color-black-a50)',
   },
   createDialog: {
     maxHeight: 'min(40rem, calc(100vh - 2rem))',

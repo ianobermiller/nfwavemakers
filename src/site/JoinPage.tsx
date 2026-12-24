@@ -113,8 +113,8 @@ const styles = stylex.create({
     borderRadius: 'var(--radius-xl)',
     borderStyle: 'solid',
     borderWidth: '1px',
-    borderColor: 'color-mix(in oklab, var(--color-white) 15%, transparent)',
-    backgroundColor: 'color-mix(in oklab, var(--color-white) 5%, transparent)',
+    borderColor: 'var(--color-white-a15)',
+    backgroundColor: 'var(--color-white-a5)',
     padding: 'calc(var(--spacing) * 8)',
   },
   contactName: {

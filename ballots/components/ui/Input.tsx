@@ -2,12 +2,13 @@ import * as stylex from '@stylexjs/stylex';
 import { colors } from '../../../src/colors.stylex.ts';
 import type { InputHTMLAttributes } from 'react';
 
-interface Props extends InputHTMLAttributes<HTMLInputElement> {
+interface Props extends Omit<InputHTMLAttributes<HTMLInputElement>, 'className'> {
   xstyle?: stylex.StyleXStyles;
 }
 
-export function Input({ xstyle, ...rest }: Props): React.JSX.Element {
-  return <input {...stylex.props(styles.input, xstyle ?? null)} {...rest} />;
+export function Input({ xstyle, style, ...rest }: Props): React.JSX.Element {
+  const compiled = stylex.props(styles.input, xstyle);
+  return <input {...rest} {...compiled} style={{ ...compiled.style, ...style }} />;
 }
 
 const styles = stylex.create({

@@ -301,7 +301,7 @@ export function RouteSkeleton({ path }: { path: string }): React.JSX.Element {
 
 const styles = stylex.create({
   onHero: {
-    backgroundColor: 'color-mix(in oklab, var(--color-white) 25%, transparent)',
+    backgroundColor: 'var(--color-white-a25)',
   },
   neutral: {
     backgroundColor: colors.border,
@@ -589,12 +589,8 @@ const styles = stylex.create({
     width: 'calc(var(--spacing) * 32)',
   },
   hero: {
-    '--style-gradient-position': 'to bottom right in oklab',
-    backgroundImage: 'linear-gradient(var(--style-gradient-stops))',
-    '--style-gradient-from': 'var(--color-nf-blue)',
-    '--style-gradient-stops':
-      'var(--style-gradient-via-stops, var(--style-gradient-position), var(--style-gradient-from) var(--style-gradient-from-position), var(--style-gradient-to) var(--style-gradient-to-position))',
-    '--style-gradient-to': 'var(--color-nf-blue-mid)',
+    backgroundImage:
+      'linear-gradient(to bottom right, var(--color-nf-blue), var(--color-nf-blue-mid))',
     paddingLeft: 'calc(var(--spacing) * 5)',
     paddingRight: 'calc(var(--spacing) * 5)',
     paddingTop: 'calc(var(--spacing) * 14)',

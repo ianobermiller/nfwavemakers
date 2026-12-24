@@ -2,15 +2,17 @@ import * as stylex from '@stylexjs/stylex';
 import { colors } from '../../../src/colors.stylex.ts';
 import type { TextareaHTMLAttributes } from 'react';
 
-interface Props extends TextareaHTMLAttributes<HTMLTextAreaElement> {
+interface Props extends Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, 'className'> {
   xstyle?: stylex.StyleXStyles;
 }
 
 export function Textarea({ xstyle, style, ...rest }: Props): React.JSX.Element {
+  const compiled = stylex.props(styles.textarea, xstyle);
   return (
     <textarea
-      {...stylex.props(styles.textarea, xstyle ?? null)}
+      {...compiled}
       style={{
+        ...compiled.style,
         fieldSizing: 'content',
         ...style,
       }}

@@ -33,38 +33,21 @@ function fallbackColor(name: string): stylex.StyleXStyles {
   for (let i = 0; i < key.length; i++) {
     hash = (hash * 31 + key.charCodeAt(i)) | 0;
   }
-  return (
-    [
-      styles.red,
-      styles.orange,
-      styles.amber,
-      styles.green,
-      styles.teal,
-      styles.cyan,
-      styles.blue,
-      styles.indigo,
-      styles.violet,
-      styles.purple,
-      styles.pink,
-      styles.rose,
-    ][
-      Math.abs(hash) %
-        [
-          styles.red,
-          styles.orange,
-          styles.amber,
-          styles.green,
-          styles.teal,
-          styles.cyan,
-          styles.blue,
-          styles.indigo,
-          styles.violet,
-          styles.purple,
-          styles.pink,
-          styles.rose,
-        ].length
-    ] ?? styles.blue
-  );
+  const palette = [
+    styles.red,
+    styles.orange,
+    styles.amber,
+    styles.green,
+    styles.teal,
+    styles.cyan,
+    styles.blue,
+    styles.indigo,
+    styles.violet,
+    styles.purple,
+    styles.pink,
+    styles.rose,
+  ];
+  return palette[Math.abs(hash) % palette.length] ?? styles.blue;
 }
 
 export function Avatar({ name, imageURL, size = 'md', xstyle }: Props): React.JSX.Element {

@@ -22,7 +22,12 @@ export function downlevelCss(): Plugin {
     transform(code, id) {
       const path = id.split('?', 1)[0] ?? id;
       if (!path.endsWith('.css') || path.includes('node_modules')) return null;
-      if (!code.includes('@layer') && !code.includes('oklch(') && !code.includes('in oklab')) {
+      if (
+        !code.includes('@layer') &&
+        !code.includes('oklch(') &&
+        !code.includes('in oklab') &&
+        !code.includes('light-dark(')
+      ) {
         return null;
       }
       const prepared = stripGradientInterpolation(unwrapLayers(code));

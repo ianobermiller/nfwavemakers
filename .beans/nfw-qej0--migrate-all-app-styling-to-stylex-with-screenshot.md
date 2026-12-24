@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-24T06:01:06Z
-updated_at: 2026-12-24T06:44:48Z
+updated_at: 2026-12-24T15:32:45Z
 ---
 
 Replace Tailwind styling with StyleX throughout club and ballot screens. Capture deterministic before and after screenshots for every screen and key responsive/interactive state, preserve appearance, and pass build, check, unit and full E2E suites.
@@ -28,3 +28,30 @@ Replace Tailwind styling with StyleX throughout club and ballot screens. Capture
 - Verified 194 original-versus-migrated screenshots across desktop/mobile and both themes, including populated ballot screens, navigation, pickers, and dialogs. Retained 97 dark-mode renders in the review gallery.
 - Build and static checks pass; all 121 unit tests and all 101 full-suite E2E tests pass.
 - Added styling and visual regression documentation; committed the completed migration in this workspace.
+
+
+## Adversarial review
+
+- [x] Complete Terra adversarial review (Astra unavailable)
+- [x] Fix all confirmed findings and validate regression coverage
+- [x] Recheck visual parity and required suites, then commit fixes
+
+
+### Review findings addressed
+
+- Restored older-browser gradients and shadows without relying on @property registrations.
+- Replaced generated translation variables with direct values and compatible transform fallbacks for dialogs and positioned controls.
+- Added alpha-color fallbacks and converted semantic theme pairs to light-dark(), compiled for the existing browser targets.
+- Made shared controls reject className and preserve dynamic StyleX variables when merging inline styles.
+- Removed duplicate descendant rules, unused custom properties, and generated gradient scaffolding; reduced global CSS from 1,028 to 777 lines.
+- Added targeted degraded-CSS browser coverage for hero contrast, semantic surfaces, shadows, and dialog positioning.
+
+
+### Adversarial review verification
+
+- Terra reviewed the migration and the fixes after Astra model access failed; all four confirmed findings are addressed.
+- Build and static checks pass; 121 unit tests and 103 full-suite E2E tests pass, including the new degraded-CSS coverage in both themes.
+- All 194 visual comparisons pass with unchanged original baselines and zero allowed pixel differences.
+- Kept native root color-scheme behavior while compiling light-dark() into shared system-theme switches; this also preserves sticky-header avatar rasterization.
+- Stabilized screenshot capture by waiting for header and Radix overlay geometry to settle across consecutive frames.
+- Saved the updated gallery of all 97 dark-mode renders; no baseline images changed.

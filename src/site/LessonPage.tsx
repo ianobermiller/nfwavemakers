@@ -282,12 +282,12 @@ const styles = stylex.create({
     borderRadius: 'var(--radius-lg)',
     borderStyle: 'solid',
     borderWidth: '1px',
-    borderColor: 'color-mix(in oklab, var(--color-white) 40%, transparent)',
+    borderColor: 'var(--color-white-a40)',
     backgroundColor: {
-      default: 'color-mix(in oklab, var(--color-white) 10%, transparent)',
+      default: 'var(--color-white-a10)',
       '@media (hover: hover)': {
         default: null,
-        ':hover': 'color-mix(in oklab, var(--color-white) 20%, transparent)',
+        ':hover': 'var(--color-white-a20)',
       },
     },
     paddingLeft: 'calc(var(--spacing) * 3)',
