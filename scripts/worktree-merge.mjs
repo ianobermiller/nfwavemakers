@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Rebase and verify a bean in its workspace, fast-forward main, then clean up.
+ * Rebase and verify a bean, fast-forward main, push to origin, then clean up.
  * Run from the main checkout: npm run worktree:merge -- <bean-id>
  * Conflicts and failed checks leave main untouched. Fix in the workspace,
  * commit any changes, and retry. If main advances during verification, retry
@@ -119,6 +119,19 @@ function rebaseWorkspaceOntoMain(wt, base) {
   }
 }
 
+function pushMain() {
+  console.log("\nPushing main to origin…");
+  const pushed = git(["push", "origin", "refs/heads/main:refs/heads/main"], { stdio: "inherit" });
+  if (pushed.status !== 0) {
+    fail(
+      "\nMain already has this work locally, but pushing to origin failed.\n" +
+        "The workspace and branch are preserved. Landing is incomplete; keep the chat open.\n" +
+        "Resolve the push failure without force-pushing, then retry:\n" +
+        `  npm run worktree:merge -- ${bean}`,
+    );
+  }
+}
+
 function removeWorkspace() {
   console.log("\nRemoving workspace and branch…");
   const done = spawnSync(process.execPath, [path.join(root, "scripts", "worktree-done.mjs"), bean], {
@@ -160,6 +173,7 @@ if (git(["rev-parse", "--verify", "--quiet", branch]).status !== 0) {
 }
 if (branchAlreadyLanded()) {
   console.log(`${branch} is already on main.`);
+  pushMain();
   removeWorkspace();
   process.exit(0);
 }
@@ -202,5 +216,6 @@ const merged = git(["-c", "merge.autostash=false", "merge", "--ff-only", "--no-e
 if (merged.status !== 0) {
   fail("Fast-forward refused. The workspace is still available; retry against current main.");
 }
-console.log(`\nLanded on main: ${branch}`);
+pushMain();
+console.log(`\nLanded on main and pushed to origin: ${branch}`);
 removeWorkspace();

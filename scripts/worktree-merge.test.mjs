@@ -81,11 +81,15 @@ if (command === 'check') {
   git(root, "add", "scripts");
   commit(root, ".gitignore", ".agents/\n");
   commit(root, "shared.txt", "initial\n");
+  const remote = path.join(temp, "origin.git");
+  git(root, "init", "--bare", remote);
+  git(root, "remote", "add", "origin", remote);
+  git(root, "push", "-u", "origin", "main");
   const wt = path.join(root, ".agents", "worktrees", "nfw-test");
   git(root, "worktree", "add", wt, "-b", "bean/nfw-test");
   commit(wt, "bean.txt", "bean work\n");
   return {
-    root, wt, git, commit,
+    root, wt, remote, git, commit,
     head: () => git(root, "rev-parse", "HEAD"),
     land(mode = "", ...args) {
       const result = spawnSync(process.execPath, [path.join(root, "scripts", "worktree-merge.mjs"), "nfw-test", ...args], {
@@ -115,6 +119,42 @@ test("rebases stale work, verifies in workspace, and fast-forwards preserving co
   assert.equal(fs.existsSync(f.wt), false);
   assert.equal(f.git(f.root, "branch", "--list", "bean/nfw-test"), "");
   assert.equal(f.git(f.root, "status", "--porcelain"), "");
+  assert.equal(f.git(f.remote, "rev-parse", "refs/heads/main"), f.head());
+});
+
+test("rejected push preserves workspace and branch; retry pushes before cleanup", (t) => {
+  const f = fixture(t);
+  const base = f.git(f.remote, "rev-parse", "refs/heads/main");
+  const hook = path.join(f.remote, "hooks", "pre-receive");
+  fs.writeFileSync(hook, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+  const result = f.land();
+  assert.notEqual(result.status, 0, result.output);
+  assert.match(result.output, /pushing to origin failed/);
+  assert.notEqual(f.head(), base);
+  assert.equal(f.git(f.remote, "rev-parse", "refs/heads/main"), base);
+  assert.equal(fs.existsSync(f.wt), true);
+  assert.equal(f.git(f.root, "rev-parse", "bean/nfw-test"), f.head());
+  fs.unlinkSync(hook);
+  const retry = f.land();
+  assert.equal(retry.status, 0, retry.output);
+  assert.equal(f.checks().length, 4);
+  assert.equal(f.git(f.remote, "rev-parse", "refs/heads/main"), f.head());
+  assert.equal(fs.existsSync(f.wt), false);
+  assert.equal(f.git(f.root, "branch", "--list", "bean/nfw-test"), "");
+});
+
+test("remote advancing rejects a non-fast-forward push without overwriting remote work", (t) => {
+  const f = fixture(t);
+  f.commit(f.root, "remote.txt", "remote work\n");
+  f.git(f.root, "push", "origin", "main");
+  const remoteTip = f.head();
+  f.git(f.root, "reset", "--hard", "HEAD~1");
+  const result = f.land();
+  assert.notEqual(result.status, 0, result.output);
+  assert.match(result.output, /pushing to origin failed/);
+  assert.equal(f.git(f.remote, "rev-parse", "refs/heads/main"), remoteTip);
+  assert.equal(fs.existsSync(f.wt), true);
+  assert.equal(f.git(f.root, "rev-parse", "bean/nfw-test"), f.head());
 });
 
 for (const mode of ["build-fail", "fail", "unit-fail", "e2e-fail", "dirty"]) {

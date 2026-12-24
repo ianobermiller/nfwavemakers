@@ -14,11 +14,11 @@ From the main checkout on `main`, run:
 npm run worktree:merge -- <bean-id>
 ```
 
-The command rebases the workspace onto current main, runs build, check, unit tests, and the full E2E suite in the workspace, then fast-forwards main with `--ff-only`. It preserves branch commits and removes the workspace and branch after landing.
+The command rebases the workspace onto current main, runs build, check, unit tests, and the full E2E suite in the workspace, then fast-forwards main with `--ff-only` and pushes `main` to `origin`. It preserves branch commits and removes the workspace and branch only after the push succeeds.
 
 Use this command when the user asks to merge or land. Never merge or commit the land manually. If they name several beans, run the command once per bean and wait for each to finish. Cleanup is part of the command.
 
-After a requested land succeeds, archive the current Codex chat with the app archive tool. Keep it open if landing fails.
+After a requested land succeeds, archive the current Codex chat with the app archive tool. A requested land authorizes the push. Keep the chat open if verification, pushing, or cleanup fails.
 
 ## When it stops
 
@@ -27,6 +27,8 @@ Rebase conflicts leave main untouched. Resolve them in `.agents/worktrees/<bean-
 Failed checks leave main untouched. Fix and commit changes in the workspace, then retry the same landing command.
 
 If main advances during verification, retry so the workspace rebases and verifies against the new tip. A fast-forward refusal leaves the workspace available. There is no staged merge or `--commit-only` recovery.
+
+If pushing fails, local main already contains the work. The workspace and branch remain available. Resolve the push failure without force-pushing, then retry `worktree:merge`; it recognizes work already on main and retries the push before cleanup. Do not bypass a failed push with `worktree:done`.
 
 ## Abandoning without landing
 

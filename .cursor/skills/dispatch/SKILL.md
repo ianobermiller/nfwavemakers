@@ -113,7 +113,7 @@ When the user reports a verification pass (or tells you to merge a bean):
 from the main checkout on `main`, land it with
 `npm run worktree:merge -- {BEAN_ID}`. That rebases the workspace onto
 current main, verifies in the workspace, fast-forwards main with `--ff-only`,
-and removes the workspace and branch. Do not
+pushes main to origin, and removes the workspace and branch only after the push succeeds. Do not
 run `worktree:done` afterward, and do not ask them to say "cleanup".
 
 If they name several beans, land them one at a time and wait for each
@@ -126,7 +126,7 @@ If the rebase stops on conflicts, main is untouched. Resolve them in
 Always land through `worktree:merge`. It preserves the branch commits and
 allows only a fast-forward onto main. Failed checks leave main untouched.
 Fix and commit changes in the workspace, then retry. If main advances during
-verification, retry to rebase and verify against the new tip.
+verification, retry to rebase and verify against the new tip. If pushing fails, preserve the workspace and branch, resolve the failure without force-pushing, and retry the same merge command. Archive a requested landing chat only after pushing and cleanup succeed.
 
 When the user wants changes: resume the subagent with the feedback (it should set
 the bean back to in-progress, fix, re-verify, re-commit).
