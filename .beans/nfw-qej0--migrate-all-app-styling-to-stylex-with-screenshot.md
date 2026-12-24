@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-24T06:01:06Z
-updated_at: 2026-12-24T15:32:45Z
+updated_at: 2026-12-24T16:16:24Z
 ---
 
 Replace Tailwind styling with StyleX throughout club and ballot screens. Capture deterministic before and after screenshots for every screen and key responsive/interactive state, preserve appearance, and pass build, check, unit and full E2E suites.
@@ -55,3 +55,22 @@ Replace Tailwind styling with StyleX throughout club and ballot screens. Capture
 - Kept native root color-scheme behavior while compiling light-dark() into shared system-theme switches; this also preserves sticky-header avatar rasterization.
 - Stabilized screenshot capture by waiting for header and Radix overlay geometry to settle across consecutive frames.
 - Saved the updated gallery of all 97 dark-mode renders; no baseline images changed.
+
+
+## Component-local styling follow-up
+
+- [x] Move remaining About, schedule, spacing, divider, and table styling into StyleX
+- [x] Apply StyleX typography to generated lesson markup and remove global descendant rules
+- [x] Verify original screenshot parity and all required suites, then commit
+
+
+
+### Component-local styling summary
+
+- Moved all selected descendant rules into StyleX: About headings, paragraphs, program cards, FAQ answers and markers, fee spacing, schedules, shared table rows/cells, and skeleton spacing.
+- Added LessonBody to apply native StyleX classes to Markdown and embedded raw HTML through the browser HTML parser, preserving existing markup without adding a dependency.
+- Removed obsolete data styling hooks and 261 lines of global CSS; src/index.css is now 516 lines, down from 777.
+- Added browser coverage for lesson typography in both themes and expanded fee FAQ typography/spacing on desktop and mobile; fixed the last fee item margin exposed by this coverage.
+- Build and static checks pass; all 121 unit tests and all 109 full-suite E2E tests pass.
+- Final visual run passed all 194 original screenshot comparisons together, with unchanged baselines and zero pixel tolerance. Earlier picker rasterization/positioning flakes passed on recheck.
+- Saved and inspected 97 dark-mode app screenshots plus 12 additional loading, expanded-fee, and raw-HTML typography proofs.

@@ -16,15 +16,27 @@ export function ProgramCard({
   return (
     <div {...stylex.props(styles.card)}>
       <img src={image} alt={imageDescription} {...stylex.props(styles.photo)} />
-      <div {...stylex.props(styles.description)} data-about="program-card">
-        <h3>{title}</h3>
-        {children}
+      <div {...stylex.props(styles.description)}>
+        <h3 {...stylex.props(styles.title)}>{title}</h3>
+        <p {...stylex.props(styles.summary)}>{children}</p>
       </div>
     </div>
   );
 }
 
 const styles = stylex.create({
+  title: {
+    marginBottom: 'calc(var(--spacing) * 2)',
+    fontSize: 'var(--text-lg)',
+    lineHeight: 'var(--text-lg--line-height)',
+    fontWeight: 'var(--font-weight-bold)',
+    color: colors.heading,
+  },
+  summary: {
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--leading-relaxed)',
+    color: colors.textSecondary,
+  },
   card: {
     display: 'flex',
     flexDirection: 'column',

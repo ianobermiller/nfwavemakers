@@ -1,45 +1,40 @@
+import { AboutHeading, AboutParagraph } from './AboutTypography.tsx';
 import * as stylex from '@stylexjs/stylex';
 import { colors } from '../../colors.stylex.ts';
 import { ProgramCard } from './ProgramCard.tsx';
 export function ProgramsSection(): React.JSX.Element {
   return (
-    <section {...stylex.props(styles.section)} id="programs" data-about="section">
+    <section {...stylex.props(styles.section, stylex.defaultMarker())} id="programs">
       <div {...stylex.props(styles.container)}>
-        <h2>Programs</h2>
-        <p>
+        <AboutHeading>Programs</AboutHeading>
+        <AboutParagraph>
           Students may enroll in speech, debate, or both. Fair warning: most who start with one end
           up wanting both before the year is out.
-        </p>
+        </AboutParagraph>
         <div {...stylex.props(styles.programGrid)}>
           <ProgramCard
             image="/images/photo-10.webp"
             imageDescription="A Wavemakers student delivering a speech at an NCFCA tournament"
             title="Competitive Speech"
           >
-            <p>
-              Students prepare and deliver speeches across a variety of NCFCA categories — from
-              platform and persuasive speeches to interpretive and impromptu events.
-            </p>
+            Students prepare and deliver speeches across a variety of NCFCA categories — from
+            platform and persuasive speeches to interpretive and impromptu events.
           </ProgramCard>
           <ProgramCard
             image="/images/photo-14.webp"
             imageDescription="A Wavemakers Team Policy pair at the affirmative table during an NCFCA round"
             title="Team Policy Debate"
           >
-            <p>
-              Two-person teams research and argue both sides of a national policy resolution,
-              developing deep research skills and the ability to think on their feet.
-            </p>
+            Two-person teams research and argue both sides of a national policy resolution,
+            developing deep research skills and the ability to think on their feet.
           </ProgramCard>
           <ProgramCard
             image="/images/photo-13.webp"
             imageDescription="Two Wavemakers students presenting a case at an NCFCA debate round"
             title="Lincoln Douglas Value Debate"
           >
-            <p>
-              This style of debate, named after the famous debates between Abraham Lincoln and
-              Stephen Douglas, explores a philosophical clash of competing but desirable values.
-            </p>
+            This style of debate, named after the famous debates between Abraham Lincoln and Stephen
+            Douglas, explores a philosophical clash of competing but desirable values.
           </ProgramCard>
         </div>
         <div {...stylex.props(styles.eligibilityNote)}>

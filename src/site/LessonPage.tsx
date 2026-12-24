@@ -1,4 +1,4 @@
-import { lessonMarkupStyles } from './lessonMarkupStyles.ts';
+import { LessonBody } from './LessonBody.tsx';
 import { colors } from '../colors.stylex.ts';
 import * as stylex from '@stylexjs/stylex';
 import { DelayedLoader } from '../DelayedLoader.tsx';
@@ -10,7 +10,6 @@ import type { Lesson, LessonMetadata } from '../../ballots/data/model.ts';
 import { clearLiveErrors } from '../../ballots/lib/liveQuery.ts';
 import { navigate } from '../hooks/useHashRoute.ts';
 import { PageHero } from './PageHero.tsx';
-import { renderLessonMarkdown } from './renderLessonMarkdown.ts';
 import { SiteLayout } from './SiteLayout.tsx';
 
 interface Props {
@@ -52,7 +51,6 @@ function LoadedLesson({ lesson }: { lesson: Lesson }): React.JSX.Element {
   useEffect(() => {
     document.title = `Lesson ${lesson.number}: ${lesson.title} — North Florida Wavemakers`;
   }, [lesson]);
-  const body = renderLessonMarkdown(lesson.body, lessonMarkupStyles());
   const seasonLabel = `${lesson.year}–${String(lesson.year + 1).slice(2)}`;
   const dateLabel = new Date(lesson.date + 'T12:00:00').toLocaleDateString('en-US', {
     weekday: 'long',
@@ -100,13 +98,7 @@ function LoadedLesson({ lesson }: { lesson: Lesson }): React.JSX.Element {
 
       <section {...stylex.props(styles.contentSection)}>
         <div {...stylex.props(styles.contentContainer)}>
-          <div
-            {...stylex.props(styles.article)}
-            dangerouslySetInnerHTML={{
-              __html: body,
-            }}
-            data-typography="lesson"
-          />
+          <LessonBody markdown={lesson.body} xstyle={styles.article} />
           <LessonNavigationBoundary key={lesson.id}>
             <Suspense fallback={<LessonNavigationLinks pending />}>
               <LessonNavigation lesson={lesson} />

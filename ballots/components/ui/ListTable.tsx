@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import { colors } from '../../../src/colors.stylex.ts';
-import { Children, type ReactNode } from 'react';
+import { Children, type ReactNode, type HTMLAttributes, type TdHTMLAttributes } from 'react';
 
 export const tableColumns = {
   debates: [
@@ -122,13 +122,17 @@ export function ListTable({
         <thead {...stylex.props(styles.head)}>
           <tr>
             {columns.map((column) => (
-              <th key={column.label} scope="col" {...stylex.props(column.xstyle)}>
+              <th
+                key={column.label}
+                scope="col"
+                {...stylex.props(styles.cellPadding, styles.columnHeading, column.xstyle)}
+              >
                 {column.label}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody data-dividers="table">{children}</tbody>
+        <tbody>{children}</tbody>
       </table>
     </div>
   );
@@ -162,7 +166,39 @@ export function DebateTable({
   );
 }
 
+export function ListTableRow({
+  xstyle,
+  style,
+  ...rest
+}: Omit<HTMLAttributes<HTMLTableRowElement>, 'className'> & {
+  xstyle?: stylex.StyleXStyles;
+}): React.JSX.Element {
+  const compiled = stylex.props(styles.row, xstyle);
+  return <tr {...rest} {...compiled} style={{ ...compiled.style, ...style }} />;
+}
+export function ListTableCell({
+  xstyle,
+  style,
+  ...rest
+}: Omit<TdHTMLAttributes<HTMLTableCellElement>, 'className'> & {
+  xstyle?: stylex.StyleXStyles;
+}): React.JSX.Element {
+  const compiled = stylex.props(styles.cellPadding, styles.cell, xstyle);
+  return <td {...rest} {...compiled} style={{ ...compiled.style, ...style }} />;
+}
 const styles = stylex.create({
+  row: {
+    borderBottomStyle: 'solid',
+    borderBottomWidth: { default: 1, ':last-child': 0 },
+    borderColor: colors.border,
+  },
+  cellPadding: {
+    paddingBlock: { default: '0.875rem', '@media (max-width: 639px)': '0.75rem' },
+    paddingInline: { default: '1rem', '@media (max-width: 639px)': '0.625rem' },
+    verticalAlign: 'top',
+  },
+  cell: { overflowWrap: 'anywhere' },
+  columnHeading: { fontWeight: 600 },
   primaryColumn: {
     width: {
       default: null,

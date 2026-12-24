@@ -1,3 +1,4 @@
+import { ListTableRow, ListTableCell } from './ui/ListTable.tsx';
 import * as stylex from '@stylexjs/stylex';
 import { colors } from '../../src/colors.stylex.ts';
 import type { Debate, User, SubmittedBallotSummary } from '../data/model.ts';
@@ -80,15 +81,15 @@ function DebateRowShell({
     </>
   );
   return (
-    <tr
+    <ListTableRow
       id={isExpanded === undefined ? id : undefined}
       onClick={(event) => {
         event.stopPropagation();
         onClick?.();
       }}
-      {...stylex.props(onClick ? styles.interactiveRow : undefined)}
+      xstyle={onClick ? styles.interactiveRow : undefined}
     >
-      <td {...stylex.props(styles.debateCell)}>
+      <ListTableCell xstyle={styles.debateCell}>
         {onClick ? (
           <button
             type="button"
@@ -122,17 +123,17 @@ function DebateRowShell({
             <span {...stylex.props(styles.judgeNames)}>{judgeNames}</span>
           </span>
         )}
-      </td>
-      <td {...stylex.props(styles.dateCell)}>
+      </ListTableCell>
+      <ListTableCell xstyle={styles.dateCell}>
         <span {...stylex.props(styles.date)}>{debate?.date || 'No date'}</span>
         <span {...stylex.props(styles.room)}>{debate?.room || '—'}</span>
-      </td>
-      <td {...stylex.props(styles.judgesCell)}>
+      </ListTableCell>
+      <ListTableCell xstyle={styles.judgesCell}>
         <span {...stylex.props(styles.judgeLabel)}>Judge{judges.length === 1 ? '' : 's'}: </span>
         <span {...stylex.props(styles.judgeName)}>{judges.length ? judgeNames : '—'}</span>
-      </td>
+      </ListTableCell>
       {(actions != null || isExpanded !== undefined) && (
-        <td onClick={(event) => event.stopPropagation()}>
+        <ListTableCell onClick={(event) => event.stopPropagation()}>
           {actions ??
             (isExpanded !== undefined ? (
               <button
@@ -149,9 +150,9 @@ function DebateRowShell({
                 {isExpanded ? '−' : '+'}
               </button>
             ) : null)}
-        </td>
+        </ListTableCell>
       )}
-    </tr>
+    </ListTableRow>
   );
 }
 

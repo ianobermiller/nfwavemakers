@@ -1,15 +1,16 @@
+import { AboutHeading } from './AboutTypography.tsx';
 import * as stylex from '@stylexjs/stylex';
 import { colors } from '../../colors.stylex.ts';
 import { AboutLink } from './AboutLink.tsx';
-import { FaqItem } from './FaqItem.tsx';
+import { FaqItem, FaqParagraph } from './FaqItem.tsx';
 export function FaqSection(): React.JSX.Element {
   return (
-    <section {...stylex.props(styles.section)} id="faq" data-about="section">
+    <section {...stylex.props(styles.section, stylex.defaultMarker())} id="faq">
       <div {...stylex.props(styles.container)}>
-        <h2>Frequently Asked Questions</h2>
+        <AboutHeading>Frequently Asked Questions</AboutHeading>
         <div {...stylex.props(styles.questions)}>
           <FaqItem question="What are the faith requirements?">
-            <p>
+            <FaqParagraph>
               {
                 'As an NCFCA club, participants are expected to align with an evangelical statement of faith, the Nicene Creed, and NCFCA position statements. Full details are available on the '
               }
@@ -17,17 +18,17 @@ export function FaqSection(): React.JSX.Element {
                 NCFCA website
               </AboutLink>
               .
-            </p>
+            </FaqParagraph>
           </FaqItem>
           <FaqItem question="What are the age requirements?">
-            <p>
+            <FaqParagraph>
               Students must be between <strong>12 and 18 years old</strong> to compete in NCFCA
               tournaments. Junior students ages 7–11 are welcome to attend club meetings when
               accompanied by an older sibling who is a member.
-            </p>
+            </FaqParagraph>
           </FaqItem>
           <FaqItem question="When and where do you meet?">
-            <p>
+            <FaqParagraph>
               We meet <strong>every Tuesday</strong>
               {' during the academic year (September through May) at '}
               <AboutLink
@@ -41,44 +42,44 @@ export function FaqSection(): React.JSX.Element {
                 ' in north St. Johns County. Speech starts at 3:30 PM and debate runs until 9:00 PM. '
               }
               <AboutLink href="/schedule">See the full schedule</AboutLink>.
-            </p>
+            </FaqParagraph>
           </FaqItem>
           <FaqItem question="How involved do parents need to be?">
-            <p>
+            <FaqParagraph>
               Very involved — this is <strong>not a drop-off program</strong>. Parent participation
               is essential to how the club operates. Parents attend meetings, serve as judges at
               tournaments, and help run the organization. This shared investment is part of what
               makes the community strong.
-            </p>
+            </FaqParagraph>
           </FaqItem>
           <FaqItem question="Should my student do speech or debate?">
-            <p>
+            <FaqParagraph>
               Students may choose either or both. Both develop different but complementary skills.
               In practice, most students who start with one end up wanting to do both as the year
               goes on — so don't be surprised if that happens!
-            </p>
+            </FaqParagraph>
           </FaqItem>
           <FaqItem question="Do students need to be homeschooled?">
-            <p>
+            <FaqParagraph>
               No, but the majority of our students are homeschooled. The club's Tuesday schedule and
               parent-involvement expectations tend to be a natural fit for homeschool families,
               though students from other educational backgrounds are welcome.
-            </p>
+            </FaqParagraph>
           </FaqItem>
           <FaqItem question="Can this count for high school credit?">
-            <p>
+            <FaqParagraph>
               Yes — depending on the effort a student puts in, participation in Wavemakers can count
               toward <strong>1–2 high school credits</strong>. Reach out to Rebekah for more details
               on how to document it for your records.
-            </p>
+            </FaqParagraph>
           </FaqItem>
           <FaqItem question="How much does it cost?">
-            <p>There are a few separate costs to budget for:</p>
-            <ul {...stylex.props(styles.fees)} data-about="fees">
-              <li>
+            <FaqParagraph>There are a few separate costs to budget for:</FaqParagraph>
+            <ul {...stylex.props(styles.fees)}>
+              <li {...stylex.props(styles.fee)}>
                 <strong>Club membership — $150/person</strong> for the academic year.
               </li>
-              <li>
+              <li {...stylex.props(styles.fee)}>
                 <strong>NCFCA family affiliation — $160/family</strong>
                 {' (qualifying affiliation for the 2026–27 season). '}
                 <AboutLink
@@ -89,7 +90,7 @@ export function FaqSection(): React.JSX.Element {
                   Details →
                 </AboutLink>
               </li>
-              <li>
+              <li {...stylex.props(styles.fee)}>
                 <strong>Tournament registration</strong>
                 {
                   ' — starts at $20/student entry plus per-event fees ($25–$40 for speech, $40–$45 for debate) at qualifying tournaments. Fees are higher at championship and national events. '
@@ -102,7 +103,7 @@ export function FaqSection(): React.JSX.Element {
                   Full fee schedule →
                 </AboutLink>
               </li>
-              <li>
+              <li {...stylex.props(styles.fee)}>
                 <strong>Monument Publishing membership</strong>
                 {' — Team Policy debaters are required to have an active '}
                 <AboutLink
@@ -115,20 +116,20 @@ export function FaqSection(): React.JSX.Element {
                 , which provides textbooks, instructional videos, research resources, and a 20%
                 discount on events ($99/year or $299 lifetime).
               </li>
-              <li>
+              <li {...stylex.props(styles.fee)}>
                 <strong>Debate box</strong> — Team Policy debaters typically need a debate box for
                 organizing evidence (~$100).
               </li>
-              <li>
+              <li {...stylex.props(styles.fee)}>
                 <strong>Formal attire</strong> — competitors dress professionally for tournaments;
                 budget for business formal clothing if your student doesn't already have it.
               </li>
-              <li>
+              <li {...stylex.props(styles.fee)}>
                 <strong>Travel &amp; lodging</strong> — you'll cover transportation and hotel costs
                 for any tournaments you attend.
               </li>
             </ul>
-            <p>
+            <FaqParagraph>
               {'If your child receives a '}
               <AboutLink
                 href="https://www.stepupforstudents.org/scholarships/personalized-education-program/"
@@ -140,14 +141,14 @@ export function FaqSection(): React.JSX.Element {
               {
                 ' through Step Up For Students, we can provide an invoice for reimbursement of eligible expenses. Reach out to Rebekah with any questions about fees or payment.'
               }
-            </p>
+            </FaqParagraph>
           </FaqItem>
           <FaqItem question="How do I enroll or learn more?">
-            <p>
+            <FaqParagraph>
               Reach out to our contact below. We're happy to answer questions, share more about what
               a typical meeting looks like, and help you figure out if Wavemakers is a good fit for
               your family.
-            </p>
+            </FaqParagraph>
           </FaqItem>
         </div>
       </div>
@@ -155,6 +156,11 @@ export function FaqSection(): React.JSX.Element {
   );
 }
 const styles = stylex.create({
+  fee: {
+    marginBlockStart: 0,
+    marginBlockEnd: { default: null, ':not(:last-child)': 'calc(var(--spacing) * 1)' },
+    '::marker': { color: 'var(--color-nf-accent)' },
+  },
   section: {
     paddingLeft: 'calc(var(--spacing) * 5)',
     paddingRight: 'calc(var(--spacing) * 5)',

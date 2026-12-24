@@ -1,14 +1,15 @@
+import { AboutHeading, AboutParagraph } from './AboutTypography.tsx';
 import * as stylex from '@stylexjs/stylex';
 import { colors } from '../../colors.stylex.ts';
 export function AchievementsSection(): React.JSX.Element {
   return (
-    <section {...stylex.props(styles.section)} id="achievements" data-about="section">
+    <section {...stylex.props(styles.section, stylex.defaultMarker())} id="achievements">
       <div {...stylex.props(styles.container)}>
-        <h2>2025–26 Season Achievements</h2>
-        <p>
+        <AboutHeading>2025–26 Season Achievements</AboutHeading>
+        <AboutParagraph>
           Six Wavemakers qualified for the NCFCA National Championship — Daniel, Zoe, Camille,
           Cates, Trinity, and Madison. Here's what they accomplished on the national stage.
-        </p>
+        </AboutParagraph>
         <div {...stylex.props(styles.achievementGrid)}>
           <div {...stylex.props(styles.achievementCard)}>
             <div {...stylex.props(styles.eventName)}>Team Policy Debate</div>

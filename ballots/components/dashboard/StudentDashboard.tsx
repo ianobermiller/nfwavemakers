@@ -6,7 +6,7 @@ import { useStudentFeedback } from '../../hooks/useDashboardHistory.ts';
 import { HistoryControls } from './HistoryControls.tsx';
 import { navigate } from '@/hooks/useHashRoute.ts';
 import { compareByLastName } from '../../utils/format.ts';
-import { ListTable, tableColumns } from '../ui/ListTable.tsx';
+import { ListTableRow, ListTableCell, ListTable, tableColumns } from '../ui/ListTable.tsx';
 import { EmptyState } from '../ui/EmptyState.tsx';
 import { Heading } from '../ui/Heading.tsx';
 import { Muted } from '../ui/Muted.tsx';
@@ -37,13 +37,13 @@ export function StudentDashboard({ userId: _userId }: { userId: string }): React
             ),
           );
           return (
-            <tr
+            <ListTableRow
               key={group.id}
               id={`feedback-${group.id}`}
               onClick={() => navigate(viewRoute)}
-              {...stylex.props(styles.feedbackRow)}
+              xstyle={styles.feedbackRow}
             >
-              <td>
+              <ListTableCell>
                 <button
                   {...stylex.props(styles.feedbackButton)}
                   onClick={(event) => {
@@ -60,15 +60,15 @@ export function StudentDashboard({ userId: _userId }: { userId: string }): React
                     )}
                   </strong>
                 </button>
-              </td>
-              <td>
+              </ListTableCell>
+              <ListTableCell>
                 {judgeNames.map((name) => (
                   <Muted key={name} as="span" size="xs" xstyle={styles.judgeName}>
                     Judge: <JudgeSubmission name={name} submitted />
                   </Muted>
                 ))}
-              </td>
-            </tr>
+              </ListTableCell>
+            </ListTableRow>
           );
         })}
         {history.isLoadingMore && <PendingTableRow layout="feedback" />}

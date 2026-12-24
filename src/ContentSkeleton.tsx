@@ -19,10 +19,9 @@ export function ContentSkeleton({
         aria-label={label}
         aria-busy="true"
         {...stylex.props(styles.loadingRegion)}
-        data-stack="content"
       >
         <span {...stylex.props(styles.screenReaderOnly)}>{label}</span>
-        <div aria-hidden="true" data-stack="content">
+        <div aria-hidden="true">
           {table ? (
             <TableSkeleton layout={table} rows={rows} />
           ) : (
@@ -65,6 +64,8 @@ const styles = stylex.create({
     borderWidth: '0',
   },
   placeholderCard: {
+    marginTop: { default: null, ':not(:last-child)': 0 },
+    marginBottom: { default: null, ':not(:last-child)': 'calc(var(--spacing) * 3)' },
     borderRadius: 'var(--radius-xl)',
     borderStyle: 'solid',
     borderWidth: '1px',

@@ -4,7 +4,7 @@ import { navigate } from '@/hooks/useHashRoute.ts';
 import { useSpeechBallots } from '../../hooks/data.ts';
 import { SPEECH_EVENTS } from '../../lib/speech.ts';
 import type { Role } from '../../types.ts';
-import { ListTable, tableColumns } from '../ui/ListTable.tsx';
+import { ListTableRow, ListTableCell, ListTable, tableColumns } from '../ui/ListTable.tsx';
 import { JudgeSubmission } from '../JudgeSubmission.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Heading } from '../ui/Heading.tsx';
@@ -47,8 +47,8 @@ export function SpeechBallots({
       {ballots.length > 0 && (
         <ListTable label="Speech ballots" xstyle={styles.table} columns={tableColumns.speech}>
           {ballots.map((ballot) => (
-            <tr key={ballot.id}>
-              <td {...stylex.props(styles.speechCell)}>
+            <ListTableRow key={ballot.id}>
+              <ListTableCell xstyle={styles.speechCell}>
                 <button
                   {...stylex.props(styles.speechButton)}
                   onClick={() => navigate(`speech/${ballot.id}`)}
@@ -70,17 +70,17 @@ export function SpeechBallots({
                     submitted={Boolean(ballot.submitted_at)}
                   />
                 </span>
-              </td>
-              <td {...stylex.props(styles.dateCell)}>
+              </ListTableCell>
+              <ListTableCell xstyle={styles.dateCell}>
                 <span {...stylex.props(styles.date)}>{ballot.date || 'No date'}</span>
-              </td>
-              <td {...stylex.props(styles.actionsCell)}>
+              </ListTableCell>
+              <ListTableCell xstyle={styles.actionsCell}>
                 <JudgeSubmission
                   name={ballot.expand?.judge?.name ?? '—'}
                   submitted={Boolean(ballot.submitted_at)}
                 />
-              </td>
-            </tr>
+              </ListTableCell>
+            </ListTableRow>
           ))}
         </ListTable>
       )}

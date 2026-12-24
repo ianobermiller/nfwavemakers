@@ -1,6 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 import { colors } from '../../src/colors.stylex.ts';
-import { ListTable } from './ui/ListTable.tsx';
+import { ListTableRow, ListTableCell, ListTable } from './ui/ListTable.tsx';
 import { useState } from 'react';
 import { MoreActionsButton } from './ui/MoreActionsButton.tsx';
 import * as Dialog from '@radix-ui/react-dialog';
@@ -219,8 +219,8 @@ export function AdminUsers(): React.JSX.Element {
               ? 'Choose a role before approving'
               : undefined;
           return (
-            <tr key={u.id} {...stylex.props(u.archived ? styles.archivedRow : null)}>
-              <td {...stylex.props(styles.identityCell)}>
+            <ListTableRow key={u.id} xstyle={u.archived ? styles.archivedRow : null}>
+              <ListTableCell xstyle={styles.identityCell}>
                 <div {...stylex.props(styles.identity)}>
                   <div {...stylex.props(styles.userText)}>
                     <div {...stylex.props(styles.nameRow)}>
@@ -231,9 +231,9 @@ export function AdminUsers(): React.JSX.Element {
                     </div>
                   </div>
                 </div>
-              </td>
+              </ListTableCell>
               {showUserDetails && (
-                <td>
+                <ListTableCell>
                   <div {...stylex.props(styles.userDetails)}>
                     {u.archived && <span {...stylex.props(styles.archivedBadge)}>archived</span>}
                     {!u.emailVerified && !u.archived && (
@@ -255,9 +255,9 @@ export function AdminUsers(): React.JSX.Element {
                       </div>
                     )}
                   </div>
-                </td>
+                </ListTableCell>
               )}
-              <td {...stylex.props(styles.actionsCell)}>
+              <ListTableCell xstyle={styles.actionsCell}>
                 {u.created ? (
                   <time
                     dateTime={new Date(u.created).toISOString()}
@@ -272,8 +272,8 @@ export function AdminUsers(): React.JSX.Element {
                 ) : (
                   <span title="Creation date unavailable">—</span>
                 )}
-              </td>
-              <td>
+              </ListTableCell>
+              <ListTableCell>
                 <div {...stylex.props(styles.rowActions)}>
                   {!isMe && pending && (
                     <button
@@ -296,8 +296,8 @@ export function AdminUsers(): React.JSX.Element {
                     />
                   )}
                 </div>
-              </td>
-            </tr>
+              </ListTableCell>
+            </ListTableRow>
           );
         })}
       </ListTable>
@@ -559,11 +559,11 @@ function CreateAccountsDialog({
                   {(parsedPreview.rows.length > 0 || parsedPreview.issues.length > 0) &&
                     !results && (
                       <div {...stylex.props(styles.importPreview)}>
-                        <ul {...stylex.props(styles.previewList)} data-dividers="subtle">
+                        <ul {...stylex.props(styles.previewList)}>
                           {parsedPreview.rows.map((row) => (
                             <li
                               key={`preview-${row.line}-${row.email}`}
-                              {...stylex.props(styles.previewRow)}
+                              {...stylex.props(styles.previewRow, styles.importDivider)}
                             >
                               {row.name} ({row.email}) as {row.role}
                             </li>
@@ -571,7 +571,7 @@ function CreateAccountsDialog({
                           {parsedPreview.issues.map((issue) => (
                             <li
                               key={`preview-issue-${issue.line}-${issue.reason}`}
-                              {...stylex.props(styles.previewIssue)}
+                              {...stylex.props(styles.previewIssue, styles.importDivider)}
                             >
                               Line {issue.line}: {issue.reason}
                             </li>
@@ -588,11 +588,11 @@ function CreateAccountsDialog({
 
           {(csvIssues.length > 0 || (results && results.length > 0)) && (
             <div {...stylex.props(styles.importPreview)}>
-              <ul {...stylex.props(styles.importResults)} data-dividers="subtle">
+              <ul {...stylex.props(styles.importResults)}>
                 {csvIssues.map((issue) => (
                   <li
                     key={`issue-${issue.line}-${issue.reason}`}
-                    {...stylex.props(styles.previewIssue)}
+                    {...stylex.props(styles.previewIssue, styles.importDivider)}
                   >
                     Line {issue.line}: {issue.reason}
                   </li>
@@ -602,6 +602,7 @@ function CreateAccountsDialog({
                     key={`${result.status}-${result.email}-${result.name}`}
                     {...stylex.props(
                       styles.importResult,
+                      styles.importDivider,
                       result.status === 'created' || result.status === 'linked'
                         ? styles.successResult
                         : result.status === 'skipped'
@@ -906,6 +907,14 @@ function UserRowMenu({
 }
 
 const styles = stylex.create({
+  importDivider: {
+    borderBottomStyle: 'solid',
+    borderBottomWidth: { default: 1, ':last-child': 0 },
+    borderColor: {
+      default: 'var(--color-slate-100)',
+      '@media (prefers-color-scheme: dark)': 'var(--color-slate-700)',
+    },
+  },
   pageHeader: {
     marginBottom: 'calc(var(--spacing) * 4)',
     display: 'flex',

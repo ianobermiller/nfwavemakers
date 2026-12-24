@@ -1,3 +1,4 @@
+import { ListTableRow, ListTableCell } from './ui/ListTable.tsx';
 import * as stylex from '@stylexjs/stylex';
 import { colors } from '../../src/colors.stylex.ts';
 import { useState } from 'react';
@@ -96,11 +97,11 @@ export function UndoDebateRow({
       ? ` and ${payload.ballotCount} ballot${payload.ballotCount !== 1 ? 's' : ''}`
       : '';
   return (
-    <tr>
-      <td colSpan={4}>
+    <ListTableRow>
+      <ListTableCell colSpan={4}>
         <UndoNotice onUndo={onUndo}>Debate{ballotNote} deleted.</UndoNotice>
-      </td>
-    </tr>
+      </ListTableCell>
+    </ListTableRow>
   );
 }
 

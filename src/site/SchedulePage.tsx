@@ -111,7 +111,7 @@ const NATIONAL: Tournament[] = [
 ];
 function EventList({ events }: { events: Tournament[] }): React.JSX.Element {
   return (
-    <ul {...stylex.props(styles.eventList)} data-dividers="schedule">
+    <ul {...stylex.props(styles.eventList)}>
       {events.map((event) => (
         <li key={event.name} {...stylex.props(styles.eventRow)}>
           <span {...stylex.props(styles.eventDate)}>{event.date}</span>
@@ -161,12 +161,12 @@ export function SchedulePage(): React.JSX.Element {
             </a>{' '}
             in north St. Johns County, near Race Track Road off Route 13.
           </p>
-          <table {...stylex.props(styles.meetingTable)} data-schedule-table="">
+          <table {...stylex.props(styles.meetingTable)}>
             <tbody>
               {MEETINGS.map(([label, time]) => (
-                <tr key={label}>
-                  <td>{label}</td>
-                  <td>{time}</td>
+                <tr key={label} {...stylex.props(stylex.defaultMarker())}>
+                  <td {...stylex.props(styles.meetingCell, styles.meetingLabel)}>{label}</td>
+                  <td {...stylex.props(styles.meetingCell, styles.meetingTime)}>{time}</td>
                 </tr>
               ))}
             </tbody>
@@ -225,10 +225,21 @@ export function SchedulePage(): React.JSX.Element {
 }
 
 const styles = stylex.create({
+  meetingCell: {
+    borderBottomStyle: 'solid',
+    borderBottomWidth: { default: 1, [stylex.when.ancestor(':last-child')]: 0 },
+    borderColor: colors.borderSubtle,
+    paddingBlock: 'calc(var(--spacing) * 2)',
+  },
+  meetingLabel: { fontWeight: 'var(--font-weight-semibold)', color: colors.heading },
+  meetingTime: { textAlign: 'right', color: 'var(--color-slate-200)' },
   eventList: {
     marginTop: 'calc(var(--spacing) * 4)',
   },
   eventRow: {
+    borderBottomStyle: 'solid',
+    borderBottomWidth: { default: 1, ':last-child': 0 },
+    borderColor: colors.borderSubtle,
     display: 'flex',
     flexDirection: {
       default: 'column',

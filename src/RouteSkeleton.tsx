@@ -128,24 +128,24 @@ function ListSkeleton({ path }: { path: string }): React.JSX.Element {
 
 function FormSkeleton({ profile = false }: { profile?: boolean }): React.JSX.Element {
   return (
-    <div {...stylex.props(profile ? [styles.profileForm] : null)} data-stack="form">
-      {profile && <Block xstyle={styles.avatar} />}
-      <Block xstyle={styles.pageTitle} />
-      <div {...stylex.props(profile ? null : styles.formCard)} data-stack="form">
-        <div {...stylex.props(profile ? null : styles.fieldStack)} data-stack="form">
+    <div {...stylex.props(profile ? [styles.profileForm] : null)}>
+      {profile && <Block xstyle={[styles.formItem, styles.avatar]} />}
+      <Block xstyle={[styles.formItem, styles.pageTitle]} />
+      <div {...stylex.props(styles.formItem, profile ? null : styles.formCard)}>
+        <div {...stylex.props(styles.formItem, profile ? null : styles.fieldStack)}>
           {Array.from(
             {
               length: profile ? 4 : 6,
             },
             (_, index) => (
-              <div key={index}>
+              <div {...stylex.props(styles.formItem)} key={index}>
                 <Block xstyle={styles.fieldLabel} />
                 <Block xstyle={styles.fieldInput} />
               </div>
             ),
           )}
         </div>
-        <Block xstyle={styles.submitAction} />
+        <Block xstyle={[styles.formItem, styles.submitAction]} />
       </div>
     </div>
   );
@@ -153,9 +153,9 @@ function FormSkeleton({ profile = false }: { profile?: boolean }): React.JSX.Ele
 
 function EditorSkeleton(): React.JSX.Element {
   return (
-    <div {...stylex.props(styles.editorForm)} data-stack="form">
-      <Block xstyle={styles.listTitle} />
-      <div {...stylex.props(styles.metadataGrid)}>
+    <div {...stylex.props(styles.editorForm)}>
+      <Block xstyle={[styles.formItem, styles.listTitle]} />
+      <div {...stylex.props(styles.formItem, styles.metadataGrid)}>
         {Array.from(
           {
             length: 4,
@@ -168,11 +168,11 @@ function EditorSkeleton(): React.JSX.Element {
           ),
         )}
       </div>
-      <Block xstyle={styles.editorLabel} />
-      <Block xstyle={styles.fieldInput} />
-      <Block xstyle={styles.bodyLabel} />
-      <Block xstyle={styles.markdownEditor} />
-      <Block xstyle={styles.formActions} />
+      <Block xstyle={[styles.formItem, styles.editorLabel]} />
+      <Block xstyle={[styles.formItem, styles.fieldInput]} />
+      <Block xstyle={[styles.formItem, styles.bodyLabel]} />
+      <Block xstyle={[styles.formItem, styles.markdownEditor]} />
+      <Block xstyle={[styles.formItem, styles.formActions]} />
     </div>
   );
 }
@@ -180,14 +180,14 @@ function EditorSkeleton(): React.JSX.Element {
 function AuthSkeleton(): React.JSX.Element {
   return (
     <div {...stylex.props(styles.authContainer)}>
-      <div {...stylex.props(styles.authCard)} data-stack="form">
-        <Block xstyle={styles.authLogo} />
-        <Block xstyle={styles.authTitle} />
-        <Block xstyle={styles.authDescription} />
-        <Block xstyle={styles.emailLabel} />
-        <Block xstyle={styles.fieldInput} />
-        <Block xstyle={styles.formActions} />
-        <Block xstyle={styles.authFooter} />
+      <div {...stylex.props(styles.authCard)}>
+        <Block xstyle={[styles.formItem, styles.authLogo]} />
+        <Block xstyle={[styles.formItem, styles.authTitle]} />
+        <Block xstyle={[styles.formItem, styles.authDescription]} />
+        <Block xstyle={[styles.formItem, styles.emailLabel]} />
+        <Block xstyle={[styles.formItem, styles.fieldInput]} />
+        <Block xstyle={[styles.formItem, styles.formActions]} />
+        <Block xstyle={[styles.formItem, styles.authFooter]} />
       </div>
     </div>
   );
@@ -300,6 +300,10 @@ export function RouteSkeleton({ path }: { path: string }): React.JSX.Element {
 }
 
 const styles = stylex.create({
+  formItem: {
+    marginTop: { default: null, ':not(:last-child)': 0 },
+    marginBottom: { default: null, ':not(:last-child)': 'calc(var(--spacing) * 4)' },
+  },
   onHero: {
     backgroundColor: 'var(--color-white-a25)',
   },
