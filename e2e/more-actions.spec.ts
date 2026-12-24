@@ -2,6 +2,9 @@ import { openAs } from './auth';
 import { test, expect } from './fixtures';
 import { reviewScreenshot } from './screenshots';
 
+// Radix registers dismissal after mounting and moving focus into the popover.
+test.use({ waitForAnimations: true });
+
 test(
   'more-action buttons center their icons and open menus across admin lists',
   { tag: '@mobile' },
@@ -57,7 +60,8 @@ test(
             Math.max(rowBounds!.y + rowBounds!.height, menuBounds!.y + menuBounds!.height) - y,
         },
       });
-      await page.keyboard.press('Escape');
+      await page.getByRole('menuitem').first().hover({ trial: true });
+      await page.getByRole('menuitem').first().press('Escape');
       await expect(page.getByRole('menu')).toHaveCount(0);
       await expect(button).toBeFocused();
     }

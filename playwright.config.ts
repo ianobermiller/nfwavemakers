@@ -18,17 +18,23 @@ process.env['PLAYWRIGHT_PREVIEW'] = '1';
 process.env['PB_SUPERUSER_EMAIL'] ??= 'admin@ballots.test';
 process.env['PB_SUPERUSER_PASSWORD'] ??= 'ballots-local-test';
 
+const isolation = 'strict';
+
 export default defineConfig({
+  metadata: { e2eIsolation: isolation },
   testDir: './e2e',
   globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
-  workers: Math.min(32, availableParallelism() * 2),
+  workers: Math.min(16, availableParallelism()),
   workersPerProcess: 8,
+  forbidOnly: true,
+  failOnFlakyTests: true,
   retries: 1,
   timeout: 45_000,
   expect: { timeout: 15_000 },
   use: {
     colorScheme: 'dark',
+    isolation,
     instantAnimations: true,
     launchOptions: {
       args: ['--no-default-browser-check', '--no-first-run'],

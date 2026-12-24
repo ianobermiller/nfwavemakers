@@ -19,4 +19,6 @@ export async function openAs(page: Page, email: string, path = '/dashboard'): Pr
     ],
   });
   await page.goto(path);
+  // A second navigation must not interrupt startup auth/profile hydration.
+  await page.getByRole('button', { name: 'Menu', exact: true }).waitFor();
 }

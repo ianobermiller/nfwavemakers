@@ -1,17 +1,9 @@
+import { openAs } from './auth';
 import { test, expect, type Page } from './fixtures';
 import { reviewScreenshot } from './screenshots';
 
 async function signIn(page: Page, role: 'ADMIN' | 'STUDENT'): Promise<void> {
-  await page.addLocatorHandler(page.getByRole('button', { name: 'Not now' }), async (button) => {
-    await button.click();
-  });
-  await page.goto('/ballots');
-  await page.getByRole('button', { name: 'Use a password' }).click();
-  await page.locator('#email').fill(process.env[`E2E_${role}_EMAIL`]!);
-  await page.locator('#password').fill(process.env['E2E_PASSWORD']!);
-  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-  await page.locator('#email').waitFor({ state: 'hidden' });
-  await expect(page.getByRole('heading', { name: 'Debate Ballots', exact: true })).toBeVisible();
+  await openAs(page, process.env[`E2E_${role}_EMAIL`] ?? '', '/');
 }
 
 for (const scenario of [

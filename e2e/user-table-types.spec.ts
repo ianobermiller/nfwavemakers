@@ -1,3 +1,4 @@
+import { openAs } from './auth';
 import { reviewScreenshot } from './screenshots';
 import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
@@ -51,12 +52,7 @@ test('user types appear only in mixed-role lists', { tag: '@mobile' }, async ({ 
   if (!mayaId || !partnerId) throw new Error('Missing partner fixtures');
   await pb.collection('users').update(mayaId, { partner: partnerId });
   await pb.collection('users').update(partnerId, { partner: mayaId });
-  await page.goto('/admin-users');
-  await page.getByRole('button', { name: 'Use a password' }).click();
-  await page.locator('#email').fill(process.env['E2E_ADMIN_EMAIL'] ?? '');
-  await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
-  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-  await page.getByRole('button', { name: 'Not now', exact: true }).click();
+  await openAs(page, process.env['E2E_ADMIN_EMAIL'] ?? '', '/admin-users');
   const table = page.getByRole('table', { name: 'Users', exact: true });
   for (const { view, label } of [
     { view: 'students', label: 'Students' },

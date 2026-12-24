@@ -159,30 +159,14 @@ test(
     const row = page.locator(`#ballot-btn-${unlinked.id}`).locator('xpath=ancestor::tr');
     await expect(page.getByRole('menuitem', { name: 'Delete', exact: true })).toHaveCount(0);
     const actions = row.getByRole('button', { name: 'Ballot actions', exact: true });
-    await expect(actions.locator('svg')).toBeVisible();
-    const buttonBounds = await actions.boundingBox();
-    const iconBounds = await actions.locator('svg').boundingBox();
-    if (!buttonBounds || !iconBounds) throw new Error('Missing action icon bounds');
-    expect(buttonBounds.x + buttonBounds.width / 2).toBeCloseTo(
-      iconBounds.x + iconBounds.width / 2,
-      1,
-    );
-    expect(buttonBounds.y + buttonBounds.height / 2).toBeCloseTo(
-      iconBounds.y + iconBounds.height / 2,
-      1,
-    );
     await actions.click();
-    await expect(page.getByRole('menuitem', { name: 'Delete', exact: true })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Delete', exact: true })).toBeFocused();
     await reviewScreenshot(page, {
       path: `/tmp/nfw-q064-ballot-menu-${info.project.name}.png`,
       fullPage: true,
       scale: 'css',
       animations: 'disabled',
     });
-    await page.keyboard.press('Escape');
-    await expect(page.getByRole('menuitem', { name: 'Delete', exact: true })).toHaveCount(0);
-    await expect(actions).toBeFocused();
-    await actions.click();
     await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
     await expect(page.getByText('Ballot deleted.', { exact: true })).toBeVisible();
     await reviewScreenshot(page, {

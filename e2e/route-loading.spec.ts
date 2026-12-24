@@ -1,3 +1,4 @@
+import { openAs } from './auth';
 import { reviewScreenshot } from './screenshots';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -30,17 +31,7 @@ function modulePath(source: string): string {
 }
 
 async function signIn(page: Page, role: 'ADMIN' | 'STUDENT'): Promise<void> {
-  const email = process.env[`E2E_${role}_EMAIL`];
-  const password = process.env['E2E_PASSWORD'];
-  if (!email || !password) throw new Error('Missing seeded account');
-  await page.goto('/ballots');
-  await page.getByRole('button', { name: 'Use a password' }).click();
-  await page.locator('#email').fill(email);
-  await page.locator('#password').fill(password);
-  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-  await page.locator('#email').waitFor({ state: 'hidden' });
-  const notNow = page.getByRole('button', { name: 'Not now' });
-  if (await notNow.isVisible()) await notNow.click();
+  await openAs(page, process.env[`E2E_${role}_EMAIL`] ?? '', '/');
 }
 
 test.beforeEach(async ({ page }) => {

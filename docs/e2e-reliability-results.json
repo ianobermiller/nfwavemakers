@@ -1,0 +1,2618 @@
+{
+  "bean": "nfw-3lbb",
+  "baseline": "902b2b7",
+  "date": "2026-12-24",
+  "environment": {
+    "node": "v24.19.0",
+    "platform": "darwin",
+    "arch": "arm64",
+    "availableCPUs": 16
+  },
+  "finalConfiguration": {
+    "workers": 16,
+    "workersPerProcess": 8,
+    "isolation": "strict",
+    "failOnFlakyTests": true,
+    "forbidOnly": true,
+    "retries": 1,
+    "benchmarkRetries": 0
+  },
+  "selectedTests": [
+    {
+      "key": "admin-ballots.spec.ts: ballot table paginates, refreshes live changes, and recovers from failed loads (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "admin-ballots.spec.ts: one table switches ballot type and filters by speaker or judge (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "admin-ballots.spec.ts: one table switches ballot type and filters by speaker or judge (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "admin-debates.spec.ts: Manage Debates loading and retry retain dark mobile layout (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "admin-debates.spec.ts: Manage Debates loading and retry retain dark mobile layout (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "admin-debates.spec.ts: Manage Debates uses cursor summaries and fetches ballot IDs only for delete (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "admin-refresh.spec.ts: 80 loaded rows refresh with one bounded range and an id-only existence request (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "admin-users.spec.ts: admin lists show stored account creation dates in every view (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "admin-users.spec.ts: admin lists show stored account creation dates in every view (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "admin-users.spec.ts: missing partner label only appears for Team Policy students (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "autosave.spec.ts: a lost creation response retries the same upsert IDs without remounting or duplicating the draft (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "autosave.spec.ts: autosave writes changed records only and submits after the in-flight save (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot-loading.spec.ts: a missing debate does not open an unlocked editor (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot-loading.spec.ts: debate detail starts independent reads together and hydrates the debate once (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot-loading.spec.ts: locked editor loads archived team members and avatars without a directory request (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot.spec.ts: Auth flow > home page is public with the club nav (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot.spec.ts: Auth flow > home page is public with the club nav (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot.spec.ts: Auth flow > registers and signs back in with a passkey (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot.spec.ts: Auth flow > shows sign-in form on /ballots (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot.spec.ts: Judge ballot view > judge opens dashboard feedback and can load the submitted ballot directly (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot.spec.ts: Search clear button > clears judges from the edge of its touch target and with the keyboard (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot.spec.ts: Search clear button > clears judges from the edge of its touch target and with the keyboard (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot.spec.ts: Search clear button > clears users from the edge of its touch target and with the keyboard (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot.spec.ts: Search clear button > clears users from the edge of its touch target and with the keyboard (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot.spec.ts: Student ballot view > student opens dashboard feedback and can load the full debate directly (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot.spec.ts: Student picker > admin can search for and find a student on the debate form (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "ballot.spec.ts: Student picker > admin can search for and find a student on the debate form (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "dashboard-history.spec.ts: history initial errors retry and empty state renders in dark mode (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "dashboard-history.spec.ts: judge history is bounded and old submitted assignments never reopen (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "dashboard-history.spec.ts: same-user relogin abandons pending preloaded history (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "dashboard-history.spec.ts: student histories page whole debate groups without fetching private bodies (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "dashboard-preload.spec.ts: admin dashboard fetches only data used by its sections @mobile (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "dashboard-preload.spec.ts: admin dashboard fetches only data used by its sections @mobile (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "dashboard-preload.spec.ts: judge dashboard fetches only data used by its sections @mobile (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "dashboard-preload.spec.ts: judge dashboard fetches only data used by its sections @mobile (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "dashboard-preload.spec.ts: student dashboard fetches only data used by its sections @mobile (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "dashboard-preload.spec.ts: student dashboard fetches only data used by its sections @mobile (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "email-notifications.spec.ts: a judge email destination survives an expired session and passkey sign-in (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "email-notifications.spec.ts: completed signups email admins a working approval link and retry delivery without duplicates (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "email-notifications.spec.ts: daily digest schedule follows Eastern daylight saving time and the 8 PM cutoff (integration)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "email-notifications.spec.ts: daily digest SMTP retries retain all feedback and suppress removed ballots (integration)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "email-notifications.spec.ts: daily digests combine speech and debate feedback, wait until 8 PM Eastern, and keep assignments immediate (integration)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "email-notifications.spec.ts: delivery suppresses deleted ballots and archived recipients, and resumes an expired worker lease (integration)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "email-notifications.spec.ts: feedback queued before 8 PM keeps its cutoff when the worker resumes late (integration)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "email-notifications.spec.ts: judge assignment emails contain working links, notify only additions, and retry SMTP failures (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "email-notifications.spec.ts: signup delivery suppresses stale approvals and former admins (integration)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "email-notifications.spec.ts: speech and standalone debate submissions email each participant a direct feedback link (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "email-notifications.spec.ts: submitted debate feedback emails survive OTP sign-in and approval gates; drafts, edits and rolled-back batches stay silent (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "lessons.spec.ts: Lessons > admins manage lessons from the lessons page (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "lessons.spec.ts: Lessons > an article renders while navigation metadata is pending (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "lessons.spec.ts: Lessons > asks visitors to sign in before showing lesson notes (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "lessons.spec.ts: Lessons > lesson bodies are not shipped in the public client bundle (integration)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "lessons.spec.ts: Lessons > lesson listings request metadata without downloading bodies (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "lessons.spec.ts: Lessons > navigation failure can retry without hiding the article (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "lessons.spec.ts: Lessons > signed-in members can open a lesson from the index (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "live-query.spec.ts: ballot realtime updates coalesce, ignore unrelated records, and survive navigation and logout (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "more-actions.spec.ts: more-action buttons center their icons and open menus across admin lists (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "more-actions.spec.ts: more-action buttons center their icons and open menus across admin lists (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "otp-return.spec.ts: choosing another email abandons the pending OTP across reloads (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "otp-return.spec.ts: pending OTP survives focus, navigation and reload, and clears after sign-in (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "passkey-prompt.spec.ts: OTP offers setup only for accounts without passkeys (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "passkeys.spec.ts: profile lists, adds, and removes only the signed-in user’s passkeys (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: a failed route import recovers through a document reload (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: cold admin and lesson routes load their own screens and retain titles (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: cold dashboard fallback matches its screen layout (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: cold debate-form fallback matches its screen layout (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: cold lesson-article fallback matches its screen layout (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: cold lesson-editor fallback matches its screen layout (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: cold lesson-list fallback matches its screen layout (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: cold manage-table fallback matches its screen layout (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: cold profile-form fallback matches its screen layout (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: cold route loads retain a visible skeleton until its module arrives (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: cold sign-in fallback matches its screen layout (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: cold skeleton waits 200ms before appearing (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: cold users-table fallback matches its screen layout (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: in-app navigation retains the current page and reuses warm route modules (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: member and sign-in gates do not download unauthorized screen modules (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: public entry defers member, editor and lesson screen chunks (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "route-loading.spec.ts: short cold waits never paint a loader (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "skeletons.spec.ts: All Ballots controls and results load independently (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "skeletons.spec.ts: delayed debate-ballots skeleton clears when its data arrives (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "skeletons.spec.ts: delayed debates skeleton clears when its data arrives @mobile (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "skeletons.spec.ts: delayed debates skeleton clears when its data arrives @mobile (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "skeletons.spec.ts: delayed history skeleton clears when its data arrives (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "skeletons.spec.ts: delayed passkeys skeleton clears when its data arrives (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "skeletons.spec.ts: delayed speech-ballots skeleton clears when its data arrives (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "speaker-order.spec.ts: judges choose and change order without moving feedback between students (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "speaker-order.spec.ts: Lincoln-Douglas needs no speaking-order choices (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "speaker-order.spec.ts: setup leaves speaker positions to the judge (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "speech.spec.ts: admin My Judging shows only own speeches while Ballots shows every judge (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "speech.spec.ts: API rejects unauthorized writes and incomplete speech submissions (integration)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "speech.spec.ts: Duo uses interpretation criteria, resets event scores, and shares feedback with both students (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "speech.spec.ts: judge starts a blank speech, recovers and saves a draft, submits, and student reads feedback (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "speech.spec.ts: student cannot judge themselves or a Duo including themselves, but can manage their own peer draft (integration)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "speech.spec.ts: student searches for a peer, saves a private draft, submits and shares final feedback (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "standalone-ballot.spec.ts: parent uses last-resort entry, resumes a draft, and submits without a debate (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "table-layout.spec.ts: list tables fit the viewport and retain expandable ballot details (mobile)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "user-table-types.spec.ts: user types appear only in mixed-role lists (chromium)",
+      "expectedStatus": "passed"
+    },
+    {
+      "key": "user-table-types.spec.ts: user types appear only in mixed-role lists (mobile)",
+      "expectedStatus": "passed"
+    }
+  ],
+  "experiments": [
+    {
+      "name": "baseline",
+      "rawReports": "/tmp/nfw-e2e-baseline",
+      "summary": [
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "commandWallSeconds": {
+            "median": 13.153402958,
+            "min": 8.145913792,
+            "max": 14.348734875000002
+          },
+          "runnerSeconds": {
+            "median": 12.866696,
+            "min": 7.8784160000000005,
+            "max": 14.025244999999998
+          },
+          "failures": 0,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 4.859000000000378,
+              "min": 1.6632079999999974,
+              "max": 75.07850000000053
+            },
+            "startMs": {
+              "median": 161.67941699999983,
+              "min": 36.070166999999856,
+              "max": 522.78975
+            },
+            "settingsMs": {
+              "median": 34.823833999999806,
+              "min": 6.686874999999986,
+              "max": 273.69858399999976
+            }
+          }
+        }
+      ],
+      "samples": [
+        {
+          "revision": "baseline",
+          "run": 1,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 13.935724292000002,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:03:15.292Z",
+            "duration": 13461.905999999999,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 2116.4572909999997,
+            "templateMs": 1293.8556670000003,
+            "buildCacheHit": false,
+            "seedCacheHit": false,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "baseline",
+          "run": 2,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 12.091785374999999,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:03:29.094Z",
+            "duration": 11800.764,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 63.790459,
+            "templateMs": 24.857708000000002,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "baseline",
+          "run": 3,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 14.348734875000002,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:03:41.223Z",
+            "duration": 14025.244999999999,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 94.11487500000004,
+            "templateMs": 59.81170899999995,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "baseline",
+          "run": 4,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 13.153402958,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:03:55.536Z",
+            "duration": 12866.696,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 60.533500000000004,
+            "templateMs": 26.020416999999952,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "baseline",
+          "run": 5,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 8.145913792,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:04:08.673Z",
+            "duration": 7878.416,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 92.701625,
+            "templateMs": 24.499124999999992,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "paired",
+      "rawReports": "/tmp/nfw-e2e-paired",
+      "summary": [
+        {
+          "directory": "/tmp/nfw-3lbb-baseline",
+          "workers": 16,
+          "commandWallSeconds": {
+            "median": 18.496590582999996,
+            "min": 10.627842583000001,
+            "max": 18.644367291000002
+          },
+          "runnerSeconds": {
+            "median": 18.22789,
+            "min": 10.333763000000001,
+            "max": 18.367425
+          },
+          "failures": 0,
+          "retries": 3,
+          "flakyTests": 3,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 4.028750000000002,
+              "min": 1.62824999999998,
+              "max": 30.317291999999725
+            },
+            "startMs": {
+              "median": 93.85449999999992,
+              "min": 36.563874999999825,
+              "max": 399.099959
+            },
+            "settingsMs": {
+              "median": 20.50758400000001,
+              "min": 4.982084000001123,
+              "max": 180.61845799999992
+            }
+          }
+        },
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "workers": 16,
+          "commandWallSeconds": {
+            "median": 9.049384290999996,
+            "min": 8.567655,
+            "max": 9.713409583
+          },
+          "runnerSeconds": {
+            "median": 8.763440000000001,
+            "min": 8.286389000000002,
+            "max": 9.430983
+          },
+          "failures": 1,
+          "retries": 1,
+          "flakyTests": 1,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 4.463624999999411,
+              "min": 1.5119589999999903,
+              "max": 91.67008299999998
+            },
+            "startMs": {
+              "median": 96.83608300000014,
+              "min": 47.931916999999885,
+              "max": 401.385708
+            },
+            "settingsMs": {
+              "median": 22.52062500000011,
+              "min": 6.003083999999944,
+              "max": 128.5971669999999
+            }
+          }
+        },
+        {
+          "directory": "/tmp/nfw-3lbb-baseline",
+          "workers": 32,
+          "commandWallSeconds": {
+            "median": 9.948140750000006,
+            "min": 9.743011083,
+            "max": 10.303451249999998
+          },
+          "runnerSeconds": {
+            "median": 9.627484,
+            "min": 9.480592,
+            "max": 9.922619999999998
+          },
+          "failures": 0,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 5.860917000000086,
+              "min": 1.708207999999999,
+              "max": 108.16058399999997
+            },
+            "startMs": {
+              "median": 185.17299999999977,
+              "min": 41.01645800000006,
+              "max": 602.3480410000001
+            },
+            "settingsMs": {
+              "median": 43.14916699999958,
+              "min": 5.110708000000045,
+              "max": 268.3401670000003
+            }
+          }
+        },
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "workers": 32,
+          "commandWallSeconds": {
+            "median": 9.632249332999999,
+            "min": 8.884619666999999,
+            "max": 14.660927790999995
+          },
+          "runnerSeconds": {
+            "median": 9.117439000000001,
+            "min": 8.621432,
+            "max": 13.299393
+          },
+          "failures": 0,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 5.365292000000409,
+              "min": 1.8780419999999935,
+              "max": 104.90416699999969
+            },
+            "startMs": {
+              "median": 189.2094589999997,
+              "min": 55.796542000000045,
+              "max": 788.3335830000001
+            },
+            "settingsMs": {
+              "median": 43.879249999999956,
+              "min": 8.754791000000296,
+              "max": 471.86470800000006
+            }
+          }
+        }
+      ],
+      "samples": [
+        {
+          "revision": "baseline",
+          "run": 1,
+          "workers": 16,
+          "isolation": "recycled",
+          "wallSeconds": 10.627842583000001,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:04:59.141Z",
+            "duration": 10333.763,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 76.255583,
+            "templateMs": 25.99066700000003,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 1,
+          "workers": 16,
+          "isolation": "recycled",
+          "wallSeconds": 8.567655,
+          "code": 1,
+          "stats": {
+            "startTime": "2026-12-24T06:05:09.765Z",
+            "duration": 8286.389000000001,
+            "expected": 100,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 1
+          },
+          "sameCoverage": true,
+          "retries": 1,
+          "preparation": {
+            "buildMs": 62.773416999999995,
+            "templateMs": 21.93795799999998,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": [
+            {
+              "key": "lessons.spec.ts: Lessons > signed-in members can open a lesson from the index (chromium)",
+              "expectedStatus": "passed",
+              "attempts": [
+                "failed",
+                "passed"
+              ],
+              "errors": [
+                "Error: expect(locator).toBeVisible() failed\nLocator: getByRole('heading', { name: 'Lessons' })\nExpected: visible\nTimeout: 15000ms\nError: element(s) not found"
+              ]
+            }
+          ]
+        },
+        {
+          "revision": "baseline",
+          "run": 1,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 9.743011083,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:05:18.316Z",
+            "duration": 9480.592,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 55.91862499999999,
+            "templateMs": 25.036999999999978,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 1,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 8.884619666999999,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:05:28.065Z",
+            "duration": 8621.432,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 196.21824999999998,
+            "templateMs": 24.918083000000024,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "baseline",
+          "run": 2,
+          "workers": 16,
+          "isolation": "recycled",
+          "wallSeconds": 18.644367291000002,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:05:36.965Z",
+            "duration": 18367.425,
+            "expected": 100,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 1
+          },
+          "sameCoverage": true,
+          "retries": 1,
+          "preparation": {
+            "buildMs": 61.71999999999997,
+            "templateMs": 23.268332999999984,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": [
+            {
+              "key": "admin-ballots.spec.ts: one table switches ballot type and filters by speaker or judge (mobile)",
+              "expectedStatus": "passed",
+              "attempts": [
+                "failed",
+                "passed"
+              ],
+              "errors": [
+                "Error: expect(locator).toHaveCount(expected) failed\nLocator:  getByRole('menuitem', { name: 'Delete', exact: true })\nExpected: 0\nReceived: 1\nTimeout:  15000ms"
+              ]
+            }
+          ]
+        },
+        {
+          "revision": "candidate",
+          "run": 2,
+          "workers": 16,
+          "isolation": "recycled",
+          "wallSeconds": 9.713409583,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:05:55.610Z",
+            "duration": 9430.983,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 58.83779199999998,
+            "templateMs": 24.905958,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "baseline",
+          "run": 2,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 10.303451249999998,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:06:05.425Z",
+            "duration": 9922.619999999999,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 79.07354099999998,
+            "templateMs": 48.212541999999985,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 2,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 9.632249332999999,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:06:15.870Z",
+            "duration": 9117.439,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 229.84141600000004,
+            "templateMs": 38.50491699999998,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "baseline",
+          "run": 3,
+          "workers": 16,
+          "isolation": "recycled",
+          "wallSeconds": 18.496590582999996,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:06:25.255Z",
+            "duration": 18227.89,
+            "expected": 99,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 2
+          },
+          "sameCoverage": true,
+          "retries": 2,
+          "preparation": {
+            "buildMs": 57.62195799999998,
+            "templateMs": 25.951416999999992,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": [
+            {
+              "key": "admin-ballots.spec.ts: one table switches ballot type and filters by speaker or judge (mobile)",
+              "expectedStatus": "passed",
+              "attempts": [
+                "failed",
+                "passed"
+              ],
+              "errors": [
+                "Error: expect(locator).toHaveCount(expected) failed\nLocator:  getByRole('menuitem', { name: 'Delete', exact: true })\nExpected: 0\nReceived: 1\nTimeout:  15000ms"
+              ]
+            },
+            {
+              "key": "admin-refresh.spec.ts: 80 loaded rows refresh with one bounded range and an id-only existence request (chromium)",
+              "expectedStatus": "passed",
+              "attempts": [
+                "failed",
+                "passed"
+              ],
+              "errors": [
+                "Error: expect(locator).toHaveCount(expected) failed\nLocator:  locator('[id^=\"manage-debate-\"]')\nExpected: 20\nReceived: 0\nTimeout:  15000ms"
+              ]
+            }
+          ]
+        },
+        {
+          "revision": "candidate",
+          "run": 3,
+          "workers": 16,
+          "isolation": "recycled",
+          "wallSeconds": 9.049384290999996,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:06:43.771Z",
+            "duration": 8763.44,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 58.698000000000036,
+            "templateMs": 24.99979099999996,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "baseline",
+          "run": 3,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 9.948140750000006,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:06:52.824Z",
+            "duration": 9627.484,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 69.262542,
+            "templateMs": 43.229916,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 3,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 14.660927790999995,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:07:03.854Z",
+            "duration": 13299.393,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 341.316834,
+            "templateMs": 91.14804099999992,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "tuning",
+      "rawReports": "/tmp/nfw-e2e-tuning",
+      "summary": [
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "workers": 8,
+          "commandWallSeconds": {
+            "median": 20.829105416000004,
+            "min": 20.347761458,
+            "max": 21.467640874999997
+          },
+          "runnerSeconds": {
+            "median": 20.506097999999998,
+            "min": 20.09336,
+            "max": 21.204202999999996
+          },
+          "failures": 3,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 2.2459170000001905,
+              "min": 1.4247079999999954,
+              "max": 17.58716600000116
+            },
+            "startMs": {
+              "median": 35.3686660000003,
+              "min": 31.045625,
+              "max": 385.15925
+            },
+            "settingsMs": {
+              "median": 5.437249999999949,
+              "min": 3.8265420000006998,
+              "max": 30.24279099999967
+            }
+          }
+        },
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "workers": 16,
+          "commandWallSeconds": {
+            "median": 7.811837749999999,
+            "min": 7.319631917000002,
+            "max": 7.905762416999991
+          },
+          "runnerSeconds": {
+            "median": 7.565323,
+            "min": 7.062520999999999,
+            "max": 7.646076
+          },
+          "failures": 0,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 3.009791999999834,
+              "min": 1.4990829999999846,
+              "max": 21.130791000000045
+            },
+            "startMs": {
+              "median": 64.96237500000007,
+              "min": 32.46399999999994,
+              "max": 397.5265
+            },
+            "settingsMs": {
+              "median": 14.576125000000047,
+              "min": 4.991499999999633,
+              "max": 104.85283299999992
+            }
+          }
+        },
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "workers": 32,
+          "commandWallSeconds": {
+            "median": 8.244521583000008,
+            "min": 7.2980434999999995,
+            "max": 8.575077375000001
+          },
+          "runnerSeconds": {
+            "median": 7.971772,
+            "min": 7.036486,
+            "max": 8.304769
+          },
+          "failures": 0,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 4.390666999999667,
+              "min": 1.7038340000000005,
+              "max": 64.4505420000005
+            },
+            "startMs": {
+              "median": 157.96120799999971,
+              "min": 35.84674999999993,
+              "max": 465.34458400000005
+            },
+            "settingsMs": {
+              "median": 27.73987500000021,
+              "min": 4.70941700000003,
+              "max": 204.73812499999985
+            }
+          }
+        }
+      ],
+      "samples": [
+        {
+          "revision": "candidate",
+          "run": 1,
+          "workers": 8,
+          "isolation": "recycled",
+          "wallSeconds": 21.467640874999997,
+          "code": 1,
+          "stats": {
+            "startTime": "2026-12-24T06:08:29.618Z",
+            "duration": 21204.202999999998,
+            "expected": 99,
+            "skipped": 0,
+            "unexpected": 2,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 1950.4932090000002,
+            "templateMs": 22.38533299999972,
+            "buildCacheHit": false,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": [
+            {
+              "key": "more-actions.spec.ts: more-action buttons center their icons and open menus across admin lists (mobile)",
+              "expectedStatus": "passed",
+              "attempts": [
+                "failed"
+              ],
+              "errors": [
+                "Error: expect(locator).toHaveCount(expected) failed\nLocator:  getByRole('menu')\nExpected: 0\nReceived: 1\nTimeout:  15000ms"
+              ]
+            },
+            {
+              "key": "more-actions.spec.ts: more-action buttons center their icons and open menus across admin lists (chromium)",
+              "expectedStatus": "passed",
+              "attempts": [
+                "failed"
+              ],
+              "errors": [
+                "Error: expect(locator).toHaveCount(expected) failed\nLocator:  getByRole('menu')\nExpected: 0\nReceived: 1\nTimeout:  15000ms"
+              ]
+            }
+          ]
+        },
+        {
+          "revision": "candidate",
+          "run": 1,
+          "workers": 16,
+          "isolation": "recycled",
+          "wallSeconds": 7.319631917000002,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:08:51.081Z",
+            "duration": 7062.521,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 55.734375,
+            "templateMs": 22.014125000000035,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 1,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 8.575077375000001,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:08:58.416Z",
+            "duration": 8304.769,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 59.291750000000036,
+            "templateMs": 39.765874999999994,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 2,
+          "workers": 8,
+          "isolation": "recycled",
+          "wallSeconds": 20.347761458,
+          "code": 1,
+          "stats": {
+            "startTime": "2026-12-24T06:09:06.977Z",
+            "duration": 20093.36,
+            "expected": 99,
+            "skipped": 0,
+            "unexpected": 2,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 57.27029200000001,
+            "templateMs": 23.72887499999996,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": [
+            {
+              "key": "more-actions.spec.ts: more-action buttons center their icons and open menus across admin lists (mobile)",
+              "expectedStatus": "passed",
+              "attempts": [
+                "failed"
+              ],
+              "errors": [
+                "Error: expect(locator).toHaveCount(expected) failed\nLocator:  getByRole('menu')\nExpected: 0\nReceived: 1\nTimeout:  15000ms"
+              ]
+            },
+            {
+              "key": "more-actions.spec.ts: more-action buttons center their icons and open menus across admin lists (chromium)",
+              "expectedStatus": "passed",
+              "attempts": [
+                "failed"
+              ],
+              "errors": [
+                "Error: expect(locator).toHaveCount(expected) failed\nLocator:  getByRole('menu')\nExpected: 0\nReceived: 1\nTimeout:  15000ms"
+              ]
+            }
+          ]
+        },
+        {
+          "revision": "candidate",
+          "run": 2,
+          "workers": 16,
+          "isolation": "recycled",
+          "wallSeconds": 7.811837749999999,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:09:27.319Z",
+            "duration": 7565.323,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 55.25229199999998,
+            "templateMs": 21.349125000000015,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 2,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 8.244521583000008,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:09:35.155Z",
+            "duration": 7971.772,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 58.84462500000001,
+            "templateMs": 25.449833000000012,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 3,
+          "workers": 8,
+          "isolation": "recycled",
+          "wallSeconds": 20.829105416000004,
+          "code": 1,
+          "stats": {
+            "startTime": "2026-12-24T06:09:43.455Z",
+            "duration": 20506.097999999998,
+            "expected": 98,
+            "skipped": 0,
+            "unexpected": 3,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 56.128499999999974,
+            "templateMs": 24.128582999999992,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": [
+            {
+              "key": "more-actions.spec.ts: more-action buttons center their icons and open menus across admin lists (mobile)",
+              "expectedStatus": "passed",
+              "attempts": [
+                "failed"
+              ],
+              "errors": [
+                "Error: expect(locator).toHaveCount(expected) failed\nLocator:  getByRole('menu')\nExpected: 0\nReceived: 1\nTimeout:  15000ms"
+              ]
+            },
+            {
+              "key": "more-actions.spec.ts: more-action buttons center their icons and open menus across admin lists (chromium)",
+              "expectedStatus": "passed",
+              "attempts": [
+                "failed"
+              ],
+              "errors": [
+                "Error: expect(locator).toHaveCount(expected) failed\nLocator:  getByRole('menu')\nExpected: 0\nReceived: 1\nTimeout:  15000ms"
+              ]
+            },
+            {
+              "key": "live-query.spec.ts: ballot realtime updates coalesce, ignore unrelated records, and survive navigation and logout (chromium)",
+              "expectedStatus": "passed",
+              "attempts": [
+                "failed"
+              ],
+              "errors": [
+                "Error: expect(received).toEqual(expected) // deep equality\n- Expected  -  1\n+ Received  + 17\n- Array []\n+ Array ["
+              ]
+            }
+          ]
+        },
+        {
+          "revision": "candidate",
+          "run": 3,
+          "workers": 16,
+          "isolation": "recycled",
+          "wallSeconds": 7.905762416999991,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:10:04.224Z",
+            "duration": 7646.076,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 54.95120800000001,
+            "templateMs": 21.560791999999992,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 3,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 7.2980434999999995,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:10:12.134Z",
+            "duration": 7036.486,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 59.06170800000001,
+            "templateMs": 21.994249999999965,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "strict",
+      "rawReports": "/tmp/nfw-e2e-strict",
+      "summary": [
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "workers": 8,
+          "commandWallSeconds": {
+            "median": 16.868338209000008,
+            "min": 11.727615250000001,
+            "max": 18.029572291000004
+          },
+          "runnerSeconds": {
+            "median": 16.579549,
+            "min": 10.464098,
+            "max": 17.699182999999998
+          },
+          "failures": 1,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 2.5072079999999914,
+              "min": 1.576625000000007,
+              "max": 37.48158299999977
+            },
+            "startMs": {
+              "median": 46.344875,
+              "min": 31.100292000000024,
+              "max": 410.428541
+            },
+            "settingsMs": {
+              "median": 9.023708000000624,
+              "min": 4.188874999999825,
+              "max": 192.37066700000014
+            }
+          }
+        },
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "workers": 16,
+          "commandWallSeconds": {
+            "median": 9.125063417000005,
+            "min": 8.52753295800001,
+            "max": 9.482235041
+          },
+          "runnerSeconds": {
+            "median": 8.849032999999999,
+            "min": 8.273254000000001,
+            "max": 9.219613
+          },
+          "failures": 0,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 4.070582999999942,
+              "min": 1.4819999999999993,
+              "max": 21.56645800000024
+            },
+            "startMs": {
+              "median": 92.3888750000001,
+              "min": 40.597041999999874,
+              "max": 397.555292
+            },
+            "settingsMs": {
+              "median": 18.689792000000125,
+              "min": 5.902082999999948,
+              "max": 192.3809999999994
+            }
+          }
+        },
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "workers": 32,
+          "commandWallSeconds": {
+            "median": 9.391062666999998,
+            "min": 9.055983415999988,
+            "max": 9.957535333
+          },
+          "runnerSeconds": {
+            "median": 9.117389000000001,
+            "min": 8.783324,
+            "max": 9.577326
+          },
+          "failures": 0,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 4.607916999999816,
+              "min": 1.6634579999999914,
+              "max": 124.00075000000015
+            },
+            "startMs": {
+              "median": 214.6546669999998,
+              "min": 45.228792,
+              "max": 551.8884999999999
+            },
+            "settingsMs": {
+              "median": 37.84299999999985,
+              "min": 5.309208000000012,
+              "max": 445.4575420000001
+            }
+          }
+        }
+      ],
+      "samples": [
+        {
+          "revision": "candidate",
+          "run": 1,
+          "workers": 8,
+          "isolation": "strict",
+          "wallSeconds": 11.727615250000001,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:10:31.562Z",
+            "duration": 10464.098,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 206.7856250000002,
+            "templateMs": 48.4844999999998,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 1,
+          "workers": 16,
+          "isolation": "strict",
+          "wallSeconds": 9.482235041,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:10:42.290Z",
+            "duration": 9219.613000000001,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 177.26874999999998,
+            "templateMs": 22.56370800000002,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 1,
+          "workers": 32,
+          "isolation": "strict",
+          "wallSeconds": 9.957535333,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:10:51.889Z",
+            "duration": 9577.326,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 64.011166,
+            "templateMs": 30.799333999999988,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 2,
+          "workers": 8,
+          "isolation": "strict",
+          "wallSeconds": 18.029572291000004,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:11:01.801Z",
+            "duration": 17699.182999999997,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 63.67750000000001,
+            "templateMs": 24.69345899999996,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 2,
+          "workers": 16,
+          "isolation": "strict",
+          "wallSeconds": 9.125063417000005,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:11:19.780Z",
+            "duration": 8849.033,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 176.99758300000002,
+            "templateMs": 25.042125,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 2,
+          "workers": 32,
+          "isolation": "strict",
+          "wallSeconds": 9.391062666999998,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:11:28.904Z",
+            "duration": 9117.389000000001,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 62.99962500000004,
+            "templateMs": 24.43758299999996,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 3,
+          "workers": 8,
+          "isolation": "strict",
+          "wallSeconds": 16.868338209000008,
+          "code": 1,
+          "stats": {
+            "startTime": "2026-12-24T06:11:38.312Z",
+            "duration": 16579.549,
+            "expected": 100,
+            "skipped": 0,
+            "unexpected": 1,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 61.539417000000014,
+            "templateMs": 24.411333000000013,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": [
+            {
+              "key": "more-actions.spec.ts: more-action buttons center their icons and open menus across admin lists (mobile)",
+              "expectedStatus": "passed",
+              "attempts": [
+                "failed"
+              ],
+              "errors": [
+                "Error: expect(locator).toHaveCount(expected) failed\nLocator:  getByRole('menu')\nExpected: 0\nReceived: 1\nTimeout:  15000ms"
+              ]
+            }
+          ]
+        },
+        {
+          "revision": "candidate",
+          "run": 3,
+          "workers": 16,
+          "isolation": "strict",
+          "wallSeconds": 8.52753295800001,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:11:55.150Z",
+            "duration": 8273.254,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 60.79258399999998,
+            "templateMs": 26.497666000000038,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 3,
+          "workers": 32,
+          "isolation": "strict",
+          "wallSeconds": 9.055983415999988,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:12:03.700Z",
+            "duration": 8783.324,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 57.88833299999999,
+            "templateMs": 27.231291999999996,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "final-paired",
+      "rawReports": "/tmp/nfw-e2e-final-paired",
+      "summary": [
+        {
+          "directory": "/tmp/nfw-3lbb-baseline",
+          "commandWallSeconds": {
+            "median": 7.794858333000004,
+            "min": 7.565537417,
+            "max": 8.378792583
+          },
+          "runnerSeconds": {
+            "median": 7.522411,
+            "min": 7.297604000000001,
+            "max": 8.109907
+          },
+          "failures": 0,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 4.283750000000055,
+              "min": 1.5447079999999858,
+              "max": 79.21879200000058
+            },
+            "startMs": {
+              "median": 149.9935419999997,
+              "min": 51.576625000000035,
+              "max": 452.5115410000001
+            },
+            "settingsMs": {
+              "median": 30.448583000000326,
+              "min": 4.623958000000016,
+              "max": 241.8162080000002
+            }
+          }
+        },
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "commandWallSeconds": {
+            "median": 7.898402583000003,
+            "min": 7.804089790999998,
+            "max": 9.830623125000002
+          },
+          "runnerSeconds": {
+            "median": 7.6259,
+            "min": 7.525609,
+            "max": 9.526305999999998
+          },
+          "failures": 0,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 3.558708000000479,
+              "min": 1.4805829999999958,
+              "max": 22.73862500000041
+            },
+            "startMs": {
+              "median": 81.05929200000014,
+              "min": 33.125583000000006,
+              "max": 402.387625
+            },
+            "settingsMs": {
+              "median": 16.649208999999985,
+              "min": 4.539958999999726,
+              "max": 74.750834
+            }
+          }
+        }
+      ],
+      "samples": [
+        {
+          "revision": "baseline",
+          "run": 1,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 8.142517875000001,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:16:09.704Z",
+            "duration": 7875.058999999999,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 57.09445800000003,
+            "templateMs": 22.849625000000003,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 1,
+          "workers": 16,
+          "isolation": "strict",
+          "wallSeconds": 9.830623125000002,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:16:17.883Z",
+            "duration": 9526.305999999999,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 1935.683958,
+            "templateMs": 24.33395900000005,
+            "buildCacheHit": false,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "baseline",
+          "run": 2,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 8.378792583,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:16:27.682Z",
+            "duration": 8109.906999999999,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 74.66058299999997,
+            "templateMs": 27.218917000000033,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 2,
+          "workers": 16,
+          "isolation": "strict",
+          "wallSeconds": 7.804089790999998,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:16:36.062Z",
+            "duration": 7539.006,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 57.43350000000004,
+            "templateMs": 21.78054099999997,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "baseline",
+          "run": 3,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 7.745485749999999,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:16:43.865Z",
+            "duration": 7478.568,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 64.88666699999999,
+            "templateMs": 26.453540999999973,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 3,
+          "workers": 16,
+          "isolation": "strict",
+          "wallSeconds": 7.934397499999999,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:16:51.615Z",
+            "duration": 7668.129,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 152.49225000000004,
+            "templateMs": 29.17558299999996,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "baseline",
+          "run": 4,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 7.565537417,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:16:59.554Z",
+            "duration": 7297.604,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 60.75350000000003,
+            "templateMs": 24.458249999999964,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 4,
+          "workers": 16,
+          "isolation": "strict",
+          "wallSeconds": 7.805461832999994,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:17:07.131Z",
+            "duration": 7525.609,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 62.824250000000006,
+            "templateMs": 30.432375000000036,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "baseline",
+          "run": 5,
+          "workers": 32,
+          "isolation": "recycled",
+          "wallSeconds": 7.794858333000004,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:17:14.932Z",
+            "duration": 7522.411,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 62.02533299999999,
+            "templateMs": 22.18741700000004,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 5,
+          "workers": 16,
+          "isolation": "strict",
+          "wallSeconds": 7.898402583000003,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:17:22.731Z",
+            "duration": 7625.9,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 107.724333,
+            "templateMs": 36.858749999999986,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "name": "final-workers",
+      "rawReports": "/tmp/nfw-e2e-final-workers",
+      "summary": [
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "workers": 12,
+          "commandWallSeconds": {
+            "median": 8.355117000000002,
+            "min": 7.753888124999998,
+            "max": 8.382492041999999
+          },
+          "runnerSeconds": {
+            "median": 8.094996,
+            "min": 7.508344999999999,
+            "max": 8.100034
+          },
+          "failures": 0,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 3.050708,
+              "min": 1.4807079999999928,
+              "max": 19.146584000000075
+            },
+            "startMs": {
+              "median": 63.37995799999999,
+              "min": 28.823458000000016,
+              "max": 393.732042
+            },
+            "settingsMs": {
+              "median": 13.062167000000045,
+              "min": 4.582707999999911,
+              "max": 44.81416700000045
+            }
+          }
+        },
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "workers": 16,
+          "commandWallSeconds": {
+            "median": 7.655640957999997,
+            "min": 7.642606124999999,
+            "max": 7.803977583
+          },
+          "runnerSeconds": {
+            "median": 7.394621,
+            "min": 7.38167,
+            "max": 7.547609
+          },
+          "failures": 0,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 3.582417000000021,
+              "min": 1.5524580000000014,
+              "max": 25.895582999999533
+            },
+            "startMs": {
+              "median": 76.44274999999925,
+              "min": 35.71966599999996,
+              "max": 400.976625
+            },
+            "settingsMs": {
+              "median": 16.462000000000444,
+              "min": 4.542665999999372,
+              "max": 78.58624999999938
+            }
+          }
+        },
+        {
+          "directory": "/Users/iobermiller/dev/personal/nfwavemakers/.agents/worktrees/nfw-3lbb",
+          "workers": 24,
+          "commandWallSeconds": {
+            "median": 7.641238000000001,
+            "min": 7.316221667000005,
+            "max": 7.648538249999998
+          },
+          "runnerSeconds": {
+            "median": 7.380820000000001,
+            "min": 7.060249000000001,
+            "max": 7.391741
+          },
+          "failures": 0,
+          "retries": 0,
+          "flakyTests": 0,
+          "databaseSetupMs": {
+            "cloneMs": {
+              "median": 3.973874999999964,
+              "min": 1.4281660000000045,
+              "max": 53.36979199999996
+            },
+            "startMs": {
+              "median": 117.68037499999991,
+              "min": 32.828708000000006,
+              "max": 429.06320900000003
+            },
+            "settingsMs": {
+              "median": 23.61220800000001,
+              "min": 6.466417000000035,
+              "max": 172.2571250000001
+            }
+          }
+        }
+      ],
+      "samples": [
+        {
+          "revision": "candidate",
+          "run": 1,
+          "workers": 12,
+          "isolation": "strict",
+          "wallSeconds": 8.382492041999999,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:18:29.956Z",
+            "duration": 8100.034000000001,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 63.993375000000015,
+            "templateMs": 22.699749999999995,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 1,
+          "workers": 16,
+          "isolation": "strict",
+          "wallSeconds": 7.803977583,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:18:38.314Z",
+            "duration": 7547.6089999999995,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 57.58095899999998,
+            "templateMs": 22.340125,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 1,
+          "workers": 24,
+          "isolation": "strict",
+          "wallSeconds": 7.641238000000001,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:18:46.124Z",
+            "duration": 7380.820000000001,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 65.46291699999998,
+            "templateMs": 24.135500000000036,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 2,
+          "workers": 12,
+          "isolation": "strict",
+          "wallSeconds": 8.355117000000002,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:18:53.766Z",
+            "duration": 8094.996,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 61.375541999999996,
+            "templateMs": 22.929666999999995,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 2,
+          "workers": 16,
+          "isolation": "strict",
+          "wallSeconds": 7.642606124999999,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:19:02.123Z",
+            "duration": 7381.67,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 54.531958,
+            "templateMs": 21.76400000000001,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 2,
+          "workers": 24,
+          "isolation": "strict",
+          "wallSeconds": 7.316221667000005,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:19:09.764Z",
+            "duration": 7060.249000000001,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 55.58574999999999,
+            "templateMs": 21.338792000000012,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 3,
+          "workers": 12,
+          "isolation": "strict",
+          "wallSeconds": 7.753888124999998,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:19:17.071Z",
+            "duration": 7508.344999999999,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 55.195708000000025,
+            "templateMs": 21.59383399999996,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 3,
+          "workers": 16,
+          "isolation": "strict",
+          "wallSeconds": 7.655640957999997,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:19:24.843Z",
+            "duration": 7394.621,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 55.22004199999998,
+            "templateMs": 21.60929200000004,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        },
+        {
+          "revision": "candidate",
+          "run": 3,
+          "workers": 24,
+          "isolation": "strict",
+          "wallSeconds": 7.648538249999998,
+          "code": 0,
+          "stats": {
+            "startTime": "2026-12-24T06:19:32.495Z",
+            "duration": 7391.741,
+            "expected": 101,
+            "skipped": 0,
+            "unexpected": 0,
+            "flaky": 0
+          },
+          "sameCoverage": true,
+          "retries": 0,
+          "preparation": {
+            "buildMs": 55.002207999999996,
+            "templateMs": 22.416416999999967,
+            "buildCacheHit": true,
+            "seedCacheHit": true,
+            "databaseFileBytes": 385024
+          },
+          "failures": []
+        }
+      ]
+    }
+  ],
+  "validation": [
+    {
+      "name": "focused repetitions before final menu fix",
+      "rawReport": "/tmp/nfw-e2e-focused-stress.json",
+      "stats": {
+        "startTime": "2026-12-24T06:07:57.746Z",
+        "duration": 20198.048,
+        "expected": 380,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "final menu actionability repetitions",
+      "rawReport": "/tmp/nfw-e2e-menu-stable.json",
+      "stats": {
+        "startTime": "2026-12-24T06:15:02.625Z",
+        "duration": 8120.409,
+        "expected": 20,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "final full suite repeated ten times",
+      "rawReport": "/tmp/nfw-e2e-full-stress.json",
+      "stats": {
+        "startTime": "2026-12-24T06:19:51.111Z",
+        "duration": 64956.879,
+        "expected": 1010,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    },
+    {
+      "name": "final cold-cache eight-worker full suite",
+      "rawReport": "/tmp/nfw-e2e-cold-eight.json",
+      "stats": {
+        "startTime": "2026-12-24T06:21:20.748Z",
+        "duration": 12034.249,
+        "expected": 101,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      }
+    }
+  ],
+  "checks": {
+    "build": "passed",
+    "check": "passed",
+    "unit": {
+      "passed": 123,
+      "failed": 0
+    }
+  },
+  "notes": [
+    "The final paired comparison retains identical 101-case selection and skip states. No overall suite speedup is claimed; stronger isolation costs roughly what setup consolidation saves.",
+    "Final worker sweep uses the same sources and retries disabled. Sixteen and 24 workers are effectively tied; the default uses fewer resources.",
+    "The first candidate final-paired sample rebuilt its frontend cache; all five samples remain included.",
+    "A 30-repeat menu-only probe was interrupted after reproducing failures with targeted keyboard input alone. It was diagnostic, not a passing validation. Raw output is /tmp/nfw-e2e-menu-stress.json.",
+    "A later direct probe found Escape unhandled immediately after focus and handled after the popover settled. The shipped test waits for actionability and uses one Escape, without fixed sleeps.",
+    "The final stress run overlapped build/static/unit verification; it is reliability evidence, not a performance comparison."
+  ]
+}

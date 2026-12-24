@@ -36,11 +36,15 @@ const variants = workerCounts.flatMap((workers) =>
 );
 const results = [];
 let coverage;
-function tests(suite) {
+function tests(suite, parents = []) {
+  const titles = suite.title && suite.title !== suite.file ? [...parents, suite.title] : parents;
   return [
     ...(suite.specs ?? []).flatMap((spec) =>
       spec.tests.map((test) => ({
-        key: `${basename(spec.file)}: ${spec.title} (${test.projectName})`,
+        key: `${spec.file}: ${[...titles, spec.title].join(' > ')} (${test.projectName})`,
+        expectedStatus: test.expectedStatus,
+        status: test.status,
+        attempts: test.results.map((result) => result.status),
         skipped: test.results.every((result) => result.status === 'skipped'),
         durationMs: test.results[0]?.duration,
         retries: Math.max(0, test.results.length - 1),
@@ -49,7 +53,7 @@ function tests(suite) {
           .map((annotation) => JSON.parse(annotation.description)),
       })),
     ),
-    ...(suite.suites ?? []).flatMap(tests),
+    ...(suite.suites ?? []).flatMap((child) => tests(child, titles)),
   ];
 }
 function summarize(values) {
@@ -74,6 +78,7 @@ for (let run = 1; run <= runs; run++) {
         'test:e2e',
         '--',
         '--reporter=json',
+        '--retries=0',
         ...(workers === undefined ? [] : [`--workers=${workers}`]),
       ],
       {
@@ -110,12 +115,16 @@ for (let run = 1; run <= runs; run++) {
       );
     }
     const cases = tests(report);
-    const signature = JSON.stringify(cases.map((test) => `${test.key}: ${test.skipped}`).sort());
+    const signature = JSON.stringify(
+      cases.map((test) => `${test.key}: ${test.expectedStatus}: ${test.skipped}`).sort(),
+    );
     coverage ??= signature;
     const result = {
       directory,
       workers,
       configuredWorkers: report.config.workers,
+      isolation:
+        report.config.metadata?.e2eIsolation ?? process.env['FLASHWRIGHT_ISOLATION'] ?? 'recycled',
       warmSession: args.includes('--warm-session'),
       run,
       code,
@@ -125,6 +134,7 @@ for (let run = 1; run <= runs; run++) {
       preparation: report.config.metadata?.e2eSetup,
       retries: cases.reduce((count, test) => count + test.retries, 0),
       setup: cases.flatMap((test) => test.setup),
+      cases: cases.map(({ setup: _setup, ...test }) => test),
       slowestTests: cases
         .filter((test) => !test.skipped)
         .sort((a, b) => b.durationMs - a.durationMs)
@@ -133,7 +143,9 @@ for (let run = 1; run <= runs; run++) {
     };
     results.push(result);
     writeFileSync(join(output, 'results.json'), JSON.stringify(results, null, 2));
-    console.log(JSON.stringify({ ...result, setup: undefined, slowestTests: undefined }));
+    console.log(
+      JSON.stringify({ ...result, setup: undefined, cases: undefined, slowestTests: undefined }),
+    );
   }
 }
 const summary = variants.map(({ directory, workers }) => {

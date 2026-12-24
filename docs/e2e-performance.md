@@ -15,24 +15,26 @@ the full browser behavior suite; mobile selects the responsive and touch checks
 tagged `@mobile`. Browserless checks tagged `@integration` run once in their own
 project. Spec files import `test` from `e2e/fixtures.ts`.
 
-The current suite contains 59 desktop, 13 mobile, and five integration cases.
+The current suite contains 77 desktop, 15 mobile, and nine integration cases.
 `npm run test:e2e -- --list` lists the selected tests.
 
 Flashwright is pinned to `1.64.1-flashwright.13` through the `@playwright/test`
-package alias. The suite uses its speed defaults: recycled browser contexts,
-no animation-frame waits before input, idle assertion failure detection,
+package alias. The suite uses fresh browser contexts for each test,
+no animation-frame waits before most input, idle assertion failure detection,
 longest-first scheduling, and local warm browser sessions. Each test still gets
 a private PocketBase instance. `FLASHWRIGHT_SESSION=0` disables warm sessions
-for CI-style measurements. `FLASHWRIGHT_ISOLATION=strict` restores strict browser
-isolation for diagnosis. CSS and Web Animations run with `instantAnimations: true`;
+for CI-style measurements. Fresh contexts prevent state from leaking through
+recycled storage, init scripts, and browser clocks. CSS and Web Animations run with `instantAnimations: true`;
 JavaScript timers remain unchanged.
 
-Concurrency is capped at 32 tests or twice the available CPU count. Eight workers
+Concurrency is capped at 16 tests or the available CPU count. Eight workers
 share each Node.js process and browser, with separate contexts and worker-local
 environments. The mobile project runs first with up to eight workers so its
 longer journeys overlap desktop work. Integration checks run last.
 
-Failure screenshots and first-retry traces remain enabled. Explicit review
+Failure screenshots and first-retry traces remain enabled. A test that passes only
+on retry still fails the command (`failOnFlakyTests`), and `forbidOnly` prevents
+focused tests from silently reducing verification coverage. Explicit review
 screenshots use `reviewScreenshot` and run only with `E2E_SCREENSHOTS=1`, also
 available through `npm run test:e2e:screenshots`. The helper disables animations
 while capturing. Lint rejects direct screenshot calls in specs. Both device
@@ -47,10 +49,20 @@ the refresh response rather than sleeping for 400 milliseconds.
 Large fixtures use the real PocketBase batch API in groups of 50 requests.
 Generated IDs start with a letter because numeric-looking aggregate view fields
 can be decoded as JSON numbers. Fixture teardown discards the whole private
-database rather than deleting its records one at a time. Screen-only admin and
-history setup authenticates through the real password API and loads that storage
+database rather than deleting its records one at a time. Screen-only loading,
+lesson, table, admin, autosave, speaker-order, and history setup authenticates through the real password API and loads that storage
 state into the browser. Sign-in, OTP, passkey, signup, relogin, and complete ballot
-journeys still exercise their browser flows.
+journeys still exercise their browser flows. Shared `openAs` setup waits for the
+signed-in account menu before returning, so a second navigation cannot interrupt
+authentication/profile hydration. Lesson tests assert normal loading directly;
+they no longer silently recover import failures by clicking “Try again.”
+
+The dedicated shared-menu test owns icon geometry, touch targets, Escape dismissal,
+and focus restoration across all three admin lists. The ballot filtering/deletion
+journey reuses that coverage instead of repeating it. Keyboard-only dismissal
+waits for menu actionability with `waitForAnimations: true` in that spec: Radix
+can move focus into a visible popover before its passive dismissal effect runs.
+No fixed sleeps or repeated Escape presses are used.
 
 The setup cache lives in `.cache/e2e/`. Build entries contain the frontend and
 custom PocketBase binary. Seed entries contain a gracefully closed database
@@ -88,23 +100,88 @@ before comparing directories.
 npm run test:e2e:benchmark -- --runs=5 /path/to/baseline /path/to/candidate
 ```
 
-The script alternates complete `npm run test:e2e -- --reporter=json` commands.
+The script alternates complete `npm run test:e2e -- --reporter=json --retries=0` commands.
 The timer includes npm and runner startup, build or cache restore, seed or cache
 restore, tests, and teardown. Each invocation creates fresh writable databases and
 private app files. Go and package caches remain warm, as in normal local work.
 The script saves raw output, exit codes, failure and retry counts,
-normalized test identities and skips, database setup timings, and median and
-range summaries in a temporary results directory. It exits unsuccessfully if
+full test identities (including describe groups), expected and actual outcomes,
+each attempt, database setup timings, and median and range summaries in a temporary results directory. It exits unsuccessfully if
 coverage differs or any run fails or needs a retry.
 
 Use one directory to measure a single revision. Set `--output=/path/to/results`
 to choose where reports are saved. An individual test command accepts `--workers`.
 The benchmark harness accepts `--workers=8,12,16` to cycle through pool sizes
-and `--cold-cache` to bypass setup caches. It records the slowest tests and
+and `--cold-cache` to bypass setup caches. It records the slowest tests, browser isolation, and
 cache-hit metadata, and rejects empty runs, coverage changes, failures, or
 retries. Browser warm sessions are disabled for comparisons. `--warm-session`
 measures the local warm-session workflow instead. `--cold-cache` bypasses the
 setup cache without changing browser-session behavior.
+
+## December 24 reliability audit
+
+The audit retained all 101 selected cases (77 desktop, 15 mobile, nine integration)
+and every existing skip state; nothing was quarantined. It deduplicated incidental
+password-form setup and menu assertions rather than deleting distinct journeys.
+
+Five initial baseline runs passed, with command times of 8.146–14.349 seconds.
+Further alternating runs at 16 workers exposed three baseline retries across two
+runs: two lost mobile Escape interactions and one immediate navigation after API
+authentication. A preliminary candidate also failed the auth readiness check once.
+The final shared helper waits for the authenticated account menu before returning.
+
+Disabling retries made low-concurrency failures reproducible. With recycled
+contexts, all three eight-worker runs failed, and one also reported page errors
+from an injected clock controller. Fresh contexts removed the observed clock
+error, but one eight-worker run still lost Escape. A focused probe showed that
+Escape reached the document before Radix's dismissal effect was ready; another
+Escape after the menu settled worked. The final test waits for actionability,
+sends a single Escape, and checks dismissal and focus restoration. This does not
+add custom application keyboard handling or hide a failure with repeated input.
+
+The final alternating comparison ran five commands per revision, with fresh
+browser sessions and retries disabled. The baseline used 32 workers and recycled
+contexts; the candidate used 16 workers and fresh contexts. Both ran all 101 cases
+on every invocation without skips or failures.
+
+| Run | Baseline, seconds | Candidate, seconds |
+| --- | ---: | ---: |
+| 1 | 8.143 | 9.831 |
+| 2 | 8.379 | 7.804 |
+| 3 | 7.745 | 7.934 |
+| 4 | 7.566 | 7.805 |
+| 5 | 7.795 | 7.898 |
+
+Whole-command medians were 7.795 and 7.898 seconds: essentially unchanged, with
+a 0.104-second (1.3%) increase in this sample. The candidate's first command also
+rebuilt its frontend cache (1.936 seconds); the remaining candidate commands
+ranged from 7.804 to 7.934 seconds. No overall suite speedup is claimed. Setup
+savings pay for stronger browser isolation. Initial baseline measurements under
+different load are not used to claim a speedup.
+
+Per-test medians in that comparison improved from 1,081 to 728 ms for lessons,
+4,452 to 2,298 ms for table layout, 1,602 to 787 ms for dashboard preload, and
+3,058 to 1,215 ms for admin users. These pool the unchanged cases in each spec
+and measure the combined setup/concurrency change, not an isolated auth benchmark.
+
+A final sweep alternated 12, 16, and 24 workers for three runs each with the final
+tests and fresh contexts. Command medians were 8.355, 7.656, and 7.641 seconds;
+all nine runs passed all 101 cases without retries. Sixteen workers remain the
+default because the 14 ms difference from 24 workers is negligible while it uses
+fewer simultaneous browsers, contexts, and databases. Earlier 32-worker runs
+also failed to show a useful advantage over 16 workers.
+
+Final verification passed 1,010 full-suite executions in one tenfold repetition
+run, 20 dedicated menu repetitions, and all 101 cases with caches disabled at
+eight workers. Every final run disabled retries and had zero skips or failures.
+The tenfold run also overlapped build/static/unit verification. The production
+build, `npm run check`, and all 123 unit/script tests passed.
+
+The [audit evidence](e2e-reliability-results.json) preserves measured samples,
+failures, configuration, selected identities, and validation results. Raw reports
+remain under `/tmp/nfw-e2e-*`. These are local samples, not a guarantee of future
+flake-free execution; retry-only passes now block verification so regressions
+stay visible.
 
 ## Recorded results on the 81-test snapshot
 

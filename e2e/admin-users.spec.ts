@@ -1,12 +1,7 @@
+import { openAs } from './auth';
 import { reviewScreenshot } from './screenshots';
 import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
-
-test.beforeEach(async ({ page }) => {
-  await page.addLocatorHandler(page.getByRole('button', { name: 'Not now' }), async (button) => {
-    await button.click();
-  });
-});
 
 test('missing partner label only appears for Team Policy students', async ({ page }, testInfo) => {
   const pb = new PocketBase(process.env['POCKETBASE_TEST_URL']);
@@ -37,12 +32,7 @@ test('missing partner label only appears for Team Policy students', async ({ pag
     ids.push(student.id);
   }
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/admin-users');
-  await page.getByRole('button', { name: 'Use a password' }).click();
-  await page.locator('#email').fill(process.env['E2E_ADMIN_EMAIL'] ?? '');
-  await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
-  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-  await page.locator('#email').waitFor({ state: 'hidden' });
+  await openAs(page, process.env['E2E_ADMIN_EMAIL'] ?? '', '/admin-users');
   await page.getByRole('radio', { name: 'Students', exact: true }).click();
   await page.getByRole('searchbox', { name: 'Search users' }).fill(`partner- ${suffix}`);
   for (const name of ['Team Policy Student', 'Lincoln-Douglas Student', 'Speech Student']) {
@@ -95,13 +85,7 @@ test(
         accounts.push(account.id);
       }
       await page.emulateMedia({ colorScheme: 'dark' });
-      await page.goto('/admin-users');
-      await page.getByRole('button', { name: 'Use a password' }).click();
-      await page.locator('#email').fill(process.env['E2E_ADMIN_EMAIL'] ?? '');
-      await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
-      await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-      await page.locator('#email').waitFor({ state: 'hidden' });
-      await page.goto('/admin-users');
+      await openAs(page, process.env['E2E_ADMIN_EMAIL'] ?? '', '/admin-users');
       await page.getByRole('searchbox', { name: 'Search users' }).fill(suffix);
       const toggle = page.getByRole('radiogroup', { name: 'User list' });
       const pending = toggle.getByRole('radio', { name: 'Pending', exact: true });

@@ -1,3 +1,4 @@
+import { openAs } from './auth';
 import { reviewScreenshot } from './screenshots';
 import { poll, test, expect, type Page, type Request as PlaywrightRequest } from './fixtures';
 import PocketBase from 'pocketbase';
@@ -86,16 +87,7 @@ async function fixture(pb: PocketBase, populated: boolean) {
 }
 
 async function openEditor(page: Page, debateId: string) {
-  await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/ballots');
-  await page.getByRole('button', { name: 'Use a password' }).click();
-  await page.locator('#email').fill(process.env['E2E_JUDGE_EMAIL'] ?? '');
-  await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
-  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-  await expect(page.locator('#email')).toBeHidden();
-  const dismiss = page.getByRole('button', { name: 'Not now' });
-  if (await dismiss.isVisible()) await dismiss.click();
-  await page.goto(`/judge/${debateId}`);
+  await openAs(page, process.env['E2E_JUDGE_EMAIL'] ?? '', `/judge/${debateId}`);
   await expect(page.getByPlaceholder('Reason for decision…')).toBeVisible();
 }
 

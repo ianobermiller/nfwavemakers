@@ -1,15 +1,7 @@
+import { openAs } from './auth';
 import { reviewScreenshot } from './screenshots';
 import { test, expect } from './fixtures';
 import PocketBase from 'pocketbase';
-
-test.beforeEach(async ({ page }) => {
-  await page.addLocatorHandler(
-    page.getByRole('dialog', { name: 'Sign in faster next time' }),
-    async () => {
-      await page.getByRole('button', { name: 'Not now', exact: true }).click();
-    },
-  );
-});
 
 test(
   'list tables fit the viewport and retain expandable ballot details',
@@ -107,12 +99,7 @@ test(
     await expect(
       anonymous.collection('debate_judge_status').getOne(third.id),
     ).rejects.toMatchObject({ status: 404 });
-    await page.goto('/admin');
-    await page.getByRole('button', { name: 'Use a password' }).click();
-    await page.locator('#email').fill(process.env['E2E_ADMIN_EMAIL'] ?? '');
-    await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
-    await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-    await page.locator('#email').waitFor({ state: 'hidden' });
+    await openAs(page, process.env['E2E_ADMIN_EMAIL'] ?? '', '/admin');
     const shot = async (name: string) => {
       await expect(page.getByRole('table').first()).toBeVisible();
       await expect(page.getByRole('status')).toHaveCount(0);
@@ -215,13 +202,7 @@ test(
       [process.env['E2E_JUDGE_EMAIL'] ?? '', 'judge-dashboard'],
       [process.env['E2E_STUDENT_EMAIL'] ?? '', 'student-dashboard'],
     ]) {
-      await page.evaluate(() => localStorage.clear());
-      await page.goto('/dashboard');
-      await page.getByRole('button', { name: 'Use a password' }).click();
-      await page.locator('#email').fill(email ?? '');
-      await page.locator('#password').fill(process.env['E2E_PASSWORD'] ?? '');
-      await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-      await page.locator('#email').waitFor({ state: 'hidden' });
+      await openAs(page, email ?? '', '/dashboard');
       await expect(page.getByRole('table').first()).toBeVisible();
       await shot(name ?? 'dashboard');
     }

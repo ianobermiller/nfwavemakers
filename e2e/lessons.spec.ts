@@ -1,35 +1,9 @@
+import { openAs } from './auth';
 import { reviewScreenshot } from './screenshots';
 import { test, expect, type Page } from './fixtures';
 
-async function dismissPasskeyPrompt(page: Page): Promise<void> {
-  const notNow = page.getByRole('button', { name: 'Not now' });
-  if (await notNow.isVisible().catch(() => false)) await notNow.click();
-}
-
 async function signIn(page: Page, email: string): Promise<void> {
-  const password = process.env['E2E_PASSWORD'];
-  if (!password) throw new Error('Missing E2E_PASSWORD — run full test suite with globalSetup');
-
-  await page.goto('/ballots');
-  await page.getByRole('button', { name: 'Use a password' }).click();
-  await page.locator('#email').fill(email);
-  await page.locator('#password').fill(password);
-  await page.getByRole('button', { name: 'Sign In', exact: true }).click();
-  await page.locator('#email').waitFor({ state: 'hidden', timeout: 15_000 });
-  await dismissPasskeyPrompt(page);
-}
-
-/** Click through the route load-error screen before the caller's assertion. */
-async function waitForLoaded(
-  page: Page,
-  check: () => Promise<void>,
-  options: { timeout?: number } = {},
-): Promise<void> {
-  await expect(async () => {
-    const retry = page.getByRole('button', { name: 'Try again' });
-    if (await retry.isVisible()) await retry.click();
-    await check();
-  }).toPass({ timeout: options.timeout ?? 20_000 });
+  await openAs(page, email, '/');
 }
 
 test.describe('Lessons', () => {
@@ -47,12 +21,8 @@ test.describe('Lessons', () => {
 
     await signIn(page, email);
     await page.goto('/lessons');
-    await waitForLoaded(page, async () => {
-      await expect(page.getByRole('heading', { name: 'Lessons' })).toBeVisible({ timeout: 2_000 });
-      await expect(page.getByRole('link', { name: /Finding Your Voice/ })).toBeVisible({
-        timeout: 2_000,
-      });
-    });
+    await expect(page.getByRole('heading', { name: 'Lessons' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Finding Your Voice/ })).toBeVisible();
     await expect(page.getByRole('link', { name: 'New lesson' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Edit' })).toHaveCount(0);
     await page.getByRole('link', { name: /Finding Your Voice/ }).click();
@@ -69,13 +39,9 @@ test.describe('Lessons', () => {
 
     await signIn(page, email);
     await page.goto('/lessons');
-    await waitForLoaded(page, async () => {
-      await expect(page.getByRole('heading', { name: 'Lessons' })).toBeVisible({ timeout: 2_000 });
-      await expect(page.getByRole('link', { name: 'New lesson' })).toBeVisible({ timeout: 2_000 });
-      await expect(page.getByRole('button', { name: 'Edit' }).first()).toBeVisible({
-        timeout: 2_000,
-      });
-    });
+    await expect(page.getByRole('heading', { name: 'Lessons' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'New lesson' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Edit' }).first()).toBeVisible();
     await reviewScreenshot(page, {
       path: `/tmp/nfw-saa1-index-${testInfo.project.name}.png`,
       fullPage: true,
