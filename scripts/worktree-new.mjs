@@ -38,6 +38,13 @@ function run(command, args, cwd = root, capture = false) {
   return result.stdout?.trim();
 }
 
+function printWorkspaceInstructions(worktreeDir) {
+  const quotedDir = "'" + worktreeDir.replaceAll("'", "'\\''") + "'";
+  console.log(
+    `\nBefore continuing, change your working directory to this workspace, or attach your agent session to it:\n\n  ${worktreeDir}\n\n  cd ${quotedDir}\n\nRun all subsequent work inside this workspace. Creating a workspace does not change your working directory or attach your session automatically.\n`,
+  );
+}
+
 // Fetch before branching. Fast-forward when possible; preserve local main history.
 run('git', ['fetch', 'origin']);
 const [ahead, behind] = run(
@@ -72,6 +79,7 @@ run('git', ['worktree', 'prune']);
 let worktreeDir = path.join(root, '.agents', 'worktrees', bean);
 if (fs.existsSync(worktreeDir)) {
   console.log(`Workspace already exists: ${worktreeDir}`);
+  printWorkspaceInstructions(worktreeDir);
   process.exit(0);
 }
 fs.mkdirSync(path.dirname(worktreeDir), { recursive: true });
@@ -107,6 +115,7 @@ if (creating) {
 }
 console.log(`Installing dependencies in ${worktreeDir}…`);
 run('npm', ['ci'], worktreeDir);
+printWorkspaceInstructions(worktreeDir);
 console.log(
-  `\nReady. Work entirely inside:\n\n  cd ${path.relative(root, worktreeDir)}\n\n${creating ? 'Commit the new bean here in its own commit before writing code.\n' : ''}Include ${bean} in commit messages. Verify with npm run build, npm run check, npm run test:unit, and npm run test:e2e. Serve this workspace with npx vite --port 0.\n`,
+  `${creating ? 'Commit the new bean here in its own commit before writing code.\n' : ''}Include ${bean} in commit messages. Verify with npm run build, npm run check, npm run test:unit, and npm run test:e2e. Serve this workspace with npx vite --port 0.\n`,
 );
