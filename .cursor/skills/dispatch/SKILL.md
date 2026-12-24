@@ -94,8 +94,7 @@ VERIFY: check results; for visual changes, embedded dark mode screenshots
 QUESTIONS: numbered; only when STATUS is needs-answers
 ```
 
-If a spawn fails because the bean file is uncommitted on main, tell the user
-the fix (commit the bean file, then re-dispatch) and skip that bean.
+Dispatch only existing committed beans. If a bean is uncommitted on main, stop that dispatch and move its work into the workspace-first workflow; never commit a new bean on main as a workaround. New tasks use `npm run worktree:new -- --title "Title" <type> "Description"`, which creates the workspace before its bean.
 
 ## Step 3 — Relay, answer, verify
 

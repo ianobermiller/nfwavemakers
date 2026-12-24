@@ -1,6 +1,6 @@
 import { ListTable } from './ui/ListTable.tsx';
 import { useState } from 'react';
-import { KebabIcon } from './ui/KebabIcon.tsx';
+import { MoreActionsButton } from './ui/MoreActionsButton.tsx';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
 import { dialogClass } from './ui/Card.tsx';
@@ -830,15 +830,7 @@ function UserRowMenu({
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <button
-          aria-haspopup="menu"
-          aria-label={`Actions for ${name}`}
-          className="min-h-11 min-w-11 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 enabled:hover:bg-slate-100 enabled:dark:hover:bg-slate-700 enabled:hover:text-slate-800 enabled:dark:hover:text-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
-          disabled={busy}
-          type="button"
-        >
-          <KebabIcon />
-        </button>
+        <MoreActionsButton aria-label={`Actions for ${name}`} disabled={busy} />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

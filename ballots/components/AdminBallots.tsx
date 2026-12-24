@@ -16,7 +16,7 @@ import { JudgeSubmission } from './JudgeSubmission.tsx';
 import { ListTable } from './ui/ListTable.tsx';
 import { Button } from './ui/Button.tsx';
 import { UserPicker } from './UserPicker.tsx';
-import { KebabIcon } from './ui/KebabIcon.tsx';
+import { MoreActionsButton } from './ui/MoreActionsButton.tsx';
 import { SegmentedControl } from './ui/SegmentedControl.tsx';
 import { SpeechBallots } from './dashboard/SpeechBallots.tsx';
 
@@ -238,14 +238,7 @@ function BallotActionsMenu({ onDelete }: { onDelete: () => void }): React.JSX.El
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <button
-          type="button"
-          aria-label="Ballot actions"
-          aria-haspopup="menu"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
-        >
-          <KebabIcon />
-        </button>
+        <MoreActionsButton aria-label="Ballot actions" />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

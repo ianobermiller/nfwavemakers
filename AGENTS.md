@@ -9,10 +9,10 @@ nfwavemakers is one React app. Club pages live in `src/`. Ballot screens, data, 
 ## Work tracking
 
 - **Always use beans instead of TodoWrite** for task tracking in this repo.
-- Before starting work, check for an existing bean (`beans list --json --ready`, then `beans show --json <id>`). If none covers the task, create one with `beans create` before writing code.
+- Before starting work, check for an existing bean (`beans list --json --ready`, then `beans show --json <id>`). If none covers the task, create the workspace first with `npm run worktree:new -- --title "Title" <type> "Description"`; it creates the bean inside that workspace before any code is written.
 - Mark beans `in-progress` while working; `completed` when done with a `## Summary of Changes` section.
 - Include bean IDs in commit messages.
-- When asked to add a bean, commit it right away in its own commit containing only the new bean file. A workspace branches from `main`, so an uncommitted bean is invisible there.
+- Create new beans inside their workspace, then commit the new bean right away in its own commit containing only the bean file. Never create or commit new beans on `main`. For bean-only requests, use the same workspace-first workflow and land the bean-only commit with the workspace merge script.
 - One bean per workspace; respect `--blocked-by` dependencies.
 - The ballots app has its own tracker at `ballots/.beans/`. From the repo root, `beans` uses this repo's tracker. Inside `ballots/`, the CLI uses the ballots tracker. Keep them separate.
 
@@ -20,7 +20,8 @@ nfwavemakers is one React app. Club pages live in `src/`. Ballot screens, data, 
 
 The main checkout stays on `main`. Agents never edit, build, or commit in the main checkout — the only commands an agent runs there are the workspace scripts. Each bean gets a git worktree so several can run at once.
 
-- **Start**: `npm run worktree:new -- <bean-id>` creates `.agents/worktrees/<bean-id>` on branch `bean/<bean-id>`, installs dependencies, and marks the bean in-progress inside the workspace.
+- **Start a new task**: `npm run worktree:new -- --title "Title" <type> "Description"` fetches remote refs, verifies local `main` matches `origin/main` (fast-forwarding when safely behind, stopping when ahead or diverged), creates a workspace first, then creates an in-progress bean inside it and renames the workspace and branch to its ID. Commit the bean inside the workspace before writing code. Do not create a bean on `main` as a prerequisite.
+- **Start an existing bean**: `npm run worktree:new -- <bean-id>` performs the same remote checks, then creates `.agents/worktrees/<bean-id>` on branch `bean/<bean-id>`, installs dependencies, and marks the bean in-progress inside the workspace.
 - **Work** entirely inside that directory. Commits include the bean file and the bean id.
 - **Verify**: `npm run build`, `npm run check`, `npm run test:unit`, and the full `npm run test:e2e` suite in the workspace. Visual and interaction changes also require dark mode screenshots of each affected state, embedded in the reply. Changes limited to tests, tooling, or nonvisual logic do not require screenshots. Always use dark mode for screenshots shown to the user. A description is not proof. The user checks by running the app locally after they see the screenshots. The main checkout owns port 3000; a workspace dev server must use another port (`npx vite --port 0`).
 - **Land**: run `npm run worktree:merge -- <bean-id>` from the main checkout. It rebases the workspace onto current `main`, runs `npm run build`, `npm run check`, `npm run test:unit`, and the full `npm run test:e2e` suite in the workspace, fast-forwards `main` with `--ff-only`, then removes the workspace and branch. It preserves the branch commits. Never merge or commit the land manually. Conflicts and failed checks leave `main` untouched. Resolve conflicts or fix and commit changes in the workspace, then run the same command again. If `main` advances during verification, retry so the workspace rebases and verifies against the new tip. Land beans one at a time. The `land-bean` skill (`.cursor/skills/land-bean`) handles landing and cleanup. When the user asks to land, archive the current Codex chat after landing succeeds. Keep the chat open if landing fails.
@@ -75,3 +76,7 @@ Reuse existing shared controls before introducing a new control or variant. User
 | Rule | Enforcement |
 | --- | --- |
 | User selection is searchable and uses the common picker. | `UserPicker` owns single-user selection across callers; `e2e/admin-ballots.spec.ts` searches, selects, and clears the filter and fails on the former native dropdown. |
+
+## Shared action controls
+
+Use `MoreActionsButton` for every kebab / more-action menu trigger. It owns icon centering, touch-target size, and disabled styling; pass an accessible label and let Radix supply the trigger behavior.

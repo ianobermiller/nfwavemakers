@@ -1,104 +1,113 @@
 #!/usr/bin/env node
-/**
- * `npm run worktree:new -- <bean-id>`: create an isolated workspace for a bean:
- * a git worktree at .agents/worktrees/<bean-id> on branch bean/<bean-id>, with
- * dependencies installed and the bean marked in-progress inside the workspace
- * (so the main checkout stays clean). Run from the main checkout.
- */
-import { spawnSync } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+/** Create a workspace, then its bean, or start an existing committed bean. */
+import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-
-const bean = process.argv[2];
-if (!bean || !/^[a-z0-9][a-z0-9-]*$/.test(bean)) {
-  console.error("usage: npm run worktree:new -- <bean-id>  (e.g. nfw-ab12)");
-  process.exit(1);
-}
-
-const beanCheck = spawnSync("beans", ["show", "--json", bean], {
-  cwd: root,
-  encoding: "utf8",
-  stdio: ["ignore", "pipe", "pipe"],
-});
-if (beanCheck.status !== 0) {
-  console.error(`Bean ${bean} not found — create it first with beans create.`);
-  process.exit(1);
-}
-
-// The worktree branches from main's HEAD, so the bean file must be committed —
-// beans created seconds ago exist only in main's working tree and would be
-// invisible (and un-updatable) inside the workspace.
-let beanPath;
-try {
-  const info = JSON.parse(beanCheck.stdout);
-  beanPath = info.bean?.path ?? info.path;
-} catch {
-  /* fall through to the generic flow */
-}
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const creating = args[0] === '--title';
+const title = args[1];
+const type = args[2] ?? 'task';
+const description = args[3] ?? title;
+let bean = creating ? `new-${randomUUID()}` : args[0];
 if (
-  beanPath &&
-  spawnSync("git", ["cat-file", "-e", `HEAD:.beans/${beanPath}`], { cwd: root }).status !== 0
+  !bean ||
+  !/^[a-z0-9][a-z0-9-]*$/.test(bean) ||
+  (creating &&
+    (!title || !['bug', 'task', 'feature', 'epic', 'milestone'].includes(type) || args.length > 4))
 ) {
   console.error(
-    `Bean file .beans/${beanPath} is not committed on main yet.\n` +
-      "Repo convention: new beans get their own commit right away — commit it, then re-run.",
+    'usage: npm run worktree:new -- --title "Title" [type] [description]\n       npm run worktree:new -- <existing-bean-id>',
   );
   process.exit(1);
 }
 
-// Drop stale registrations before checking what's really on disk.
-spawnSync("git", ["worktree", "prune"], { cwd: root });
+function run(command, args, cwd = root, capture = false) {
+  const result = spawnSync(command, args, {
+    cwd,
+    encoding: 'utf8',
+    stdio: capture ? 'pipe' : 'inherit',
+  });
+  if (result.status !== 0) {
+    if (capture) console.error(result.stderr || result.stdout || result.error?.message);
+    process.exit(result.status ?? 1);
+  }
+  return result.stdout?.trim();
+}
 
-const worktreeDir = path.join(root, ".agents", "worktrees", bean);
-const branch = `bean/${bean}`;
+// Fetch before branching. Never create a workspace from stale or divergent main.
+run('git', ['fetch', 'origin']);
+const [ahead, behind] = run(
+  'git',
+  ['rev-list', '--left-right', '--count', 'main...origin/main'],
+  root,
+  true,
+)
+  .split(/\s+/)
+  .map(Number);
+if (ahead > 0) {
+  console.error(
+    'Local main is ahead of or diverged from origin/main. Resolve this before creating a workspace.',
+  );
+  process.exit(1);
+}
+if (behind > 0) {
+  const current = run('git', ['branch', '--show-current'], root, true);
+  if (current !== 'main' || run('git', ['status', '--porcelain'], root, true)) {
+    console.error('Cannot safely fast-forward main: run from a clean main checkout.');
+    process.exit(1);
+  }
+  run('git', ['merge', '--ff-only', 'origin/main']);
+}
 
+if (!creating) {
+  const info = JSON.parse(run('beans', ['show', '--json', bean], root, true));
+  const beanPath = info.bean?.path ?? info.path;
+  if (!beanPath) throw new Error('Bean has no path');
+  run('git', ['cat-file', '-e', `main:.beans/${beanPath}`]);
+}
+run('git', ['worktree', 'prune']);
+let worktreeDir = path.join(root, '.agents', 'worktrees', bean);
 if (fs.existsSync(worktreeDir)) {
   console.log(`Workspace already exists: ${worktreeDir}`);
   process.exit(0);
 }
 fs.mkdirSync(path.dirname(worktreeDir), { recursive: true });
-
+const branch = `bean/${bean}`;
 const branchExists =
-  spawnSync("git", ["rev-parse", "--verify", "--quiet", branch], { cwd: root }).status === 0;
-const addArgs = branchExists
-  ? ["worktree", "add", worktreeDir, branch]
-  : ["worktree", "add", worktreeDir, "-b", branch, "main"];
-const added = spawnSync("git", addArgs, { cwd: root, stdio: "inherit" });
-if (added.status !== 0) process.exit(added.status ?? 1);
+  spawnSync('git', ['rev-parse', '--verify', '--quiet', branch], { cwd: root }).status === 0;
+run(
+  'git',
+  branchExists
+    ? ['worktree', 'add', worktreeDir, branch]
+    : ['worktree', 'add', worktreeDir, '-b', branch, 'main'],
+);
 
-function install(label, cwd) {
-  console.log(`Installing dependencies (${label})…`);
-  const result = spawnSync("npm", ["ci"], { cwd, stdio: "inherit" });
-  if (result.status !== 0) {
-    console.error(`npm ci failed; clean up with: npm run worktree:done -- ${bean} --force`);
-    process.exit(result.status ?? 1);
-  }
-}
-
-install("repo root", worktreeDir);
-
-// Mark in-progress inside the workspace: main's .beans stays untouched, and the
-// agent's first commit on the branch carries the status change.
-const marked = spawnSync("beans", ["update", bean, "-s", "in-progress"], {
-  cwd: worktreeDir,
-  stdio: "inherit",
-});
-if (marked.status !== 0) {
-  console.error(
-    `Could not mark ${bean} in-progress inside the workspace — is the bean file committed on main?`,
+if (creating) {
+  // Keep all new tracker files off main, even before the first bean commit.
+  console.log(`Creating bean inside ${worktreeDir}. This workspace is preserved if setup fails.`);
+  const created = JSON.parse(
+    run(
+      'beans',
+      ['create', '--json', title, '-t', type, '-d', description, '-s', 'in-progress'],
+      worktreeDir,
+      true,
+    ),
   );
-  process.exit(marked.status ?? 1);
+  bean = created.bean.id;
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(bean)) throw new Error('Invalid created bean ID');
+  run('git', ['branch', '-m', `bean/${bean}`], worktreeDir);
+  const destination = path.join(root, '.agents', 'worktrees', bean);
+  run('git', ['worktree', 'move', worktreeDir, destination]);
+  worktreeDir = destination;
+} else {
+  run('beans', ['update', bean, '-s', 'in-progress'], worktreeDir);
 }
-
-console.log(`
-Ready. Work entirely inside the workspace:
-
-  cd ${path.relative(root, worktreeDir)}
-
-Commit with the bean id (${bean}). Verify with \`npm run build\`,
-\`npm run check\`, \`npm run test:unit\`, and the full \`npm run test:e2e\` suite. The main checkout owns port 3000. Serve this workspace
-with \`npx vite --port 0\`.
-`);
+console.log(`Installing dependencies in ${worktreeDir}…`);
+run('npm', ['ci'], worktreeDir);
+console.log(
+  `\nReady. Work entirely inside:\n\n  cd ${path.relative(root, worktreeDir)}\n\n${creating ? 'Commit the new bean here in its own commit before writing code.\n' : ''}Include ${bean} in commit messages. Verify with npm run build, npm run check, npm run test:unit, and npm run test:e2e. Serve this workspace with npx vite --port 0.\n`,
+);

@@ -6,20 +6,20 @@ The ballots app keeps a separate tracker in `ballots/.beans/`. From the repo roo
 
 ## Conventions
 
-- **Create an issue**: `beans create "Title" -t task -d "Description..." -s todo --json`
+- **Create an issue**: from main, `npm run worktree:new -- --title "Title" task "Description..."` creates the workspace first and its bean inside it. Use `beans create` only inside an existing workspace.
 - **List issues**: `beans list --json` (add `--ready` for unblocked work)
 - **View an issue**: `beans show --json <id>`
 - **Update status**: `beans update --json <id> -s in-progress`
 - **Complete**: `beans update --json <id> -s completed`
 - **Archive**: `beans archive` (completed/scrapped beans, when requested)
 
-Create the bean before writing code. Commit a new bean on `main` in its own commit (bean file only) before `npm run worktree:new`, because a workspace branches from `main` and cannot see an uncommitted bean.
+Create the workspace before creating a new bean: run `npm run worktree:new -- --title "Title" <type> "Description"`. The script fetches remote refs and verifies main matches origin/main, creates a worktree, creates an in-progress bean inside it, then renames the worktree and branch to the bean ID. Commit the bean in its own commit inside the workspace before writing code. Never create or commit a new bean on main. Existing committed beans still use `npm run worktree:new -- <bean-id>`.
 
 Use `beans help` for full options. Prefer `--json` for machine-readable output.
 
 ## When a skill says "publish to the issue tracker"
 
-Create a bean with `beans create`.
+Use the workspace-first command above, then commit the new bean inside its workspace.
 
 ## When a skill says "fetch the relevant ticket"
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KebabIcon } from './ui/KebabIcon.tsx';
+import { MoreActionsButton } from './ui/MoreActionsButton.tsx';
 import * as Popover from '@radix-ui/react-popover';
 import { navigate } from '@/hooks/useHashRoute.ts';
 import type { Debate } from '../data/model.ts';
@@ -46,14 +46,7 @@ function DebateActionsMenu({
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
-        <button
-          aria-haspopup="menu"
-          aria-label="Debate actions"
-          className="min-h-11 min-w-11 shrink-0 p-1.5 rounded-lg text-slate-500 dark:text-slate-400 enabled:hover:bg-slate-100 enabled:dark:hover:bg-slate-700 enabled:hover:text-slate-800 enabled:dark:hover:text-slate-100"
-          type="button"
-        >
-          <KebabIcon />
-        </button>
+        <MoreActionsButton aria-label="Debate actions" />
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
