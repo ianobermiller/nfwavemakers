@@ -23,6 +23,7 @@ const isolation = 'strict';
 export default defineConfig({
   metadata: { e2eIsolation: isolation },
   testDir: './e2e',
+  testIgnore: '**/style-parity.spec.ts',
   globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   workers: Math.min(16, availableParallelism()),

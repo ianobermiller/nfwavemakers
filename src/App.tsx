@@ -1,3 +1,5 @@
+import * as stylex from '@stylexjs/stylex';
+import { colors } from './colors.stylex.ts';
 import { lazy, useEffect } from 'react';
 import { usePathRoute, redirect } from './hooks/useHashRoute.ts';
 import { RouteReady } from './RouteReady.tsx';
@@ -13,44 +15,66 @@ import type { Role } from '../ballots/types.ts';
 import { loadRoute } from './lazyRoute.ts';
 
 const Auth = lazy(() =>
-  loadRoute(import('../ballots/components/Auth.tsx').then((m) => ({ default: m.Auth }))),
+  loadRoute(
+    import('../ballots/components/Auth.tsx').then((m) => ({
+      default: m.Auth,
+    })),
+  ),
 );
 const PendingAccess = lazy(() =>
   loadRoute(
-    import('../ballots/components/PendingAccess.tsx').then((m) => ({ default: m.PendingAccess })),
+    import('../ballots/components/PendingAccess.tsx').then((m) => ({
+      default: m.PendingAccess,
+    })),
   ),
 );
 const ProfileSetup = lazy(() =>
   loadRoute(
-    import('../ballots/components/ProfileSetup.tsx').then((m) => ({ default: m.ProfileSetup })),
+    import('../ballots/components/ProfileSetup.tsx').then((m) => ({
+      default: m.ProfileSetup,
+    })),
   ),
 );
 const Dashboard = lazy(() =>
-  loadRoute(import('../ballots/components/Dashboard.tsx').then((m) => ({ default: m.Dashboard }))),
+  loadRoute(
+    import('../ballots/components/Dashboard.tsx').then((m) => ({
+      default: m.Dashboard,
+    })),
+  ),
 );
 const SpeechBallot = lazy(() =>
   loadRoute(
-    import('../ballots/components/SpeechBallot.tsx').then((m) => ({ default: m.SpeechBallot })),
+    import('../ballots/components/SpeechBallot.tsx').then((m) => ({
+      default: m.SpeechBallot,
+    })),
   ),
 );
 const BallotForm = lazy(() =>
   loadRoute(
-    import('../ballots/components/BallotForm.tsx').then((m) => ({ default: m.BallotForm })),
+    import('../ballots/components/BallotForm.tsx').then((m) => ({
+      default: m.BallotForm,
+    })),
   ),
 );
 const BallotView = lazy(() =>
   loadRoute(
-    import('../ballots/components/BallotView.tsx').then((m) => ({ default: m.BallotView })),
+    import('../ballots/components/BallotView.tsx').then((m) => ({
+      default: m.BallotView,
+    })),
   ),
 );
 const DebateView = lazy(() =>
   loadRoute(
-    import('../ballots/components/DebateView.tsx').then((m) => ({ default: m.DebateView })),
+    import('../ballots/components/DebateView.tsx').then((m) => ({
+      default: m.DebateView,
+    })),
   ),
 );
 const AdminDebates = lazy(() =>
   loadRoute(
-    import('../ballots/components/AdminDebates.tsx').then((m) => ({ default: m.AdminDebates })),
+    import('../ballots/components/AdminDebates.tsx').then((m) => ({
+      default: m.AdminDebates,
+    })),
   ),
 );
 const AdminDebateForm = lazy(() =>
@@ -62,7 +86,9 @@ const AdminDebateForm = lazy(() =>
 );
 const AdminBallots = lazy(() =>
   loadRoute(
-    import('../ballots/components/AdminBallots.tsx').then((m) => ({ default: m.AdminBallots })),
+    import('../ballots/components/AdminBallots.tsx').then((m) => ({
+      default: m.AdminBallots,
+    })),
   ),
 );
 const AdminLessonForm = lazy(() =>
@@ -74,30 +100,53 @@ const AdminLessonForm = lazy(() =>
 );
 const AdminUsers = lazy(() =>
   loadRoute(
-    import('../ballots/components/AdminUsers.tsx').then((m) => ({ default: m.AdminUsers })),
+    import('../ballots/components/AdminUsers.tsx').then((m) => ({
+      default: m.AdminUsers,
+    })),
   ),
 );
 const ProfileEdit = lazy(() =>
   loadRoute(
-    import('../ballots/components/ProfileEdit.tsx').then((m) => ({ default: m.ProfileEdit })),
+    import('../ballots/components/ProfileEdit.tsx').then((m) => ({
+      default: m.ProfileEdit,
+    })),
   ),
 );
 const AboutPage = lazy(() =>
-  loadRoute(import('./site/AboutPage.tsx').then((m) => ({ default: m.AboutPage }))),
+  loadRoute(
+    import('./site/AboutPage.tsx').then((m) => ({
+      default: m.AboutPage,
+    })),
+  ),
 );
 const JoinPage = lazy(() =>
-  loadRoute(import('./site/JoinPage.tsx').then((m) => ({ default: m.JoinPage }))),
+  loadRoute(
+    import('./site/JoinPage.tsx').then((m) => ({
+      default: m.JoinPage,
+    })),
+  ),
 );
 const LessonsIndex = lazy(() =>
-  loadRoute(import('./site/LessonsIndex.tsx').then((m) => ({ default: m.LessonsIndex }))),
+  loadRoute(
+    import('./site/LessonsIndex.tsx').then((m) => ({
+      default: m.LessonsIndex,
+    })),
+  ),
 );
 const SchedulePage = lazy(() =>
-  loadRoute(import('./site/SchedulePage.tsx').then((m) => ({ default: m.SchedulePage }))),
+  loadRoute(
+    import('./site/SchedulePage.tsx').then((m) => ({
+      default: m.SchedulePage,
+    })),
+  ),
 );
 const LessonPage = lazy(() =>
-  loadRoute(import('./site/LessonPage.tsx').then((m) => ({ default: m.LessonPage }))),
+  loadRoute(
+    import('./site/LessonPage.tsx').then((m) => ({
+      default: m.LessonPage,
+    })),
+  ),
 );
-
 interface RouteCtx {
   param: string;
   userId: string;
@@ -172,7 +221,6 @@ const BALLOT_ROUTES: {
     render: ({ userId, role }) => <Dashboard userId={userId} role={role} />,
   },
 ];
-
 export function App(): React.JSX.Element {
   return (
     <AuthProvider>
@@ -195,17 +243,14 @@ function AppShell({ path }: { path: string }): React.JSX.Element {
   const user = useAppUser();
   const [segment, ...rest] = path.split('/');
   const param = rest.join('/');
-
   if (!segment) return <HomePage />;
   if (segment === 'about') return <AboutPage />;
   if (segment === 'schedule') return <SchedulePage />;
   if (segment === 'join') return <JoinPage />;
-
   const isLessonsRoute = segment === 'lessons';
   const isMemberEntry = segment === 'ballots' || segment === 'sign-in';
   const isBallotRoute = isMemberEntry || BALLOT_ROUTES.some((route) => route.segment === segment);
   if (!isLessonsRoute && !isBallotRoute) return <HomePage />;
-
   if (isLoading) {
     return (
       <SiteLayout current={isLessonsRoute ? 'lessons' : 'ballots'}>
@@ -213,19 +258,17 @@ function AppShell({ path }: { path: string }): React.JSX.Element {
       </SiteLayout>
     );
   }
-
   if (queryError) {
     return (
       <SiteLayout current={isLessonsRoute ? 'lessons' : 'ballots'}>
-        <div className="flex items-start justify-center px-4 py-8 sm:px-6 sm:py-16">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-lg sm:p-8 dark:bg-slate-800">
+        <div {...stylex.props(styles.appShell)}>
+          <div {...stylex.props(styles.appContent)}>
             <FieldError>Auth error: {queryError}</FieldError>
           </div>
         </div>
       </SiteLayout>
     );
   }
-
   if (isLessonsRoute) {
     if (!user) {
       return (
@@ -239,7 +282,6 @@ function AppShell({ path }: { path: string }): React.JSX.Element {
       return <SiteLayout current="lessons">{gate}</SiteLayout>;
     }
     if (!param) return <LessonsIndex />;
-
     const isAdmin = user.role === 'admin';
     if (param === 'new') {
       if (!isAdmin) return <Redirect to="lessons" />;
@@ -251,11 +293,9 @@ function AppShell({ path }: { path: string }): React.JSX.Element {
       if (!lessonId) return <Redirect to="lessons" />;
       return <AdminLessonForm lessonId={lessonId} />;
     }
-
     const [year = '', number = ''] = param.split('/');
     return <LessonPage year={year} number={number} />;
   }
-
   if (isMemberEntry) {
     if (user) {
       const gate = memberGate(user);
@@ -269,7 +309,6 @@ function AppShell({ path }: { path: string }): React.JSX.Element {
       </BallotsFrame>
     );
   }
-
   if (!user) {
     return (
       <BallotsFrame>
@@ -277,7 +316,6 @@ function AppShell({ path }: { path: string }): React.JSX.Element {
       </BallotsFrame>
     );
   }
-
   return <AuthenticatedApp userId={user.id} path={path} />;
 }
 
@@ -300,8 +338,8 @@ function BallotsFrame({ children }: { children: React.ReactNode }): React.JSX.El
 
 function StatusCard({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
-    <div className="flex items-start justify-center px-4 py-8 sm:px-6 sm:py-16">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-lg sm:p-8 dark:bg-slate-800">
+    <div {...stylex.props(styles.appShell)}>
+      <div {...stylex.props(styles.appContent)}>
         <Muted>{children}</Muted>
       </div>
     </div>
@@ -321,7 +359,6 @@ function Redirect({ to }: { to: string }): React.JSX.Element {
 
 function AuthenticatedApp({ userId, path }: { userId: string; path: string }): React.JSX.Element {
   const user = useAppUser();
-
   if (!user) {
     return (
       <BallotsFrame>
@@ -329,23 +366,61 @@ function AuthenticatedApp({ userId, path }: { userId: string; path: string }): R
       </BallotsFrame>
     );
   }
-
   const gate = memberGate(user);
   if (gate) {
     return <BallotsFrame>{gate}</BallotsFrame>;
   }
-
   const name = user.name!;
   const role = user.role!;
-
   const [segment, param = ''] = path.split('/');
-
   for (const route of BALLOT_ROUTES) {
     if (route.segment !== segment) continue;
     if (route.requiredRole && role !== route.requiredRole) continue;
     if (route.requiresParam && !param) continue;
-    return route.render({ param, userId, role, name });
+    return route.render({
+      param,
+      userId,
+      role,
+      name,
+    });
   }
-
   return <Dashboard userId={userId} role={role} />;
 }
+
+const styles = stylex.create({
+  appShell: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    justifyContent: 'center',
+    paddingLeft: {
+      default: 'calc(var(--spacing) * 4)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 6)',
+    },
+    paddingRight: {
+      default: 'calc(var(--spacing) * 4)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 6)',
+    },
+    paddingTop: {
+      default: 'calc(var(--spacing) * 8)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 16)',
+    },
+    paddingBottom: {
+      default: 'calc(var(--spacing) * 8)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 16)',
+    },
+  },
+  appContent: {
+    width: '100%',
+    maxWidth: 'var(--container-sm)',
+    borderRadius: 'var(--radius-2xl)',
+    backgroundColor: colors.surface,
+    padding: {
+      default: 'calc(var(--spacing) * 5)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 8)',
+    },
+    '--style-shadow':
+      '0 10px 15px -3px var(--style-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--style-shadow-color, rgb(0 0 0 / 0.1))',
+    boxShadow:
+      'var(--style-inset-shadow), var(--style-inset-ring-shadow), var(--style-ring-offset-shadow), var(--style-ring-shadow), var(--style-shadow)',
+  },
+});

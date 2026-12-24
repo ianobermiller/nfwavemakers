@@ -1,3 +1,5 @@
+import * as stylex from '@stylexjs/stylex';
+import { colors } from '../../src/colors.stylex.ts';
 import { useState } from 'react';
 import { errorMessage } from '../data/pocketbase.ts';
 import { saveLesson } from '../data/lessons.ts';
@@ -45,16 +47,14 @@ interface Props {
 
 export function AdminLessonForm({ lessonId }: Props): React.JSX.Element {
   const lesson = useLesson(lessonId).read();
-
   if (lessonId && lesson === null) {
     return (
       <LessonFormShell>
         <BackLink to="lessons" label="Lessons" />
-        <p className="text-sm text-red-600">Lesson not found.</p>
+        <p {...stylex.props(styles.missingLesson)}>Lesson not found.</p>
       </LessonFormShell>
     );
   }
-
   const initial = lessonId && lesson ? lessonToForm(lesson) : makeEmpty();
   return <AdminLessonFormEditor key={lessonId ?? 'new'} lessonId={lessonId} initial={initial} />;
 }
@@ -62,9 +62,7 @@ export function AdminLessonForm({ lessonId }: Props): React.JSX.Element {
 function LessonFormShell({ children }: { children: React.ReactNode }): React.JSX.Element {
   return (
     <SiteLayout current="lessons">
-      <div className="mx-auto w-full max-w-4xl flex-1 px-3 py-5 pb-12 sm:px-4 sm:py-6">
-        {children}
-      </div>
+      <div {...stylex.props(styles.formContainer)}>{children}</div>
     </SiteLayout>
   );
 }
@@ -79,11 +77,12 @@ function AdminLessonFormEditor({
   const [form, setForm] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-
   function update(field: keyof LessonForm, value: string): void {
-    setForm((current) => ({ ...current, [field]: value }));
+    setForm((current) => ({
+      ...current,
+      [field]: value,
+    }));
   }
-
   async function submit(): Promise<void> {
     const year = Number(form.year);
     const number = Number(form.number);
@@ -99,12 +98,15 @@ function AdminLessonFormEditor({
       setError('Date must be YYYY-MM-DD.');
       return;
     }
-
     setSaving(true);
     setError('');
     try {
       await saveLesson({
-        ...(lessonId ? { id: lessonId } : {}),
+        ...(lessonId
+          ? {
+              id: lessonId,
+            }
+          : {}),
         year,
         number,
         title: form.title,
@@ -117,24 +119,21 @@ function AdminLessonFormEditor({
       setSaving(false);
     }
   }
-
   return (
     <LessonFormShell>
       <BackLink to="lessons" label="Lessons" />
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="text-lg font-bold text-slate-800 dark:text-slate-100">
-          {lessonId ? 'Edit lesson' : 'New lesson'}
-        </h1>
+      <div {...stylex.props(styles.pageHeader)}>
+        <h1 {...stylex.props(styles.pageTitle)}>{lessonId ? 'Edit lesson' : 'New lesson'}</h1>
       </div>
 
       <form
-        className="flex max-w-3xl flex-col gap-4"
+        {...stylex.props(styles.form)}
         onSubmit={(event) => {
           event.preventDefault();
           void submit();
         }}
       >
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div {...stylex.props(styles.metadataGrid)}>
           <div>
             <label htmlFor="lesson-year">Season year</label>
             <Input
@@ -155,7 +154,7 @@ function AdminLessonFormEditor({
               value={form.number}
             />
           </div>
-          <div className="col-span-2">
+          <div {...stylex.props(styles.editorField)}>
             <label htmlFor="lesson-date">Date</label>
             <Input
               id="lesson-date"
@@ -181,33 +180,132 @@ function AdminLessonFormEditor({
         <div>
           <label htmlFor="lesson-body">Body (markdown)</label>
           <Textarea
-            className="min-h-80 font-mono text-xs leading-relaxed"
+            xstyle={styles.markdownEditor}
             id="lesson-body"
             onChange={(event) => update('body', event.target.value)}
             required
             spellCheck
             value={form.body}
           />
-          <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <p {...stylex.props(styles.markdownHint)}>
             Use <code>### Speech: …</code> and <code>### Debate: …</code> for section badges.
             Headings that include “homework” get the homework callout.
           </p>
         </div>
 
         {error && (
-          <p className="text-sm text-red-600" role="alert">
+          <p {...stylex.props(styles.missingLesson)} role="alert">
             {error}
           </p>
         )}
 
-        <button
-          className="cursor-pointer rounded-xl border-none bg-nf-blue px-4 py-3 font-semibold text-white transition-colors enabled:hover:bg-nf-blue-mid disabled:cursor-not-allowed disabled:opacity-50 dark:bg-nf-blue-d"
-          disabled={saving}
-          type="submit"
-        >
+        <button {...stylex.props(styles.saveButton)} disabled={saving} type="submit">
           {saving ? 'Saving…' : 'Save lesson'}
         </button>
       </form>
     </LessonFormShell>
   );
 }
+
+const styles = stylex.create({
+  missingLesson: {
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    color: 'var(--color-red-600)',
+  },
+  formContainer: {
+    marginLeft: 'auto',
+    marginRight: 'auto',
+    width: '100%',
+    maxWidth: 'var(--container-4xl)',
+    flex: '1',
+    paddingLeft: {
+      default: 'calc(var(--spacing) * 3)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 4)',
+    },
+    paddingRight: {
+      default: 'calc(var(--spacing) * 3)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 4)',
+    },
+    paddingTop: {
+      default: 'calc(var(--spacing) * 5)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 6)',
+    },
+    paddingBottom: {
+      default: 'calc(var(--spacing) * 12)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 6)',
+    },
+  },
+  pageHeader: {
+    marginBottom: 'calc(var(--spacing) * 4)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 'calc(var(--spacing) * 3)',
+  },
+  pageTitle: {
+    fontSize: 'var(--text-lg)',
+    lineHeight: 'var(--style-leading, var(--text-lg--line-height))',
+    fontWeight: 'var(--font-weight-bold)',
+    color: colors.text,
+  },
+  form: {
+    display: 'flex',
+    maxWidth: 'var(--container-3xl)',
+    flexDirection: 'column',
+    gap: 'calc(var(--spacing) * 4)',
+  },
+  metadataGrid: {
+    display: 'grid',
+    gridTemplateColumns: {
+      default: 'repeat(2, minmax(0, 1fr))',
+      '@media (width >= 40rem)': 'repeat(4, minmax(0, 1fr))',
+    },
+    gap: 'calc(var(--spacing) * 3)',
+  },
+  editorField: {
+    gridColumn: 'span 2 / span 2',
+  },
+  markdownEditor: {
+    minHeight: 'calc(var(--spacing) * 80)',
+    fontFamily: 'var(--font-mono)',
+    fontSize: 'var(--text-xs)',
+    lineHeight: 'var(--leading-relaxed)',
+    '--style-leading': 'var(--leading-relaxed)',
+  },
+  markdownHint: {
+    marginTop: 'calc(var(--spacing) * 1.5)',
+    fontSize: 'var(--text-xs)',
+    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
+    color: colors.textMuted,
+  },
+  saveButton: {
+    cursor: {
+      default: 'pointer',
+      ':disabled': 'not-allowed',
+    },
+    borderRadius: 'var(--radius-xl)',
+    borderStyle: 'none',
+    backgroundColor: {
+      default: colors.brand,
+      '@media (hover: hover)': {
+        default: null,
+        ':enabled:hover': 'var(--color-nf-blue-mid)',
+      },
+    },
+    paddingLeft: 'calc(var(--spacing) * 4)',
+    paddingRight: 'calc(var(--spacing) * 4)',
+    paddingTop: 'calc(var(--spacing) * 3)',
+    paddingBottom: 'calc(var(--spacing) * 3)',
+    fontWeight: 'var(--font-weight-semibold)',
+    color: 'var(--color-white)',
+    transitionProperty:
+      'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --style-gradient-from, --style-gradient-via, --style-gradient-to',
+    transitionTimingFunction: 'var(--style-ease, var(--default-transition-timing-function))',
+    transitionDuration: 'var(--style-duration, var(--default-transition-duration))',
+    opacity: {
+      default: null,
+      ':disabled': '50%',
+    },
+  },
+});

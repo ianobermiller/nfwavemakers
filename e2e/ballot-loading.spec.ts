@@ -131,7 +131,7 @@ test('locked editor loads archived team members and avatars without a directory 
     animations: 'disabled',
   });
   const firstSpeaker = page
-    .locator('div.rounded-xl')
+    .getByRole('group', { name: /evaluation$/ })
     .filter({ has: page.locator('#speaker-aff1') });
   await firstSpeaker
     .getByPlaceholder('Notes…')

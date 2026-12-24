@@ -1,12 +1,40 @@
+import * as stylex from '@stylexjs/stylex';
+import { colors } from '../../../src/colors.stylex.ts';
 import type { InputHTMLAttributes } from 'react';
 
-const DEFAULT_CLASSES =
-  'w-full scroll-mt-24 px-3 py-2.5 border-2 border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-base outline-none transition-colors focus:border-nf-accent font-[inherit] font-normal';
-
 interface Props extends InputHTMLAttributes<HTMLInputElement> {
-  className?: string;
+  xstyle?: stylex.StyleXStyles;
 }
 
-export function Input({ className, ...rest }: Props): React.JSX.Element {
-  return <input className={`${DEFAULT_CLASSES} ${className ?? ''}`} {...rest} />;
+export function Input({ xstyle, ...rest }: Props): React.JSX.Element {
+  return <input {...stylex.props(styles.input, xstyle ?? null)} {...rest} />;
 }
+
+const styles = stylex.create({
+  input: {
+    width: '100%',
+    scrollMarginTop: 'calc(var(--spacing) * 24)',
+    borderRadius: 'var(--radius-lg)',
+    borderStyle: 'solid',
+    borderWidth: '2px',
+    borderColor: {
+      default: colors.border,
+      ':focus': 'var(--color-nf-accent)',
+    },
+    backgroundColor: colors.surface,
+    paddingLeft: 'calc(var(--spacing) * 3)',
+    paddingRight: 'calc(var(--spacing) * 3)',
+    paddingTop: 'calc(var(--spacing) * 2.5)',
+    paddingBottom: 'calc(var(--spacing) * 2.5)',
+    fontFamily: 'inherit',
+    fontSize: 'var(--text-base)',
+    lineHeight: 'var(--style-leading, var(--text-base--line-height))',
+    fontWeight: 'var(--font-weight-normal)',
+    color: colors.textStrong,
+    transitionProperty:
+      'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --style-gradient-from, --style-gradient-via, --style-gradient-to',
+    transitionTimingFunction: 'var(--style-ease, var(--default-transition-timing-function))',
+    transitionDuration: 'var(--style-duration, var(--default-transition-duration))',
+    outlineStyle: 'none',
+  },
+});

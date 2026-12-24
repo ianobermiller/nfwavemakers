@@ -1,3 +1,5 @@
+import * as stylex from '@stylexjs/stylex';
+import { colors } from '../../src/colors.stylex.ts';
 import { useState } from 'react';
 import { z } from 'zod';
 import { PageLayout } from '@/site/PageLayout.tsx';
@@ -58,7 +60,7 @@ function ExistingSpeech({
   return (
     <PageLayout title="Speech Ballot" adminSection="speech">
       <BackLink to="speech" label="Speech" />
-      <Card padding="md" className="flex flex-col gap-4">
+      <Card padding="md" xstyle={styles.summaryCard}>
         <div>
           <Heading variant="page">{ballot.title || 'Speech Ballot'}</Heading>
           <Muted>
@@ -78,19 +80,16 @@ function ExistingSpeech({
               .join(' · ')}
           </Muted>
         )}
-        <dl className="flex flex-col gap-3">
+        <dl {...stylex.props(styles.details)}>
           {criteria.map(({ key, label }) => (
-            <div
-              key={key}
-              className="flex justify-between border-b border-slate-200 pb-2 dark:border-slate-700"
-            >
+            <div key={key} {...stylex.props(styles.detailRow)}>
               <dt>{label}</dt>
               <dd>{ballot[key] || '—'} / 5</dd>
             </div>
           ))}
         </dl>
         <Heading variant="card">Feedback</Heading>
-        <p className="whitespace-pre-wrap">{ballot.notes || 'No feedback yet.'}</p>
+        <p {...stylex.props(styles.missingBallot)}>{ballot.notes || 'No feedback yet.'}</p>
         {ballot.submitted_at && <StatusNote>Submitted speech ballots are final.</StatusNote>}
       </Card>
     </PageLayout>
@@ -140,12 +139,20 @@ function SpeechEditor({
   );
   const event = draft.event ? SPEECH_EVENTS[draft.event] : null;
   const criteria = draft.event ? speechCriteria(draft.event) : [];
-
   function update(patch: Partial<SpeechDraft>): void {
-    const next = { ...draft, ...patch };
+    const next = {
+      ...draft,
+      ...patch,
+    };
     setDraft(next);
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ id: local.id, draft: next }));
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({
+          id: local.id,
+          draft: next,
+        }),
+      );
       setStorageError(false);
     } catch {
       setStorageError(true);
@@ -163,7 +170,12 @@ function SpeechEditor({
     setError('');
     setMessage('');
     try {
-      await saveSpeechBallot({ id: local.id, judgeId: userId, draft, submit });
+      await saveSpeechBallot({
+        id: local.id,
+        judgeId: userId,
+        draft,
+        submit,
+      });
       try {
         localStorage.removeItem(storageKey);
       } catch {
@@ -181,20 +193,20 @@ function SpeechEditor({
   return (
     <PageLayout title="Judge a speech" adminSection="speech">
       <BackLink to="speech" label="Speech" />
-      <div className="mb-5">
+      <div {...stylex.props(styles.container)}>
         <Heading variant="page">Judge a speech</Heading>
         <Muted>Start with a blank ballot. No scheduled speech needed.</Muted>
       </div>
       <form
-        className="flex flex-col gap-5"
+        {...stylex.props(styles.form)}
         onSubmit={(e) => {
           e.preventDefault();
           void save(true);
         }}
       >
-        <fieldset disabled={busy} className="flex min-w-0 flex-col gap-5">
-          <Card padding="md" className="grid gap-4 sm:grid-cols-2">
-            <label className="flex flex-col gap-1 font-semibold">
+        <fieldset disabled={busy} {...stylex.props(styles.fields)}>
+          <Card padding="md" xstyle={styles.eventCard}>
+            <label {...stylex.props(styles.eventLabel)}>
               Speech event
               <Select
                 value={draft.event}
@@ -228,43 +240,59 @@ function SpeechEditor({
                 ))}
               </Select>
             </label>
-            <label className="flex flex-col gap-1 font-semibold">
+            <label {...stylex.props(styles.eventLabel)}>
               Speech date
               <Input
                 type="date"
                 value={draft.date}
-                onChange={(e) => update({ date: e.target.value })}
+                onChange={(e) =>
+                  update({
+                    date: e.target.value,
+                  })
+                }
               />
             </label>
-            {Array.from({ length: draft.event === 'duo' ? 2 : 1 }, (_, index) => (
-              <div key={index} className="flex flex-col gap-1">
-                <label htmlFor={`speech-student-${index}`} className="font-semibold">
-                  {draft.event === 'duo' ? `Student ${index + 1}` : 'Student'}
-                </label>
-                <UserPicker
-                  optionsLabel="Students"
-                  id={`speech-student-${index}`}
-                  value={draft.speakers[index] ?? ''}
-                  users={students.filter(
-                    (student) => !draft.speakers.some((id, i) => i !== index && id === student.id),
-                  )}
-                  onChange={(id) => {
-                    const speakers = [...draft.speakers];
-                    speakers[index] = id;
-                    update({ speakers });
-                  }}
-                />
-              </div>
-            ))}
-            <FieldLabel label="Speech title or drawn topic" optional className="sm:col-span-2">
+            {Array.from(
+              {
+                length: draft.event === 'duo' ? 2 : 1,
+              },
+              (_, index) => (
+                <div key={index} {...stylex.props(styles.studentField)}>
+                  <label htmlFor={`speech-student-${index}`} {...stylex.props(styles.studentLabel)}>
+                    {draft.event === 'duo' ? `Student ${index + 1}` : 'Student'}
+                  </label>
+                  <UserPicker
+                    optionsLabel="Students"
+                    id={`speech-student-${index}`}
+                    value={draft.speakers[index] ?? ''}
+                    users={students.filter(
+                      (student) =>
+                        !draft.speakers.some((id, i) => i !== index && id === student.id),
+                    )}
+                    onChange={(id) => {
+                      const speakers = [...draft.speakers];
+                      speakers[index] = id;
+                      update({
+                        speakers,
+                      });
+                    }}
+                  />
+                </div>
+              ),
+            )}
+            <FieldLabel label="Speech title or drawn topic" optional xstyle={styles.titleField}>
               <Input
                 maxLength={500}
                 value={draft.title}
-                onChange={(e) => update({ title: e.target.value })}
+                onChange={(e) =>
+                  update({
+                    title: e.target.value,
+                  })
+                }
               />
             </FieldLabel>
           </Card>
-          <Card padding="md" tone="inset" className="flex flex-col gap-3">
+          <Card padding="md" tone="inset" xstyle={styles.details}>
             <Heading variant="card">NCFCA judging guidance</Heading>
             <Muted>
               Give specific encouragement and one or two useful next steps. Evaluate what you heard
@@ -274,9 +302,9 @@ function SpeechEditor({
               Rank reflects your overall judgment, rather than a calculated score total. Leave it
               blank when giving individual practice feedback.
             </Muted>
-            <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            <div {...stylex.props(styles.rubricHeader)}>
               <a
-                className="text-nf-accent underline"
+                {...stylex.props(styles.judgeGuideLink)}
                 href="https://ncfca.org/judge/speech/judge-prep/"
                 target="_blank"
                 rel="noreferrer"
@@ -285,7 +313,7 @@ function SpeechEditor({
               </a>
               {draft.event && (
                 <a
-                  className="text-nf-accent underline"
+                  {...stylex.props(styles.judgeGuideLink)}
                   href={speechRubricUrl(draft.event)}
                   target="_blank"
                   rel="noreferrer"
@@ -296,7 +324,7 @@ function SpeechEditor({
             </div>
           </Card>
           {criteria.length > 0 && (
-            <section className="flex flex-col gap-3" aria-label="Speech rubric">
+            <section {...stylex.props(styles.details)} aria-label="Speech rubric">
               <div>
                 <Heading>Speech rubric</Heading>
                 <Muted>
@@ -307,24 +335,33 @@ function SpeechEditor({
               {criteria.map(({ key, label, guidance }) => (
                 <Card key={key} padding="md">
                   <fieldset>
-                    <legend className="font-semibold">{label}</legend>
-                    <Muted className="mb-3 mt-1">{guidance}</Muted>
-                    <div className="grid grid-cols-5 gap-1 sm:gap-2">
+                    <legend {...stylex.props(styles.studentLabel)}>{label}</legend>
+                    <Muted xstyle={styles.rubricDescription}>{guidance}</Muted>
+                    <div {...stylex.props(styles.ratingOptions)}>
                       {SPEECH_SCALE.map((level, index) => (
                         <label
                           key={level}
-                          className={`flex cursor-pointer flex-col items-center gap-1 rounded-lg border-2 px-1 py-2 text-center text-xs ${draft[key] === index + 1 ? 'border-nf-accent bg-slate-100 dark:bg-slate-700' : 'border-slate-200 dark:border-slate-700'}`}
+                          {...stylex.props(
+                            styles.ratingOption,
+                            draft[key] === index + 1
+                              ? styles.selectedRating
+                              : styles.unselectedRating,
+                          )}
                         >
                           <Input
-                            className="h-4 w-4! shrink-0 p-0 accent-nf-accent"
+                            xstyle={styles.radioInput}
                             type="radio"
                             name={key}
                             value={index + 1}
                             checked={draft[key] === index + 1}
-                            onChange={() => update({ [key]: index + 1 })}
+                            onChange={() =>
+                              update({
+                                [key]: index + 1,
+                              })
+                            }
                           />
-                          <span className="text-base font-bold">{index + 1}</span>
-                          <span className="text-[10px] sm:text-xs">{level}</span>
+                          <span {...stylex.props(styles.ratingValue)}>{index + 1}</span>
+                          <span {...stylex.props(styles.ratingDescription)}>{level}</span>
                         </label>
                       ))}
                     </div>
@@ -333,32 +370,40 @@ function SpeechEditor({
               ))}
             </section>
           )}
-          <Card padding="md" className="flex flex-col gap-4">
+          <Card padding="md" xstyle={styles.summaryCard}>
             <Heading variant="card">Time & feedback</Heading>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div {...stylex.props(styles.eventCard)}>
               <FieldLabel
                 label="Speech time"
                 optional
                 hint="Minutes:seconds, as announced."
-                className="text-slate-700 dark:text-slate-200"
+                xstyle={styles.timeField}
               >
                 <Input
                   placeholder="6:30"
                   inputMode="text"
                   maxLength={8}
                   value={draft.duration}
-                  onChange={(e) => update({ duration: e.target.value })}
+                  onChange={(e) =>
+                    update({
+                      duration: e.target.value,
+                    })
+                  }
                 />
               </FieldLabel>
               <FieldLabel
                 label="Rank"
                 optional
                 hint="among speeches you judged"
-                className="text-slate-700 dark:text-slate-200"
+                xstyle={styles.timeField}
               >
                 <Select
                   value={draft.rank}
-                  onChange={(e) => update({ rank: Number(e.target.value) })}
+                  onChange={(e) =>
+                    update({
+                      rank: Number(e.target.value),
+                    })
+                  }
                 >
                   <option value={0}>Individual practice — no rank</option>
                   {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
@@ -369,32 +414,44 @@ function SpeechEditor({
                 </Select>
               </FieldLabel>
             </div>
-            <label className="flex items-center gap-2 text-sm">
+            <label {...stylex.props(styles.timerIssueLabel)}>
               <Input
                 type="checkbox"
-                className="h-4 w-4! shrink-0 p-0"
+                xstyle={styles.timerIssueCheckbox}
                 checked={draft.timer_issue}
-                onChange={(e) => update({ timer_issue: e.target.checked })}
+                onChange={(e) =>
+                  update({
+                    timer_issue: e.target.checked,
+                  })
+                }
               />
               Timer issue (only if reported by the head judge)
             </label>
-            <label className="flex items-center gap-2 text-sm">
+            <label {...stylex.props(styles.timerIssueLabel)}>
               <Input
                 type="checkbox"
-                className="h-4 w-4! shrink-0 p-0"
+                xstyle={styles.timerIssueCheckbox}
                 checked={draft.script_used}
-                onChange={(e) => update({ script_used: e.target.checked })}
+                onChange={(e) =>
+                  update({
+                    script_used: e.target.checked,
+                  })
+                }
               />
               Script used
             </label>
-            <label className="flex flex-col gap-1 font-semibold">
+            <label {...stylex.props(styles.eventLabel)}>
               Feedback
               <Textarea
                 rows={4}
                 maxLength={10000}
                 placeholder="What worked well? What could the student try next time?"
                 value={draft.notes}
-                onChange={(e) => update({ notes: e.target.value })}
+                onChange={(e) =>
+                  update({
+                    notes: e.target.value,
+                  })
+                }
               />
             </label>
           </Card>
@@ -409,7 +466,7 @@ function SpeechEditor({
           )}
           {error && <FieldError>{error}</FieldError>}
           {message && <StatusNote>{message}</StatusNote>}
-          <div className="flex flex-wrap gap-3">
+          <div {...stylex.props(styles.actions)}>
             <Button variant="secondary" onClick={() => void save(false)}>
               Save draft
             </Button>
@@ -420,3 +477,160 @@ function SpeechEditor({
     </PageLayout>
   );
 }
+
+const styles = stylex.create({
+  summaryCard: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'calc(var(--spacing) * 4)',
+  },
+  details: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'calc(var(--spacing) * 3)',
+  },
+  detailRow: {
+    display: 'flex',
+    justifyContent: 'space-between',
+    borderBottomStyle: 'solid',
+    borderBottomWidth: '1px',
+    borderColor: colors.border,
+    paddingBottom: 'calc(var(--spacing) * 2)',
+  },
+  missingBallot: {
+    whiteSpace: 'pre-wrap',
+  },
+  container: {
+    marginBottom: 'calc(var(--spacing) * 5)',
+  },
+  form: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'calc(var(--spacing) * 5)',
+  },
+  fields: {
+    display: 'flex',
+    minWidth: 'calc(var(--spacing) * 0)',
+    flexDirection: 'column',
+    gap: 'calc(var(--spacing) * 5)',
+  },
+  eventCard: {
+    display: 'grid',
+    gap: 'calc(var(--spacing) * 4)',
+    gridTemplateColumns: {
+      default: null,
+      '@media (width >= 40rem)': 'repeat(2, minmax(0, 1fr))',
+    },
+  },
+  eventLabel: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'calc(var(--spacing) * 1)',
+    fontWeight: 'var(--font-weight-semibold)',
+  },
+  studentField: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'calc(var(--spacing) * 1)',
+  },
+  studentLabel: {
+    fontWeight: 'var(--font-weight-semibold)',
+  },
+  titleField: {
+    gridColumn: {
+      default: null,
+      '@media (width >= 40rem)': 'span 2 / span 2',
+    },
+  },
+  rubricHeader: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    columnGap: 'calc(var(--spacing) * 5)',
+    rowGap: 'calc(var(--spacing) * 2)',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+  },
+  judgeGuideLink: {
+    color: 'var(--color-nf-accent)',
+    textDecorationLine: 'underline',
+  },
+  rubricDescription: {
+    marginTop: 'calc(var(--spacing) * 1)',
+    marginBottom: 'calc(var(--spacing) * 3)',
+  },
+  ratingOptions: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+    gap: {
+      default: 'calc(var(--spacing) * 1)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 2)',
+    },
+  },
+  selectedRating: {
+    borderColor: 'var(--color-nf-accent)',
+    backgroundColor: colors.surfaceHover,
+  },
+  unselectedRating: {
+    borderColor: colors.border,
+  },
+  ratingOption: {
+    display: 'flex',
+    cursor: 'pointer',
+    flexDirection: 'column',
+    alignItems: 'center',
+    gap: 'calc(var(--spacing) * 1)',
+    borderRadius: 'var(--radius-lg)',
+    borderStyle: 'solid',
+    borderWidth: '2px',
+    paddingLeft: 'calc(var(--spacing) * 1)',
+    paddingRight: 'calc(var(--spacing) * 1)',
+    paddingTop: 'calc(var(--spacing) * 2)',
+    paddingBottom: 'calc(var(--spacing) * 2)',
+    textAlign: 'center',
+    fontSize: 'var(--text-xs)',
+    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
+  },
+  radioInput: {
+    height: 'calc(var(--spacing) * 4)',
+    width: 'calc(var(--spacing) * 4)',
+    flexShrink: 0,
+    padding: 'calc(var(--spacing) * 0)',
+    accentColor: 'var(--color-nf-accent)',
+  },
+  ratingValue: {
+    fontSize: 'var(--text-base)',
+    lineHeight: 'var(--style-leading, var(--text-base--line-height))',
+    fontWeight: 'var(--font-weight-bold)',
+  },
+  ratingDescription: {
+    fontSize: {
+      default: '10px',
+      '@media (width >= 40rem)': 'var(--text-xs)',
+    },
+    lineHeight: {
+      default: null,
+      '@media (width >= 40rem)': 'var(--style-leading, var(--text-xs--line-height))',
+    },
+  },
+  timeField: {
+    color: colors.textLabel,
+  },
+  timerIssueLabel: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 'calc(var(--spacing) * 2)',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+  },
+  timerIssueCheckbox: {
+    height: 'calc(var(--spacing) * 4)',
+    width: 'calc(var(--spacing) * 4)',
+    flexShrink: 0,
+    padding: 'calc(var(--spacing) * 0)',
+  },
+  actions: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 'calc(var(--spacing) * 3)',
+  },
+});

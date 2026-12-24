@@ -81,7 +81,9 @@ test('judges choose and change order without moving feedback between students', 
   // Complete the ballot before choosing order, so order is the only missing requirement.
   await page.getByText('Affirmative wins', { exact: true }).click();
   for (const [index, pos] of ['aff1', 'aff2', 'neg1', 'neg2'].entries()) {
-    const card = page.locator('div.rounded-xl').filter({ has: page.locator(`#speaker-${pos}`) });
+    const card = page
+      .getByRole('group', { name: /evaluation$/ })
+      .filter({ has: page.locator(`#speaker-${pos}`) });
     const labels = card
       .locator('label')
       .filter({ has: page.locator('input[type="radio"][value="4"]') });
@@ -91,7 +93,9 @@ test('judges choose and change order without moving feedback between students', 
       .last()
       .selectOption(String(index + 1));
   }
-  const aliceCard = page.locator('div.rounded-xl').filter({ has: page.locator('#speaker-aff1') });
+  const aliceCard = page
+    .getByRole('group', { name: /evaluation$/ })
+    .filter({ has: page.locator('#speaker-aff1') });
   await aliceCard.getByPlaceholder('Notes…').fill('Alice: clear evidence');
   await expect(page.getByRole('button', { name: 'Submit Debate Ballot' })).toBeDisabled();
   await expect(page.getByText('Choose who speaks first for each team to submit.')).toBeVisible();
@@ -99,7 +103,9 @@ test('judges choose and change order without moving feedback between students', 
   await aff.getByText('Dana Partner', { exact: true }).click();
   await expect(page.locator('#speaker-aff1')).toHaveValue('Dana Partner');
   await expect(page.locator('#speaker-aff2')).toHaveValue('Alice Student');
-  const movedAlice = page.locator('div.rounded-xl').filter({ has: page.locator('#speaker-aff2') });
+  const movedAlice = page
+    .getByRole('group', { name: /evaluation$/ })
+    .filter({ has: page.locator('#speaker-aff2') });
   await expect(movedAlice.getByPlaceholder('Notes…')).toHaveValue('Alice: clear evidence');
   await expect(movedAlice.getByRole('combobox').last()).toHaveValue('1');
   await expect(page.getByRole('button', { name: 'Submit Debate Ballot' })).toBeDisabled();
@@ -164,7 +170,9 @@ test('Lincoln-Douglas needs no speaking-order choices', async ({ page }, testInf
   await expect(page.getByText('Who speaks first?', { exact: true })).toHaveCount(0);
   await page.getByText('Affirmative wins', { exact: true }).click();
   for (const [index, pos] of ['aff1', 'neg1'].entries()) {
-    const card = page.locator('div.rounded-xl').filter({ has: page.locator(`#speaker-${pos}`) });
+    const card = page
+      .getByRole('group', { name: /evaluation$/ })
+      .filter({ has: page.locator(`#speaker-${pos}`) });
     for (const label of await card
       .locator('label')
       .filter({ has: page.locator('input[type="radio"][value="4"]') })

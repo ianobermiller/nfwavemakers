@@ -1,3 +1,5 @@
+import * as stylex from '@stylexjs/stylex';
+import { colors } from './colors.stylex.ts';
 import { TableSkeleton, type SkeletonTableLayout } from './TableSkeleton.tsx';
 import { DelayedLoader } from './DelayedLoader.tsx';
 
@@ -16,25 +18,70 @@ export function ContentSkeleton({
         role="status"
         aria-label={label}
         aria-busy="true"
-        className="my-3 space-y-3 animate-pulse motion-reduce:animate-none"
+        {...stylex.props(styles.loadingRegion)}
+        data-stack="content"
       >
-        <span className="sr-only">{label}</span>
-        <div aria-hidden="true" className="space-y-3">
+        <span {...stylex.props(styles.screenReaderOnly)}>{label}</span>
+        <div aria-hidden="true" data-stack="content">
           {table ? (
             <TableSkeleton layout={table} rows={rows} />
           ) : (
-            Array.from({ length: rows }, (_, index) => (
-              <div
-                key={index}
-                className="rounded-xl border border-slate-200 p-4 dark:border-slate-700"
-              >
-                <div className="h-4 w-2/5 rounded bg-slate-200 dark:bg-slate-700" />
-                <div className="mt-3 h-3 w-3/5 rounded bg-slate-200 dark:bg-slate-700" />
-              </div>
-            ))
+            Array.from(
+              {
+                length: rows,
+              },
+              (_, index) => (
+                <div key={index} {...stylex.props(styles.placeholderCard)}>
+                  <div {...stylex.props(styles.titlePlaceholder)} />
+                  <div {...stylex.props(styles.bodyPlaceholder)} />
+                </div>
+              ),
+            )
           )}
         </div>
       </div>
     </DelayedLoader>
   );
 }
+
+const styles = stylex.create({
+  loadingRegion: {
+    marginTop: 'calc(var(--spacing) * 3)',
+    marginBottom: 'calc(var(--spacing) * 3)',
+    animation: {
+      default: 'var(--animate-pulse)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  screenReaderOnly: {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    padding: '0',
+    margin: '-1px',
+    overflow: 'hidden',
+    clipPath: 'inset(50%)',
+    whiteSpace: 'nowrap',
+    borderWidth: '0',
+  },
+  placeholderCard: {
+    borderRadius: 'var(--radius-xl)',
+    borderStyle: 'solid',
+    borderWidth: '1px',
+    borderColor: colors.border,
+    padding: 'calc(var(--spacing) * 4)',
+  },
+  titlePlaceholder: {
+    height: 'calc(var(--spacing) * 4)',
+    width: 'calc(2 / 5 * 100%)',
+    borderRadius: '0.25rem',
+    backgroundColor: colors.border,
+  },
+  bodyPlaceholder: {
+    marginTop: 'calc(var(--spacing) * 3)',
+    height: 'calc(var(--spacing) * 3)',
+    width: 'calc(3 / 5 * 100%)',
+    borderRadius: '0.25rem',
+    backgroundColor: colors.border,
+  },
+});

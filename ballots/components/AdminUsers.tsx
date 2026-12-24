@@ -1,10 +1,12 @@
+import * as stylex from '@stylexjs/stylex';
+import { colors } from '../../src/colors.stylex.ts';
 import { ListTable } from './ui/ListTable.tsx';
 import { useState } from 'react';
 import { MoreActionsButton } from './ui/MoreActionsButton.tsx';
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Popover from '@radix-ui/react-popover';
-import { dialogClass } from './ui/Card.tsx';
-import { headingClass } from './ui/Heading.tsx';
+import { dialogStyles } from './ui/Card.tsx';
+import { headingStyles } from './ui/Heading.tsx';
 import { mutedClass } from './ui/Muted.tsx';
 import {
   approveUser,
@@ -34,22 +36,49 @@ import { SearchInput } from './ui/SearchInput.tsx';
 import { Select } from './ui/Select.tsx';
 import { SegmentedControl } from './ui/SegmentedControl.tsx';
 
-const ROLE_OPTIONS: { value: Role; label: string }[] = [
-  { value: 'student', label: 'Student' },
-  { value: 'parent', label: 'Parent / Judge' },
-  { value: 'admin', label: 'Admin' },
+const ROLE_OPTIONS: {
+  value: Role;
+  label: string;
+}[] = [
+  {
+    value: 'student',
+    label: 'Student',
+  },
+  {
+    value: 'parent',
+    label: 'Parent / Judge',
+  },
+  {
+    value: 'admin',
+    label: 'Admin',
+  },
 ];
-
 type UserListView = Role | 'pending' | 'archived';
-
-const USER_LIST_VIEWS: { value: UserListView; label: string }[] = [
-  { value: 'pending', label: 'Pending' },
-  { value: 'student', label: 'Students' },
-  { value: 'parent', label: 'Parents' },
-  { value: 'admin', label: 'Admins' },
-  { value: 'archived', label: 'Archived' },
+const USER_LIST_VIEWS: {
+  value: UserListView;
+  label: string;
+}[] = [
+  {
+    value: 'pending',
+    label: 'Pending',
+  },
+  {
+    value: 'student',
+    label: 'Students',
+  },
+  {
+    value: 'parent',
+    label: 'Parents',
+  },
+  {
+    value: 'admin',
+    label: 'Admins',
+  },
+  {
+    value: 'archived',
+    label: 'Archived',
+  },
 ];
-
 const EMPTY_COPY: Record<UserListView, string> = {
   pending: 'No pending sign-ups.',
   student: 'No students yet.',
@@ -57,7 +86,6 @@ const EMPTY_COPY: Record<UserListView, string> = {
   admin: 'No admins yet.',
   archived: 'No archived users.',
 };
-
 function isPendingUser(user: User): boolean {
   return !user.archived && !user.approved;
 }
@@ -82,7 +110,6 @@ export function AdminUsers(): React.JSX.Element {
   const [editUserId, setEditUserId] = useState<string | null>(null);
   // Active and archived load together so tab switches filter without a refetch.
   const allUsers = allUsersLive.read();
-
   const visibleUsers = allUsers.filter((u) => {
     if (view === 'archived') return u.archived;
     if (view === 'pending') return isPendingUser(u);
@@ -100,7 +127,6 @@ export function AdminUsers(): React.JSX.Element {
         ? 'Category / Status'
         : 'Category'
       : 'Status';
-
   async function toggleArchived(userId: string, archived: boolean): Promise<void> {
     setPendingId(userId);
     setError('');
@@ -112,7 +138,6 @@ export function AdminUsers(): React.JSX.Element {
       setPendingId(null);
     }
   }
-
   async function approve(user: User): Promise<void> {
     if (!user.name?.trim() || !user.role) return;
     setPendingId(user.id);
@@ -126,52 +151,60 @@ export function AdminUsers(): React.JSX.Element {
       setPendingId(null);
     }
   }
-
   return (
     <PageLayout adminSection="admin-users" title="Manage Users">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <h1 className="text-lg font-bold text-slate-800 dark:text-slate-100">Manage Users</h1>
+      <div {...stylex.props(styles.pageHeader)}>
+        <h1 {...stylex.props(styles.pageTitle)}>Manage Users</h1>
         <button
-          className="inline-flex h-11 w-full items-center justify-center px-3 text-sm font-semibold rounded-lg bg-nf-blue dark:bg-nf-blue-d text-white enabled:hover:bg-nf-blue-mid disabled:opacity-50 sm:h-9 sm:w-auto sm:shrink-0"
+          {...stylex.props(styles.createButton)}
           onClick={() => setCreateOpen(true)}
           type="button"
         >
           Create accounts
         </button>
       </div>
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div {...stylex.props(styles.controls)}>
         <SegmentedControl
           label="User list"
           options={USER_LIST_VIEWS}
           value={view}
           onChange={setView}
         />
-        <div className="min-w-0 w-full flex-1 sm:min-w-48">
+        <div {...stylex.props(styles.searchControls)}>
           <SearchInput
             aria-label="Search users"
-            className="h-12"
+            xstyle={styles.searchInput}
             onValueChange={setQuery}
             placeholder="Search name or email"
             value={query}
           />
         </div>
       </div>
-      {error && <p className="text-sm text-red-600 mb-3">{error}</p>}
+      {error && <p {...stylex.props(styles.errorMessage)}>{error}</p>}
       {listedUsers.length === 0 && (
-        <p className="text-center py-12 text-slate-400 dark:text-slate-500 text-sm">
+        <p {...stylex.props(styles.emptyMessage)}>
           {searching ? `No matches for "${query.trim()}".` : EMPTY_COPY[view]}
         </p>
       )}
       <ListTable
         label="Users"
         columns={[
-          { label: 'Name / Email' },
-          ...(showUserDetails ? [{ label: userDetailsHeading }] : []),
-          { label: 'Created' },
+          {
+            label: 'Name / Email',
+          },
+          ...(showUserDetails
+            ? [
+                {
+                  label: userDetailsHeading,
+                },
+              ]
+            : []),
+          {
+            label: 'Created',
+          },
           {
             label: 'Actions',
-            className:
-              view === 'pending' ? 'w-28 sm:w-40 max-sm:text-[0px]' : 'w-10 max-sm:text-[0px]',
+            xstyle: view === 'pending' ? styles.pendingTable : styles.usersTable,
           },
         ]}
       >
@@ -186,18 +219,13 @@ export function AdminUsers(): React.JSX.Element {
               ? 'Choose a role before approving'
               : undefined;
           return (
-            <tr key={u.id} className={u.archived ? 'opacity-70' : ''}>
-              <td className="w-full max-w-0 sm:w-auto">
-                <div className="flex items-start gap-3">
-                  <div className="min-w-0">
-                    <div className="flex min-w-0 flex-col gap-0.5">
-                      <span className="break-words text-sm font-semibold text-slate-800 dark:text-slate-100">
-                        {u.name?.trim() || 'Unnamed'}
-                      </span>
-                      <span
-                        className="block truncate text-xs text-slate-500 dark:text-slate-400"
-                        title={u.email}
-                      >
+            <tr key={u.id} {...stylex.props(u.archived ? styles.archivedRow : null)}>
+              <td {...stylex.props(styles.identityCell)}>
+                <div {...stylex.props(styles.identity)}>
+                  <div {...stylex.props(styles.userText)}>
+                    <div {...stylex.props(styles.nameRow)}>
+                      <span {...stylex.props(styles.userName)}>{u.name?.trim() || 'Unnamed'}</span>
+                      <span {...stylex.props(styles.email)} title={u.email}>
                         {u.email ?? 'no email'}
                       </span>
                     </div>
@@ -206,29 +234,21 @@ export function AdminUsers(): React.JSX.Element {
               </td>
               {showUserDetails && (
                 <td>
-                  <div className="flex flex-col items-start gap-1.5">
-                    {u.archived && (
-                      <span className="whitespace-nowrap px-2 py-0.5 text-xs font-medium rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200">
-                        archived
-                      </span>
-                    )}
+                  <div {...stylex.props(styles.userDetails)}>
+                    {u.archived && <span {...stylex.props(styles.archivedBadge)}>archived</span>}
                     {!u.emailVerified && !u.archived && (
-                      <span className="whitespace-nowrap px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                        email unverified
-                      </span>
+                      <span {...stylex.props(styles.unverifiedBadge)}>email unverified</span>
                     )}
                     {showUserTypes && u.role && (
-                      <span className="whitespace-nowrap px-2 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300">
-                        {roleLabel(u.role)}
-                      </span>
+                      <span {...stylex.props(styles.unverifiedBadge)}>{roleLabel(u.role)}</span>
                     )}
                     {!pending && u.role === 'student' && (
-                      <div className="flex flex-col gap-1">
-                        <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
+                      <div {...stylex.props(styles.studentDetails)}>
+                        <span {...stylex.props(styles.studentCategory)}>
                           {STUDENT_CATEGORY_LABELS[u.category ?? 'speech']}
                         </span>
                         {u.approved && (u.category === 'tp' || u.partnerId) && (
-                          <span className="break-words text-xs text-slate-500 dark:text-slate-400">
+                          <span {...stylex.props(styles.partnerName)}>
                             {partnerLabel(u, allUsers)}
                           </span>
                         )}
@@ -237,7 +257,7 @@ export function AdminUsers(): React.JSX.Element {
                   </div>
                 </td>
               )}
-              <td className="text-xs text-slate-500 dark:text-slate-400">
+              <td {...stylex.props(styles.actionsCell)}>
                 {u.created ? (
                   <time
                     dateTime={new Date(u.created).toISOString()}
@@ -254,10 +274,10 @@ export function AdminUsers(): React.JSX.Element {
                 )}
               </td>
               <td>
-                <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center">
+                <div {...stylex.props(styles.rowActions)}>
                   {!isMe && pending && (
                     <button
-                      className="inline-flex h-11 shrink-0 whitespace-nowrap items-center justify-center px-3 text-sm font-semibold rounded-lg bg-nf-blue dark:bg-nf-blue-d text-white enabled:hover:bg-nf-blue-mid disabled:opacity-50 disabled:cursor-not-allowed sm:h-9"
+                      {...stylex.props(styles.approveButton)}
                       disabled={busy || !canApprove}
                       onClick={() => void approve(u)}
                       title={approveHint}
@@ -318,8 +338,12 @@ function CreateAccountsDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [results, setResults] = useState<CreateAccountResult[] | null>(null);
-  const [csvIssues, setCsvIssues] = useState<{ line: number; reason: string }[]>([]);
-
+  const [csvIssues, setCsvIssues] = useState<
+    {
+      line: number;
+      reason: string;
+    }[]
+  >([]);
   function resetForm(): void {
     setName('');
     setEmail('');
@@ -332,7 +356,6 @@ function CreateAccountsDialog({
     setBusy(false);
     setMode('single');
   }
-
   async function onFile(file: File | undefined): Promise<void> {
     if (!file) return;
     setCsvFileName(file.name);
@@ -341,7 +364,6 @@ function CreateAccountsDialog({
     setCsvIssues([]);
     setError('');
   }
-
   async function submit(): Promise<void> {
     setBusy(true);
     setError('');
@@ -349,7 +371,13 @@ function CreateAccountsDialog({
     setCsvIssues([]);
     try {
       if (mode === 'single') {
-        const created = await createAccounts([{ name, email, role }]);
+        const created = await createAccounts([
+          {
+            name,
+            email,
+            role,
+          },
+        ]);
         setResults(created);
         if (created[0]?.status === 'created' || created[0]?.status === 'linked') {
           setName('');
@@ -381,14 +409,17 @@ function CreateAccountsDialog({
       setBusy(false);
     }
   }
-
   const parsedPreview =
-    mode === 'csv' && csvText ? parseAccountCsv(csvText, role) : { rows: [], issues: [] };
+    mode === 'csv' && csvText
+      ? parseAccountCsv(csvText, role)
+      : {
+          rows: [],
+          issues: [],
+        };
   const canSubmit =
     mode === 'single'
       ? name.trim().length > 0 && email.trim().length > 0
       : parsedPreview.rows.length > 0;
-
   return (
     <Dialog.Root
       open={open}
@@ -398,20 +429,22 @@ function CreateAccountsDialog({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
+        <Dialog.Overlay {...stylex.props(styles.dialogOverlay)} />
         <Dialog.Content
-          className={dialogClass('max-h-[min(40rem,calc(100vh-2rem))] overflow-y-auto')}
-          style={{ maxHeight: 'min(40rem, calc(100dvh - 2rem))' }}
+          {...stylex.props(dialogStyles(styles.createDialog))}
+          style={{
+            maxHeight: 'min(40rem, calc(100dvh - 2rem))',
+          }}
         >
           <div>
-            <Dialog.Title className={headingClass('card')}>Create accounts</Dialog.Title>
-            <Dialog.Description className={mutedClass('sm', 'mt-1')}>
+            <Dialog.Title {...stylex.props(headingStyles('card'))}>Create accounts</Dialog.Title>
+            <Dialog.Description {...stylex.props(mutedClass('sm', styles.dialogDescription))}>
               People can sign in later with an email code. Nothing is emailed when you create an
               account.
             </Dialog.Description>
           </div>
 
-          <div className="flex gap-2" role="tablist" aria-label="Create mode">
+          <div {...stylex.props(styles.modeTabs)} role="tablist" aria-label="Create mode">
             {(
               [
                 ['single', 'One person'],
@@ -423,11 +456,10 @@ function CreateAccountsDialog({
                 type="button"
                 role="tab"
                 aria-selected={mode === value}
-                className={`px-3 py-1.5 text-sm font-semibold rounded-lg border-2 transition-colors ${
-                  mode === value
-                    ? 'border-nf-blue dark:border-nf-blue-d bg-nf-blue-light dark:bg-slate-700 text-slate-800 dark:text-slate-100'
-                    : 'border-slate-200 dark:border-slate-600 text-slate-600 dark:text-slate-300'
-                }`}
+                {...stylex.props(
+                  styles.modeTab,
+                  mode === value ? styles.activeMode : styles.inactiveMode,
+                )}
                 onClick={() => {
                   setMode(value);
                   setResults(null);
@@ -453,7 +485,7 @@ function CreateAccountsDialog({
               ))}
             </Select>
             {mode === 'csv' && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+              <p {...stylex.props(styles.csvRoleHint)}>
                 Default for rows without a role column. A CSV <code>role</code> column overrides
                 this per row.
               </p>
@@ -485,7 +517,7 @@ function CreateAccountsDialog({
               </div>
             </>
           ) : (
-            <div className="flex flex-col gap-3">
+            <div {...stylex.props(styles.accountFields)}>
               <div>
                 <label htmlFor="create-csv">CSV file</label>
                 <Input
@@ -494,7 +526,7 @@ function CreateAccountsDialog({
                   accept=".csv,text/csv"
                   onChange={(e) => void onFile(e.target.files?.[0])}
                 />
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5">
+                <p {...stylex.props(styles.csvRoleHint)}>
                   Columns: <code>name</code>, <code>email</code>, optional <code>role</code>.
                   {csvFileName ? ` Loaded ${csvFileName}.` : ''}
                 </p>
@@ -503,7 +535,7 @@ function CreateAccountsDialog({
                 <label htmlFor="create-csv-text">Or paste CSV</label>
                 <textarea
                   id="create-csv-text"
-                  className="w-full min-h-28 px-3 py-2.5 border-2 border-slate-200 dark:border-slate-700 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 text-sm outline-none transition-colors focus:border-nf-accent font-[inherit] font-mono"
+                  {...stylex.props(styles.csvInput)}
                   value={csvText}
                   onChange={(e) => {
                     setCsvText(e.target.value);
@@ -517,8 +549,8 @@ function CreateAccountsDialog({
                 />
               </div>
               {csvText.trim() && (
-                <div className="flex flex-col gap-2">
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                <div {...stylex.props(styles.csvSummary)}>
+                  <p {...stylex.props(styles.actionsCell)}>
                     {parsedPreview.rows.length} ready
                     {parsedPreview.issues.length > 0
                       ? `, ${parsedPreview.issues.length} row issue${parsedPreview.issues.length === 1 ? '' : 's'}`
@@ -526,12 +558,12 @@ function CreateAccountsDialog({
                   </p>
                   {(parsedPreview.rows.length > 0 || parsedPreview.issues.length > 0) &&
                     !results && (
-                      <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
-                        <ul className="max-h-40 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700 text-sm">
+                      <div {...stylex.props(styles.importPreview)}>
+                        <ul {...stylex.props(styles.previewList)} data-dividers="subtle">
                           {parsedPreview.rows.map((row) => (
                             <li
                               key={`preview-${row.line}-${row.email}`}
-                              className="px-3 py-2 text-slate-700 dark:text-slate-200"
+                              {...stylex.props(styles.previewRow)}
                             >
                               {row.name} ({row.email}) as {row.role}
                             </li>
@@ -539,7 +571,7 @@ function CreateAccountsDialog({
                           {parsedPreview.issues.map((issue) => (
                             <li
                               key={`preview-issue-${issue.line}-${issue.reason}`}
-                              className="px-3 py-2 text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30"
+                              {...stylex.props(styles.previewIssue)}
                             >
                               Line {issue.line}: {issue.reason}
                             </li>
@@ -552,15 +584,15 @@ function CreateAccountsDialog({
             </div>
           )}
 
-          {error && <p className="text-sm text-red-600">{error}</p>}
+          {error && <p {...stylex.props(styles.submitError)}>{error}</p>}
 
           {(csvIssues.length > 0 || (results && results.length > 0)) && (
-            <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
-              <ul className="max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700 text-sm">
+            <div {...stylex.props(styles.importPreview)}>
+              <ul {...stylex.props(styles.importResults)} data-dividers="subtle">
                 {csvIssues.map((issue) => (
                   <li
                     key={`issue-${issue.line}-${issue.reason}`}
-                    className="px-3 py-2 text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/30"
+                    {...stylex.props(styles.previewIssue)}
                   >
                     Line {issue.line}: {issue.reason}
                   </li>
@@ -568,13 +600,14 @@ function CreateAccountsDialog({
                 {(results ?? []).map((result) => (
                   <li
                     key={`${result.status}-${result.email}-${result.name}`}
-                    className={`px-3 py-2 ${
+                    {...stylex.props(
+                      styles.importResult,
                       result.status === 'created' || result.status === 'linked'
-                        ? 'text-aff dark:text-aff-d'
+                        ? styles.successResult
                         : result.status === 'skipped'
-                          ? 'text-amber-800 dark:text-amber-200'
-                          : 'text-red-700 dark:text-red-300'
-                    }`}
+                          ? styles.skippedResult
+                          : styles.failedResult,
+                    )}
                   >
                     {result.status === 'created' && (
                       <>
@@ -603,15 +636,12 @@ function CreateAccountsDialog({
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-1">
-            <Dialog.Close
-              className="px-3 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 enabled:hover:bg-slate-100 enabled:dark:hover:bg-slate-700"
-              type="button"
-            >
+          <div {...stylex.props(styles.dialogActions)}>
+            <Dialog.Close {...stylex.props(styles.closeButton)} type="button">
               Close
             </Dialog.Close>
             <button
-              className="px-3 py-2 text-sm font-semibold rounded-lg bg-nf-blue dark:bg-nf-blue-d text-white enabled:hover:bg-nf-blue-mid disabled:opacity-50 disabled:cursor-not-allowed"
+              {...stylex.props(styles.submitButton)}
               disabled={busy || !canSubmit}
               onClick={() => void submit()}
               type="button"
@@ -676,10 +706,15 @@ function EditUserForm({
   });
   const partnerAvatarURLs = Object.fromEntries(
     partnerChoices
-      .filter((choice): choice is typeof choice & { avatarUrl: string } => choice.avatarUrl != null)
+      .filter(
+        (
+          choice,
+        ): choice is typeof choice & {
+          avatarUrl: string;
+        } => choice.avatarUrl != null,
+      )
       .map((choice) => [choice.id, choice.avatarUrl]),
   );
-
   async function save(): Promise<void> {
     if (!role) return;
     setBusy(true);
@@ -695,7 +730,11 @@ function EditUserForm({
       await updateMember(user.id, {
         name,
         role,
-        ...(role === 'student' ? { category } : {}),
+        ...(role === 'student'
+          ? {
+              category,
+            }
+          : {}),
       });
       if (partnerChanged && !leavingStudent) {
         await setDebatePartner(user.id, nextPartnerId);
@@ -707,14 +746,15 @@ function EditUserForm({
       setBusy(false);
     }
   }
-
   return (
     <Dialog.Portal>
-      <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50" />
-      <Dialog.Content className={dialogClass(showPartner ? 'overflow-visible' : undefined)}>
+      <Dialog.Overlay {...stylex.props(styles.dialogOverlay)} />
+      <Dialog.Content
+        {...stylex.props(dialogStyles(showPartner ? styles.partnerDialog : undefined))}
+      >
         <div>
-          <Dialog.Title className={headingClass('card')}>Edit user</Dialog.Title>
-          <Dialog.Description className={mutedClass('sm', 'mt-1')}>
+          <Dialog.Title {...stylex.props(headingStyles('card'))}>Edit user</Dialog.Title>
+          <Dialog.Description {...stylex.props(mutedClass('sm', styles.dialogDescription))}>
             {user.email ?? 'This account'}
           </Dialog.Description>
         </div>
@@ -775,7 +815,7 @@ function EditUserForm({
         {showPartner && (
           <div>
             <label htmlFor="edit-user-partner">Debate partner</label>
-            <p className={mutedClass('sm', 'mb-2')}>
+            <p {...stylex.props(mutedClass('sm', styles.partnerHint))}>
               They become each other&apos;s regular partner. A debate can still use a different
               teammate.
             </p>
@@ -790,16 +830,13 @@ function EditUserForm({
             />
           </div>
         )}
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <div className="flex justify-end gap-2 pt-1">
-          <Dialog.Close
-            className="px-3 py-2 text-sm font-semibold rounded-lg text-slate-600 dark:text-slate-300 enabled:hover:bg-slate-100 enabled:dark:hover:bg-slate-700"
-            type="button"
-          >
+        {error && <p {...stylex.props(styles.submitError)}>{error}</p>}
+        <div {...stylex.props(styles.dialogActions)}>
+          <Dialog.Close {...stylex.props(styles.closeButton)} type="button">
             Cancel
           </Dialog.Close>
           <button
-            className="px-3 py-2 text-sm font-semibold rounded-lg bg-nf-blue dark:bg-nf-blue-d text-white enabled:hover:bg-nf-blue-mid disabled:opacity-50 disabled:cursor-not-allowed"
+            {...stylex.props(styles.submitButton)}
             disabled={busy || !canSave}
             onClick={() => void save()}
             type="button"
@@ -826,7 +863,6 @@ function UserRowMenu({
   onToggleArchived: () => void;
 }): React.JSX.Element {
   const [open, setOpen] = useState(false);
-
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
@@ -835,12 +871,12 @@ function UserRowMenu({
       <Popover.Portal>
         <Popover.Content
           align="end"
-          className="z-50 min-w-36 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg overflow-hidden"
+          {...stylex.props(styles.actionsMenu)}
           role="menu"
           sideOffset={4}
         >
           <button
-            className="w-full text-left px-3 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 enabled:hover:bg-slate-50 enabled:dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            {...stylex.props(styles.editButton)}
             disabled={busy}
             onClick={() => {
               setOpen(false);
@@ -852,7 +888,7 @@ function UserRowMenu({
             Edit
           </button>
           <button
-            className="w-full text-left px-3 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 enabled:hover:bg-slate-50 enabled:dark:hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed"
+            {...stylex.props(styles.editButton)}
             disabled={busy}
             onClick={() => {
               setOpen(false);
@@ -868,3 +904,503 @@ function UserRowMenu({
     </Popover.Root>
   );
 }
+
+const styles = stylex.create({
+  pageHeader: {
+    marginBottom: 'calc(var(--spacing) * 4)',
+    display: 'flex',
+    flexDirection: {
+      default: 'column',
+      '@media (width >= 40rem)': 'row',
+    },
+    gap: 'calc(var(--spacing) * 3)',
+    alignItems: {
+      default: null,
+      '@media (width >= 40rem)': 'flex-start',
+    },
+    justifyContent: {
+      default: null,
+      '@media (width >= 40rem)': 'space-between',
+    },
+  },
+  pageTitle: {
+    fontSize: 'var(--text-lg)',
+    lineHeight: 'var(--style-leading, var(--text-lg--line-height))',
+    fontWeight: 'var(--font-weight-bold)',
+    color: colors.text,
+  },
+  createButton: {
+    display: 'inline-flex',
+    height: {
+      default: 'calc(var(--spacing) * 11)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 9)',
+    },
+    width: {
+      default: '100%',
+      '@media (width >= 40rem)': 'auto',
+    },
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 'var(--radius-lg)',
+    backgroundColor: {
+      default: colors.brand,
+      '@media (hover: hover)': {
+        default: null,
+        ':enabled:hover': 'var(--color-nf-blue-mid)',
+      },
+    },
+    paddingLeft: 'calc(var(--spacing) * 3)',
+    paddingRight: 'calc(var(--spacing) * 3)',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    fontWeight: 'var(--font-weight-semibold)',
+    color: 'var(--color-white)',
+    opacity: {
+      default: null,
+      ':disabled': '50%',
+    },
+    flexShrink: {
+      default: null,
+      '@media (width >= 40rem)': 0,
+    },
+  },
+  controls: {
+    marginBottom: 'calc(var(--spacing) * 5)',
+    display: 'flex',
+    flexDirection: {
+      default: 'column',
+      '@media (width >= 40rem)': 'row',
+    },
+    gap: 'calc(var(--spacing) * 3)',
+    flexWrap: {
+      default: null,
+      '@media (width >= 40rem)': 'wrap',
+    },
+    alignItems: {
+      default: null,
+      '@media (width >= 40rem)': 'center',
+    },
+  },
+  searchControls: {
+    width: '100%',
+    minWidth: {
+      default: 'calc(var(--spacing) * 0)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 48)',
+    },
+    flex: '1',
+  },
+  searchInput: {
+    height: 'calc(var(--spacing) * 12)',
+  },
+  errorMessage: {
+    marginBottom: 'calc(var(--spacing) * 3)',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    color: 'var(--color-red-600)',
+  },
+  emptyMessage: {
+    paddingTop: 'calc(var(--spacing) * 12)',
+    paddingBottom: 'calc(var(--spacing) * 12)',
+    textAlign: 'center',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    color: colors.textPlaceholder,
+  },
+  pendingTable: {
+    width: {
+      default: 'calc(var(--spacing) * 28)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 40)',
+    },
+    fontSize: {
+      default: null,
+      '@media (width < 40rem)': '0px',
+    },
+  },
+  usersTable: {
+    width: 'calc(var(--spacing) * 10)',
+    fontSize: {
+      default: null,
+      '@media (width < 40rem)': '0px',
+    },
+  },
+  archivedRow: {
+    opacity: '70%',
+  },
+  identityCell: {
+    width: {
+      default: '100%',
+      '@media (width >= 40rem)': 'auto',
+    },
+    maxWidth: 'calc(var(--spacing) * 0)',
+  },
+  identity: {
+    display: 'flex',
+    alignItems: 'flex-start',
+    gap: 'calc(var(--spacing) * 3)',
+  },
+  userText: {
+    minWidth: 'calc(var(--spacing) * 0)',
+  },
+  nameRow: {
+    display: 'flex',
+    minWidth: 'calc(var(--spacing) * 0)',
+    flexDirection: 'column',
+    gap: 'calc(var(--spacing) * 0.5)',
+  },
+  userName: {
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    fontWeight: 'var(--font-weight-semibold)',
+    overflowWrap: 'break-word',
+    color: colors.text,
+  },
+  email: {
+    display: 'block',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    fontSize: 'var(--text-xs)',
+    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
+    color: colors.textMuted,
+  },
+  userDetails: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 'calc(var(--spacing) * 1.5)',
+  },
+  archivedBadge: {
+    borderRadius: 'calc(infinity * 1px)',
+    backgroundColor: colors.warningSurface,
+    paddingLeft: 'calc(var(--spacing) * 2)',
+    paddingRight: 'calc(var(--spacing) * 2)',
+    paddingTop: 'calc(var(--spacing) * 0.5)',
+    paddingBottom: 'calc(var(--spacing) * 0.5)',
+    fontSize: 'var(--text-xs)',
+    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
+    fontWeight: 'var(--font-weight-medium)',
+    whiteSpace: 'nowrap',
+    color: colors.warning,
+  },
+  unverifiedBadge: {
+    borderRadius: 'calc(infinity * 1px)',
+    backgroundColor: colors.surfaceHover,
+    paddingLeft: 'calc(var(--spacing) * 2)',
+    paddingRight: 'calc(var(--spacing) * 2)',
+    paddingTop: 'calc(var(--spacing) * 0.5)',
+    paddingBottom: 'calc(var(--spacing) * 0.5)',
+    fontSize: 'var(--text-xs)',
+    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
+    fontWeight: 'var(--font-weight-medium)',
+    whiteSpace: 'nowrap',
+    color: colors.textSecondary,
+  },
+  studentDetails: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'calc(var(--spacing) * 1)',
+  },
+  studentCategory: {
+    fontSize: 'var(--text-xs)',
+    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
+    fontWeight: 'var(--font-weight-semibold)',
+    color: colors.textLabel,
+  },
+  partnerName: {
+    fontSize: 'var(--text-xs)',
+    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
+    overflowWrap: 'break-word',
+    color: colors.textMuted,
+  },
+  actionsCell: {
+    fontSize: 'var(--text-xs)',
+    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
+    color: colors.textMuted,
+  },
+  rowActions: {
+    display: 'flex',
+    flexDirection: {
+      default: 'column',
+      '@media (width >= 40rem)': 'row',
+    },
+    alignItems: {
+      default: 'flex-end',
+      '@media (width >= 40rem)': 'center',
+    },
+    gap: 'calc(var(--spacing) * 1)',
+  },
+  approveButton: {
+    display: 'inline-flex',
+    height: {
+      default: 'calc(var(--spacing) * 11)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 9)',
+    },
+    flexShrink: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 'var(--radius-lg)',
+    backgroundColor: {
+      default: colors.brand,
+      '@media (hover: hover)': {
+        default: null,
+        ':enabled:hover': 'var(--color-nf-blue-mid)',
+      },
+    },
+    paddingLeft: 'calc(var(--spacing) * 3)',
+    paddingRight: 'calc(var(--spacing) * 3)',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    fontWeight: 'var(--font-weight-semibold)',
+    whiteSpace: 'nowrap',
+    color: 'var(--color-white)',
+    cursor: {
+      default: null,
+      ':disabled': 'not-allowed',
+    },
+    opacity: {
+      default: null,
+      ':disabled': '50%',
+    },
+  },
+  dialogOverlay: {
+    position: 'fixed',
+    inset: 'calc(var(--spacing) * 0)',
+    zIndex: 40,
+    backgroundColor: 'color-mix(in oklab, var(--color-black) 50%, transparent)',
+  },
+  createDialog: {
+    maxHeight: 'min(40rem, calc(100vh - 2rem))',
+    overflowY: 'auto',
+  },
+  dialogDescription: {
+    marginTop: 'calc(var(--spacing) * 1)',
+  },
+  modeTabs: {
+    display: 'flex',
+    gap: 'calc(var(--spacing) * 2)',
+  },
+  activeMode: {
+    borderColor: colors.brand,
+    backgroundColor: colors.surfaceSelected,
+    color: colors.text,
+  },
+  inactiveMode: {
+    borderColor: colors.borderHover,
+    color: colors.textSecondary,
+  },
+  modeTab: {
+    borderRadius: 'var(--radius-lg)',
+    borderStyle: 'solid',
+    borderWidth: '2px',
+    paddingLeft: 'calc(var(--spacing) * 3)',
+    paddingRight: 'calc(var(--spacing) * 3)',
+    paddingTop: 'calc(var(--spacing) * 1.5)',
+    paddingBottom: 'calc(var(--spacing) * 1.5)',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    fontWeight: 'var(--font-weight-semibold)',
+    transitionProperty:
+      'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --style-gradient-from, --style-gradient-via, --style-gradient-to',
+    transitionTimingFunction: 'var(--style-ease, var(--default-transition-timing-function))',
+    transitionDuration: 'var(--style-duration, var(--default-transition-duration))',
+  },
+  csvRoleHint: {
+    marginTop: 'calc(var(--spacing) * 1.5)',
+    fontSize: 'var(--text-xs)',
+    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
+    color: colors.textMuted,
+  },
+  accountFields: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'calc(var(--spacing) * 3)',
+  },
+  csvInput: {
+    minHeight: 'calc(var(--spacing) * 28)',
+    width: '100%',
+    borderRadius: 'var(--radius-lg)',
+    borderStyle: 'solid',
+    borderWidth: '2px',
+    borderColor: {
+      default: colors.border,
+      ':focus': 'var(--color-nf-accent)',
+    },
+    backgroundColor: colors.surface,
+    paddingLeft: 'calc(var(--spacing) * 3)',
+    paddingRight: 'calc(var(--spacing) * 3)',
+    paddingTop: 'calc(var(--spacing) * 2.5)',
+    paddingBottom: 'calc(var(--spacing) * 2.5)',
+    fontFamily: 'var(--font-mono)',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    color: colors.textStrong,
+    transitionProperty:
+      'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --style-gradient-from, --style-gradient-via, --style-gradient-to',
+    transitionTimingFunction: 'var(--style-ease, var(--default-transition-timing-function))',
+    transitionDuration: 'var(--style-duration, var(--default-transition-duration))',
+    outlineStyle: 'none',
+  },
+  csvSummary: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 'calc(var(--spacing) * 2)',
+  },
+  importPreview: {
+    overflow: 'hidden',
+    borderRadius: 'var(--radius-xl)',
+    borderStyle: 'solid',
+    borderWidth: '1px',
+    borderColor: colors.border,
+  },
+  previewList: {
+    maxHeight: 'calc(var(--spacing) * 40)',
+    overflowY: 'auto',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+  },
+  previewRow: {
+    paddingLeft: 'calc(var(--spacing) * 3)',
+    paddingRight: 'calc(var(--spacing) * 3)',
+    paddingTop: 'calc(var(--spacing) * 2)',
+    paddingBottom: 'calc(var(--spacing) * 2)',
+    color: colors.textLabel,
+  },
+  previewIssue: {
+    backgroundColor: colors.warningTint,
+    paddingLeft: 'calc(var(--spacing) * 3)',
+    paddingRight: 'calc(var(--spacing) * 3)',
+    paddingTop: 'calc(var(--spacing) * 2)',
+    paddingBottom: 'calc(var(--spacing) * 2)',
+    color: colors.warning,
+  },
+  submitError: {
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    color: 'var(--color-red-600)',
+  },
+  importResults: {
+    maxHeight: 'calc(var(--spacing) * 48)',
+    overflowY: 'auto',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+  },
+  successResult: {
+    color: colors.affirmative,
+  },
+  skippedResult: {
+    color: colors.warning,
+  },
+  failedResult: {
+    color: colors.errorStrong,
+  },
+  importResult: {
+    paddingLeft: 'calc(var(--spacing) * 3)',
+    paddingRight: 'calc(var(--spacing) * 3)',
+    paddingTop: 'calc(var(--spacing) * 2)',
+    paddingBottom: 'calc(var(--spacing) * 2)',
+  },
+  dialogActions: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    gap: 'calc(var(--spacing) * 2)',
+    paddingTop: 'calc(var(--spacing) * 1)',
+  },
+  closeButton: {
+    borderRadius: 'var(--radius-lg)',
+    paddingLeft: 'calc(var(--spacing) * 3)',
+    paddingRight: 'calc(var(--spacing) * 3)',
+    paddingTop: 'calc(var(--spacing) * 2)',
+    paddingBottom: 'calc(var(--spacing) * 2)',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    fontWeight: 'var(--font-weight-semibold)',
+    color: colors.textSecondary,
+    backgroundColor: {
+      default: null,
+      '@media (hover: hover)': {
+        default: null,
+        ':enabled:hover': colors.surfaceHover,
+      },
+    },
+  },
+  submitButton: {
+    borderRadius: 'var(--radius-lg)',
+    backgroundColor: {
+      default: colors.brand,
+      '@media (hover: hover)': {
+        default: null,
+        ':enabled:hover': 'var(--color-nf-blue-mid)',
+      },
+    },
+    paddingLeft: 'calc(var(--spacing) * 3)',
+    paddingRight: 'calc(var(--spacing) * 3)',
+    paddingTop: 'calc(var(--spacing) * 2)',
+    paddingBottom: 'calc(var(--spacing) * 2)',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    fontWeight: 'var(--font-weight-semibold)',
+    color: 'var(--color-white)',
+    cursor: {
+      default: null,
+      ':disabled': 'not-allowed',
+    },
+    opacity: {
+      default: null,
+      ':disabled': '50%',
+    },
+  },
+  partnerDialog: {
+    overflow: 'visible',
+  },
+  partnerHint: {
+    marginBottom: 'calc(var(--spacing) * 2)',
+  },
+  actionsMenu: {
+    zIndex: 50,
+    minWidth: 'calc(var(--spacing) * 36)',
+    overflow: 'hidden',
+    borderRadius: 'var(--radius-xl)',
+    borderStyle: 'solid',
+    borderWidth: '1px',
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    '--style-shadow':
+      '0 10px 15px -3px var(--style-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--style-shadow-color, rgb(0 0 0 / 0.1))',
+    boxShadow:
+      'var(--style-inset-shadow), var(--style-inset-ring-shadow), var(--style-ring-offset-shadow), var(--style-ring-shadow), var(--style-shadow)',
+  },
+  editButton: {
+    width: '100%',
+    paddingLeft: 'calc(var(--spacing) * 3)',
+    paddingRight: 'calc(var(--spacing) * 3)',
+    paddingTop: 'calc(var(--spacing) * 2.5)',
+    paddingBottom: 'calc(var(--spacing) * 2.5)',
+    textAlign: 'left',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    fontWeight: 'var(--font-weight-semibold)',
+    color: colors.textLabel,
+    backgroundColor: {
+      default: null,
+      '@media (hover: hover)': {
+        default: null,
+        ':enabled:hover': 'var(--color-slate-50)',
+      },
+      '@media (prefers-color-scheme: dark)': {
+        default: null,
+        '@media (hover: hover)': {
+          default: null,
+          ':enabled:hover': 'var(--color-slate-700)',
+        },
+      },
+    },
+    cursor: {
+      default: null,
+      ':disabled': 'not-allowed',
+    },
+    opacity: {
+      default: null,
+      ':disabled': '50%',
+    },
+  },
+});

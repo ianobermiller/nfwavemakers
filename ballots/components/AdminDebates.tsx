@@ -1,3 +1,5 @@
+import * as stylex from '@stylexjs/stylex';
+import { colors } from '../../src/colors.stylex.ts';
 import { PendingTableRow } from '@/TableSkeleton.tsx';
 import { ContentSkeleton } from '@/ContentSkeleton.tsx';
 import { DebateTable } from './ui/ListTable.tsx';
@@ -24,7 +26,10 @@ export function AdminDebates(): React.JSX.Element {
     createCursorList({
       load: listAdminDebates,
       key: (row) => row.id,
-      refresh: { pageSize: ADMIN_SUMMARY_REFRESH_PAGE_SIZE, hasAfter: hasAdminDebatesAfter },
+      refresh: {
+        pageSize: ADMIN_SUMMARY_REFRESH_PAGE_SIZE,
+        hasAfter: hasAdminDebatesAfter,
+      },
     }),
   );
   const query = useAdminBallotQuery(source.load, (collection, record, data) => {
@@ -49,27 +54,29 @@ export function AdminDebates(): React.JSX.Element {
     },
   );
   const debates = query.state.status === 'ready' ? query.state.data.items : [];
-
   async function handleDelete(id: string): Promise<void> {
     if (deleting) return;
     setDeleting(id);
     setDeleteError(undefined);
     try {
       const ballotIds = await listActiveBallotIdsForDebate(id);
-      await softDelete(id, { id, ballotIds, ballotCount: ballotIds.length });
+      await softDelete(id, {
+        id,
+        ballotIds,
+        ballotCount: ballotIds.length,
+      });
     } catch (error: unknown) {
       setDeleteError(errorMessage(error, 'Couldn’t delete debate.'));
     } finally {
       setDeleting(undefined);
     }
   }
-
   const pendingList = [...pendingDeletes.values()];
   return (
     <PageLayout adminSection="admin" title="Manage Debates">
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 className="text-lg font-bold text-slate-800 dark:text-slate-100">Manage Debates</h1>
-        <Button size="sm" className="h-11 sm:h-9" onClick={() => navigate('admin/new')}>
+      <div {...stylex.props(styles.pageHeader)}>
+        <h1 {...stylex.props(styles.pageTitle)}>Manage Debates</h1>
+        <Button size="sm" xstyle={styles.newDebateButton} onClick={() => navigate('admin/new')}>
           + New
         </Button>
       </div>
@@ -77,7 +84,7 @@ export function AdminDebates(): React.JSX.Element {
         <ContentSkeleton table="manage" label="Loading debates" />
       )}
       {query.state.status !== 'loading' && query.state.error && (
-        <div role="alert" className="my-3 text-sm text-red-600 dark:text-red-400">
+        <div role="alert" {...stylex.props(styles.errorPanel)}>
           <p>{query.state.error}</p>
           <Button variant="text" onClick={query.retry}>
             Try again
@@ -85,23 +92,19 @@ export function AdminDebates(): React.JSX.Element {
         </div>
       )}
       {deleteError && (
-        <p role="alert" className="my-3 text-sm text-red-600 dark:text-red-400">
+        <p role="alert" {...stylex.props(styles.errorPanel)}>
           {deleteError}
         </p>
       )}
       {deleting && (
-        <p role="status" className="my-3 text-sm text-slate-500 dark:text-slate-400">
+        <p role="status" {...stylex.props(styles.deletingMessage)}>
           Deleting debate…
         </p>
       )}
       {query.state.status === 'ready' &&
         debates.length === 0 &&
         !query.state.data.hasMore &&
-        pendingList.length === 0 && (
-          <p className="text-center py-12 text-slate-400 dark:text-slate-500 text-sm">
-            No debates yet.
-          </p>
-        )}
+        pendingList.length === 0 && <p {...stylex.props(styles.emptyMessage)}>No debates yet.</p>}
       <DebateTable>
         {pendingList.map((pd) => (
           <UndoDebateRow key={pd.id} payload={pd} onUndo={() => undo(pd.id)} />
@@ -119,7 +122,7 @@ export function AdminDebates(): React.JSX.Element {
         {query.isLoadingMore && <PendingTableRow layout="manage" />}
       </DebateTable>
       {query.state.status === 'ready' && query.state.data.hasMore && (
-        <div className="py-3">
+        <div {...stylex.props(styles.loadMoreActions)}>
           {!query.isLoadingMore && (
             <Button variant="link" onClick={query.loadMore}>
               Load more
@@ -130,3 +133,51 @@ export function AdminDebates(): React.JSX.Element {
     </PageLayout>
   );
 }
+
+const styles = stylex.create({
+  pageHeader: {
+    marginBottom: 'calc(var(--spacing) * 4)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 'calc(var(--spacing) * 3)',
+  },
+  pageTitle: {
+    fontSize: 'var(--text-lg)',
+    lineHeight: 'var(--style-leading, var(--text-lg--line-height))',
+    fontWeight: 'var(--font-weight-bold)',
+    color: colors.text,
+  },
+  newDebateButton: {
+    height: {
+      default: 'calc(var(--spacing) * 11)',
+      '@media (width >= 40rem)': 'calc(var(--spacing) * 9)',
+    },
+  },
+  errorPanel: {
+    marginTop: 'calc(var(--spacing) * 3)',
+    marginBottom: 'calc(var(--spacing) * 3)',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    color: colors.error,
+  },
+  deletingMessage: {
+    marginTop: 'calc(var(--spacing) * 3)',
+    marginBottom: 'calc(var(--spacing) * 3)',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    color: colors.textMuted,
+  },
+  emptyMessage: {
+    paddingTop: 'calc(var(--spacing) * 12)',
+    paddingBottom: 'calc(var(--spacing) * 12)',
+    textAlign: 'center',
+    fontSize: 'var(--text-sm)',
+    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
+    color: colors.textPlaceholder,
+  },
+  loadMoreActions: {
+    paddingTop: 'calc(var(--spacing) * 3)',
+    paddingBottom: 'calc(var(--spacing) * 3)',
+  },
+});
