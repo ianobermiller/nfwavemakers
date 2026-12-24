@@ -1,4 +1,4 @@
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import type { SpeakerScores } from '../types.ts';
 import { ScoringRows } from './ScoringRows.tsx';
 import { SpeakerPointsTotal } from './SpeakerPointsTotal.tsx';

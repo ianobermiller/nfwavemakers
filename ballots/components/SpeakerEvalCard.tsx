@@ -1,4 +1,4 @@
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import { SCORE_CATEGORIES, type Position, type SpeakerFormState } from '../types.ts';
 import { scoringTotal } from '../utils/format.ts';
 import { AutoTextarea } from './AutoTextarea.tsx';

@@ -13,7 +13,7 @@
     "knip": "knip",
     "check": "run-p --print-label types lint knip",
     "check:push": "run-p --print-label types lint knip test:e2e",
-    "test:unit": "node --experimental-strip-types --test ballots/lib/**/*.test.ts ballots/services/**/*.test.ts ballots/utils/**/*.test.ts src/site/**/*.test.ts scripts/worktree-merge.test.mjs scripts/e2e-cache.test.mjs scripts/e2e-fixtures.test.mjs scripts/worktree-new.test.mjs",
+    "test:unit": "node --experimental-strip-types --test ballots/lib/**/*.test.ts ballots/services/**/*.test.ts ballots/utils/**/*.test.ts src/site/**/*.test.ts src/lib/**/*.test.ts scripts/worktree-merge.test.mjs scripts/e2e-cache.test.mjs scripts/e2e-fixtures.test.mjs scripts/worktree-new.test.mjs",
     "test:e2e": "playwright test",
     "seed:test": "node --env-file-if-exists=.env --env-file-if-exists=.env.local ballots/scripts/seed-test-accounts.mjs",
     "seed:lessons": "node --env-file-if-exists=.env --env-file-if-exists=.env.local ballots/scripts/seed-lessons.mjs",
@@ -29,12 +29,13 @@
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.17",
     "@radix-ui/react-popover": "^1.1.17",
-    "cnfast": "^0.0.8",
+    "clsx": "^2.1.1",
     "fast-fuzzy": "^1.12.0",
     "marked": "^18.1.3",
     "pocketbase": "^0.28.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "tailwind-merge": "^3.7.3",
     "zod": "^4.4.3"
   },
   "devDependencies": {

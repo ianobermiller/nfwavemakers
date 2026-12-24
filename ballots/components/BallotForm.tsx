@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import { useBallotDraft, useBallotDraftLoader } from '../hooks/useBallotDraft.ts';
 import {
   DEBATE_EVENT_LABELS,

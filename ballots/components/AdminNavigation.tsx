@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react';
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import { useAppUser } from '../hooks/auth.tsx';
 import { navigate } from '@/hooks/useHashRoute.ts';
 

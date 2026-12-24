@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useRef, useState } from 'react';
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import { mutedClass } from './ui/Muted.tsx';
 import { SPEAKER_GUIDE_ROWS } from '../types.ts';
 

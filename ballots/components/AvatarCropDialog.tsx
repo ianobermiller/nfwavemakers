@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import { cropImageToWebP, loadImageFromFile } from '../utils/imageUtils.ts';
 import { cardSurface } from './ui/Card.tsx';
 

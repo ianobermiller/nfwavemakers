@@ -1,6 +1,6 @@
 import { ContentSkeleton } from '@/ContentSkeleton.tsx';
 import { Fragment, Suspense, useCallback, useState } from 'react';
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import * as Popover from '@radix-ui/react-popover';
 import { listAdminBallots, restoreBallot, softDeleteBallot } from '../data/api.ts';
 import type { Ballot } from '../data/model.ts';

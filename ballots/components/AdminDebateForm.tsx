@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import { saveDebate } from '../data/api.ts';
 import type { Debate } from '../data/model.ts';
 import { useDebate, useUsers } from '../hooks/data.ts';

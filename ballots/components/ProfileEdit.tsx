@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import { STUDENT_CATEGORY_LABELS, type Role, type StudentCategory } from '../types.ts';
 import { updateAvatar, updateProfile } from '../data/api.ts';
 import { errorMessage } from '../data/pocketbase.ts';

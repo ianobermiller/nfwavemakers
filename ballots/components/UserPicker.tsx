@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import { compareByLastName } from '../utils/format.ts';
 import { Input } from './ui/Input.tsx';
 import { Avatar } from './Avatar.tsx';

@@ -1,4 +1,4 @@
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
 
 type ButtonVariant = 'primary' | 'secondary' | 'neutral' | 'ghost' | 'danger' | 'link' | 'text';

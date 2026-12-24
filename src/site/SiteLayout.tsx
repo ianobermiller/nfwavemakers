@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import { signOut } from '../../ballots/data/auth.ts';
 import { useAppUser, useAuthState } from '../../ballots/hooks/auth.tsx';
 import { navigate } from '../hooks/useHashRoute.ts';
 import { Avatar } from '../../ballots/components/Avatar.tsx';
 import { cardSurface } from '../../ballots/components/ui/Card.tsx';
 import { Heading } from '../../ballots/components/ui/Heading.tsx';
-import { PasskeyPrompt } from '../../ballots/components/PasskeyPrompt.tsx';
+import { PasskeyOffer } from '../../ballots/components/PasskeyOffer.tsx';
 import { NoClubNotice } from './NoClubNotice.tsx';
 
 type NavPage = 'home' | 'about' | 'schedule' | 'lessons' | 'ballots' | 'join';
@@ -122,7 +122,7 @@ export function SiteLayout({ children, current }: Props): React.JSX.Element {
       <NoClubNotice />
 
       <main className="flex-1">{children}</main>
-      <PasskeyPrompt />
+      <PasskeyOffer />
 
       <footer className="bg-[#080f1a] px-5 py-6 text-center text-sm leading-relaxed text-slate-500">
         <p>North Florida Wavemakers — NCFCA Speech &amp; Debate — St. Johns County, FL</p>

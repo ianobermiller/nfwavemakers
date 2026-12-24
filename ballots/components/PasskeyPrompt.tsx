@@ -8,33 +8,7 @@ import {
 } from '../data/passkeys.ts';
 import { errorMessage } from '../data/pocketbase.ts';
 import { useAppUser } from '../hooks/auth.tsx';
-
-const OFFER_KEY = 'ballots_offer_passkey';
-
-/** Mark the next signed-in visit to offer saving a passkey. */
-export function schedulePasskeyOffer(): void {
-  try {
-    sessionStorage.setItem(OFFER_KEY, '1');
-  } catch {
-    // Private mode or blocked storage — skip the offer.
-  }
-}
-
-function clearPasskeyOffer(): void {
-  try {
-    sessionStorage.removeItem(OFFER_KEY);
-  } catch {
-    // Ignore storage errors.
-  }
-}
-
-function offerIsPending(): boolean {
-  try {
-    return sessionStorage.getItem(OFFER_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
+import { clearPasskeyOffer, offerIsPending } from '../lib/passkeyOffer.ts';
 
 /**
  * After a successful password or email-code sign-in, offer to save a passkey.
@@ -69,10 +43,6 @@ export function PasskeyPrompt(): React.JSX.Element | null {
     return () => {
       cancelled = true;
     };
-  }, [user]);
-
-  useEffect(() => {
-    if (!user) clearPasskeyOffer();
   }, [user]);
 
   function dismiss(): void {

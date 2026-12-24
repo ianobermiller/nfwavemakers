@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import { Avatar } from './Avatar.tsx';
 import { SearchInput } from './ui/SearchInput.tsx';
 import { useAvatarURLs } from '../hooks/useAvatarURLs.ts';

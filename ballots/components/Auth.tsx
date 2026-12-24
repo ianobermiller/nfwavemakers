@@ -14,14 +14,15 @@ import {
   signInWithPasskeyAutofill,
 } from '../data/passkeys.ts';
 import { errorMessage } from '../data/pocketbase.ts';
-import { schedulePasskeyOffer } from './PasskeyPrompt.tsx';
+import { schedulePasskeyOffer } from '../lib/passkeyOffer.ts';
 import { Button } from './ui/Button.tsx';
 import { CenteredPanel } from './ui/Panel.tsx';
 import { FieldError, StatusNote } from './ui/FieldError.tsx';
 import { Input } from './ui/Input.tsx';
 import { Muted } from './ui/Muted.tsx';
 import { clubPageTitle } from '@/site/PageLayout.tsx';
-import { clearPendingOtp, readPendingOtp, savePendingOtp } from '../lib/pendingOtp.ts';
+import { readPendingOtp } from '../lib/pendingOtp.ts';
+import { clearPendingOtp, savePendingOtp } from '../lib/pendingOtpStorage.ts';
 
 type Panel =
   | { kind: 'code' }

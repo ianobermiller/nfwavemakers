@@ -4,17 +4,17 @@ import { createPreloadedCursorList } from '../lib/preloadedCursorList.ts';
 import type { QueryRequest } from '../lib/cursorList.ts';
 import { useAdminBallotQuery } from './useAdminBallotQuery.ts';
 import type { Role } from '../types.ts';
+import { clearDashboardHistory, dashboardHistoryCache } from '../lib/dashboardHistoryCache.ts';
 
-let sessionGeneration = 0;
-let sourceUserId: string | undefined;
+const { students, judges } = dashboardHistoryCache;
 
 function createHistorySource<T, C>(options: Parameters<typeof createPreloadedCursorList<T, C>>[0]) {
-  const generation = sessionGeneration;
+  const generation = dashboardHistoryCache.sessionGeneration;
   const userId = pb.authStore.record?.id;
   const source = createPreloadedCursorList(options);
   const assertSession = (): void => {
     if (
-      generation !== sessionGeneration ||
+      generation !== dashboardHistoryCache.sessionGeneration ||
       !pb.authStore.isValid ||
       pb.authStore.record?.id !== userId
     )
@@ -34,22 +34,13 @@ const createStudentSource = () =>
   createHistorySource({ load: listStudentFeedback, key: (row) => row.id });
 const createJudgeSource = () =>
   createHistorySource({ load: listSubmittedByMe, key: (row) => row.id });
-const students = new Map<string, ReturnType<typeof createStudentSource>>();
-const judges = new Map<string, ReturnType<typeof createJudgeSource>>();
-
-export function clearDashboardHistory(): void {
-  sessionGeneration += 1;
-  sourceUserId = undefined;
-  students.clear();
-  judges.clear();
-}
 
 function sourceFor<T>(sources: Map<string, T>, create: () => T): T {
   const userId = pb.authStore.record?.id;
   if (!userId) throw new Error('Not authenticated');
-  if (sourceUserId !== userId) {
+  if (dashboardHistoryCache.sourceUserId !== userId) {
     clearDashboardHistory();
-    sourceUserId = userId;
+    dashboardHistoryCache.sourceUserId = userId;
   }
   let source = sources.get(userId);
   if (!source) {

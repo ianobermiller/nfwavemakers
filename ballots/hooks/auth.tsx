@@ -3,9 +3,9 @@ import { clearCurrentUser, loadCurrentUser } from '../data/api.ts';
 import { refreshSession } from '../data/auth.ts';
 import type { User } from '../data/model.ts';
 import { clearLiveCache } from '../lib/liveQuery.ts';
-import { clearDashboardHistory } from './useDashboardHistory.ts';
+import { clearDashboardHistory } from '../lib/dashboardHistoryCache.ts';
 import { errorMessage, pb } from '../data/pocketbase.ts';
-import { clearPendingOtp } from '../lib/pendingOtp.ts';
+import { clearPendingOtp } from '../lib/pendingOtpStorage.ts';
 
 interface AuthContextValue {
   isLoading: boolean;

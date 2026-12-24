@@ -1,4 +1,4 @@
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import type { ReactNode } from 'react';
 
 export function SideLabel({

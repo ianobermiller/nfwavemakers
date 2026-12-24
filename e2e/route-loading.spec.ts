@@ -50,6 +50,7 @@ test.beforeEach(async ({ page }) => {
 test('public entry defers member, editor and lesson screen chunks', async ({ page }, testInfo) => {
   const deferredSources = [
     'ballots/components/Auth.tsx',
+    'ballots/components/PasskeyPrompt.tsx',
     'ballots/components/Dashboard.tsx',
     'ballots/components/BallotForm.tsx',
     'ballots/components/AdminBallots.tsx',

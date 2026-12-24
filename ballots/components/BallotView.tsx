@@ -1,6 +1,6 @@
 import { useBallot } from '../hooks/data.ts';
 import { usePermissions } from '../hooks/usePermissions.ts';
-import { cn } from 'cnfast';
+import { cn } from '@/lib/cn.ts';
 import {
   DEBATE_EVENT_LABELS,
   positionLabel,
