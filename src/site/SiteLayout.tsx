@@ -50,7 +50,7 @@ export function SiteLayout({ children, current }: Props): React.JSX.Element {
 
   return (
     <div
-      className="min-h-screen bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100"
+      className="flex min-h-screen flex-col bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100"
       style={{ minHeight: '100dvh' }}
     >
       <header className="sticky top-0 z-50 bg-nf-blue text-white shadow-md">
@@ -121,7 +121,7 @@ export function SiteLayout({ children, current }: Props): React.JSX.Element {
 
       <NoClubNotice />
 
-      <main>{children}</main>
+      <main className="flex-1">{children}</main>
       <PasskeyPrompt />
 
       <footer className="bg-[#080f1a] px-5 py-6 text-center text-sm leading-relaxed text-slate-500">
