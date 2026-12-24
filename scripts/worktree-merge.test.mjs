@@ -55,7 +55,14 @@ if (process.env.LANDING_TEST_MODE === 'race' && args.includes('--ff-only')) {
 const result = spawnSync(realGit, args, { stdio: 'inherit' });
 process.exit(result.status ?? 1);
 `, { mode: 0o755 });
-  fs.writeFileSync(path.join(bin, "beans"), `#!${process.execPath}\nconsole.log('{}');\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, "beans"), `#!${process.execPath}
+import fs from 'node:fs';
+import path from 'node:path';
+const args = process.argv.slice(2);
+const tracker = args[0] === '--beans-path' ? args[1] : process.env.BEANS_PATH ?? '.beans';
+if (!fs.existsSync(path.join(tracker, 'nfw-test.md'))) process.exit(1);
+console.log('{}');
+`, { mode: 0o755 });
   fs.writeFileSync(path.join(bin, "npm"), `#!${process.execPath}
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -87,13 +94,16 @@ if (command === 'check') {
   git(root, "push", "-u", "origin", "main");
   const wt = path.join(root, ".agents", "worktrees", "nfw-test");
   git(root, "worktree", "add", wt, "-b", "bean/nfw-test");
+  fs.mkdirSync(path.join(wt, ".beans"));
+  fs.writeFileSync(path.join(wt, ".beans/nfw-test.md"), "status: completed\n");
+  git(wt, "add", ".beans");
   commit(wt, "bean.txt", "bean work\n");
   return {
     root, wt, remote, git, commit,
     head: () => git(root, "rev-parse", "HEAD"),
     land(mode = "", ...args) {
       const result = spawnSync(process.execPath, [path.join(root, "scripts", "worktree-merge.mjs"), "nfw-test", ...args], {
-        cwd: root, env: { ...env, LANDING_TEST_MODE: mode }, encoding: "utf8",
+        cwd: root, env: { ...env, LANDING_TEST_MODE: mode, ...(mode === "tracker-override" ? { BEANS_PATH: path.join(root, ".beans") } : {}) }, encoding: "utf8",
       });
       return { ...result, output: result.stdout + result.stderr };
     },
@@ -210,6 +220,8 @@ test("dirty workspace is rejected even if already based on main", (t) => {
 
 test("missing workspace never falls back to a merge", (t) => {
   const f = fixture(t);
+  fs.mkdirSync(path.join(f.root, ".beans"));
+  f.commit(f.root, ".beans/nfw-test.md", "status: in-progress\n");
   f.git(f.root, "worktree", "remove", f.wt);
   const base = f.head();
   const result = f.land();
@@ -238,4 +250,37 @@ test("main advancing immediately before merge is rejected by ff-only", (t) => {
   const retry = f.land();
   assert.equal(retry.status, 0, retry.output);
   assert.equal(fs.readFileSync(path.join(f.root, "concurrent.txt"), "utf8"), "last-moment landing");
+});
+
+test("lands workspace-only bean despite inherited tracker override", (t) => {
+  const f = fixture(t);
+  assert.equal(fs.existsSync(path.join(f.root, ".beans/nfw-test.md")), false);
+  const result = f.land("tracker-override");
+  assert.equal(result.status, 0, result.output);
+  assert.equal(fs.existsSync(path.join(f.root, ".beans/nfw-test.md")), true);
+  assert.equal(fs.existsSync(f.wt), false);
+});
+
+test("missing workspace bean blocks landing even if main has it", (t) => {
+  const f = fixture(t);
+  fs.mkdirSync(path.join(f.root, ".beans"));
+  f.commit(f.root, ".beans/nfw-test.md", "status: in-progress\n");
+  f.git(f.wt, "rm", ".beans/nfw-test.md");
+  f.git(f.wt, "commit", "-m", "nfw-test: remove bean");
+  const base = f.head();
+  const result = f.land();
+  assert.notEqual(result.status, 0, result.output);
+  assert.match(result.output, /Bean nfw-test not found/);
+  assert.equal(f.head(), base);
+  assert.equal(fs.existsSync(f.wt), true);
+});
+
+test("already-landed branch cleanup works without workspace", (t) => {
+  const f = fixture(t);
+  f.git(f.root, "merge", "--ff-only", "bean/nfw-test");
+  f.git(f.root, "worktree", "remove", f.wt);
+  const result = f.land();
+  assert.equal(result.status, 0, result.output);
+  assert.equal(f.git(f.root, "branch", "--list", "bean/nfw-test"), "");
+  assert.equal(f.git(f.remote, "rev-parse", "refs/heads/main"), f.head());
 });

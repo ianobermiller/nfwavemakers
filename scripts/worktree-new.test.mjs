@@ -99,12 +99,31 @@ test('fetches and fast-forwards behind main before creating workspace', (t) => {
   assert.equal(f.git(f.root, 'rev-parse', 'main'), f.git(publisher, 'rev-parse', 'main'));
 });
 
-test('refuses ahead main before creating either workspace or bean', (t) => {
-  const f = fixture(t);
-  f.git(f.root, 'commit', '--allow-empty', '-m', 'local only');
-  const result = f.run();
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /ahead of or diverged/);
-  assert.ok(!fs.existsSync(path.join(f.root, '.agents')));
-  assert.ok(!fs.existsSync(path.join(f.root, '.beans')));
-});
+
+for (const diverged of [false, true]) {
+  test(`creates workspace from local main when ${diverged ? 'diverged' : 'ahead'}`, (t) => {
+    const f = fixture(t);
+    f.git(f.root, 'commit', '--allow-empty', '-m', 'local only');
+    const localTip = f.git(f.root, 'rev-parse', 'main');
+    let remoteTip = f.git(f.root, 'rev-parse', 'origin/main');
+    if (diverged) {
+      const publisher = path.join(f.temp, 'publisher');
+      f.git(f.temp, 'clone', '--branch', 'main', path.join(f.temp, 'remote'), publisher);
+      fs.writeFileSync(path.join(publisher, 'remote.txt'), 'remote only');
+      f.git(publisher, 'add', '.');
+      f.git(publisher, 'commit', '-m', 'remote only');
+      f.git(publisher, 'push');
+      remoteTip = f.git(publisher, 'rev-parse', 'main');
+    }
+    const result = f.run();
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /Creating workspace from local main/);
+    const workspace = path.join(f.root, '.agents/worktrees/nfw-test');
+    assert.equal(f.git(workspace, 'rev-parse', 'HEAD'), localTip);
+    assert.equal(f.git(f.root, 'rev-parse', 'main'), localTip);
+    assert.equal(f.git(f.root, 'rev-parse', 'origin/main'), remoteTip);
+    assert.equal(f.git(path.join(f.temp, 'remote'), 'rev-parse', 'main'), remoteTip);
+    assert.ok(fs.existsSync(path.join(workspace, '.beans/nfw-test.md')));
+    assert.equal(f.git(f.root, 'status', '--porcelain'), '');
+  });
+}

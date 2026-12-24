@@ -162,15 +162,19 @@ if (dirty) {
 }
 
 // --- Bean + branch ---------------------------------------------------------
-const beanCheck = spawnSync("beans", ["show", "--json", bean], {
-  cwd: root,
-  encoding: "utf8",
-});
-if (beanCheck.status !== 0) fail(`Bean ${bean} not found.`);
 const branch = `bean/${bean}`;
 if (git(["rev-parse", "--verify", "--quiet", branch]).status !== 0) {
   fail(`No branch ${branch}. Create it with: npm run worktree:new -- ${bean}`);
 }
+const wt = workspaceDir();
+// New beans live in the workspace until landing. Main is the fallback for
+// cleanup retries after an already-landed workspace has been removed.
+const trackerRoot = wt ?? root;
+const beanCheck = spawnSync("beans", ["--beans-path", path.join(trackerRoot, ".beans"), "show", "--json", bean], {
+  cwd: trackerRoot,
+  encoding: "utf8",
+});
+if (beanCheck.status !== 0) fail(`Bean ${bean} not found in ${displayPath(trackerRoot)}.`);
 if (branchAlreadyLanded()) {
   console.log(`${branch} is already on main.`);
   pushMain();
@@ -178,7 +182,6 @@ if (branchAlreadyLanded()) {
   process.exit(0);
 }
 
-const wt = workspaceDir();
 if (!wt) fail(`No workspace for ${branch}. Restore it before landing.`);
 const base = git(["rev-parse", "HEAD"]).stdout.trim();
 rebaseWorkspaceOntoMain(wt, base);

@@ -13,7 +13,7 @@ The ballots app keeps a separate tracker in `ballots/.beans/`. From the repo roo
 - **Complete**: `beans update --json <id> -s completed`
 - **Archive**: `beans archive` (completed/scrapped beans, when requested)
 
-Create the workspace before creating a new bean: run `npm run worktree:new -- --title "Title" <type> "Description"`. The script fetches remote refs and verifies main matches origin/main, creates a worktree, creates an in-progress bean inside it, then renames the worktree and branch to the bean ID. Commit the bean in its own commit inside the workspace before writing code. Never create or commit a new bean on main. Existing committed beans still use `npm run worktree:new -- <bean-id>`.
+Create the workspace before creating a new bean: run `npm run worktree:new -- --title "Title" <type> "Description"`. The script fetches remote refs, fast-forwards main when it is only behind origin/main, uses local main with a notice when it is ahead or diverged, creates a worktree, creates an in-progress bean inside it, then renames the worktree and branch to the bean ID. Commit the bean in its own commit inside the workspace before writing code. Never create or commit a new bean on main. Existing committed beans still use `npm run worktree:new -- <bean-id>`.
 
 Use `beans help` for full options. Prefer `--json` for machine-readable output.
 

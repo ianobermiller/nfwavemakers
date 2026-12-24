@@ -38,7 +38,7 @@ function run(command, args, cwd = root, capture = false) {
   return result.stdout?.trim();
 }
 
-// Fetch before branching. Never create a workspace from stale or divergent main.
+// Fetch before branching. Fast-forward when possible; preserve local main history.
 run('git', ['fetch', 'origin']);
 const [ahead, behind] = run(
   'git',
@@ -49,12 +49,11 @@ const [ahead, behind] = run(
   .split(/\s+/)
   .map(Number);
 if (ahead > 0) {
-  console.error(
-    'Local main is ahead of or diverged from origin/main. Resolve this before creating a workspace.',
+  console.warn(
+    `Local main is ${ahead} commit(s) ahead and ${behind} behind origin/main. Creating workspace from local main; remote history is unchanged.`,
   );
-  process.exit(1);
 }
-if (behind > 0) {
+if (ahead === 0 && behind > 0) {
   const current = run('git', ['branch', '--show-current'], root, true);
   if (current !== 'main' || run('git', ['status', '--porcelain'], root, true)) {
     console.error('Cannot safely fast-forward main: run from a clean main checkout.');
