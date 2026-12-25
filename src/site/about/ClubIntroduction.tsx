@@ -1,10 +1,10 @@
 import { AboutHeading, AboutParagraph } from './AboutTypography.tsx';
-import * as stylex from '@stylexjs/stylex';
 import { ProgramCard } from './ProgramCard.tsx';
+
 export function ClubIntroduction(): React.JSX.Element {
   return (
-    <section {...stylex.props(styles.section, stylex.defaultMarker())} id="about">
-      <div {...stylex.props(styles.container)}>
+    <section className="group/about px-5 py-16" id="about">
+      <div className="mx-auto max-w-5xl">
         <AboutHeading>About Us</AboutHeading>
         <AboutParagraph>
           The North Florida Wavemakers is a board-run, parent-led speech and debate club affiliated
@@ -21,7 +21,7 @@ export function ClubIntroduction(): React.JSX.Element {
           The majority of our students are homeschooled. Depending on the effort a student puts in,
           participation in Wavemakers can count toward <strong>1–2 high school credits</strong>.
         </AboutParagraph>
-        <div {...stylex.props(styles.benefitGrid)}>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <ProgramCard
             image="/images/photo-12.webp"
             imageDescription="Wavemakers student at an NCFCA tournament debate table"
@@ -50,26 +50,3 @@ export function ClubIntroduction(): React.JSX.Element {
     </section>
   );
 }
-const styles = stylex.create({
-  section: {
-    paddingLeft: 'calc(var(--spacing) * 5)',
-    paddingRight: 'calc(var(--spacing) * 5)',
-    paddingTop: 'calc(var(--spacing) * 16)',
-    paddingBottom: 'calc(var(--spacing) * 16)',
-  },
-  container: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    maxWidth: 'var(--container-5xl)',
-  },
-  benefitGrid: {
-    marginTop: 'calc(var(--spacing) * 8)',
-    display: 'grid',
-    gap: 'calc(var(--spacing) * 5)',
-    gridTemplateColumns: {
-      default: null,
-      '@media (width >= 40rem)': 'repeat(2, minmax(0, 1fr))',
-      '@media (width >= 64rem)': 'repeat(3, minmax(0, 1fr))',
-    },
-  },
-});

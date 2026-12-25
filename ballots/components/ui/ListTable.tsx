@@ -1,138 +1,59 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../../src/colors.stylex.ts';
-import { Children, type ReactNode, type HTMLAttributes, type TdHTMLAttributes } from 'react';
+import { Children, type ReactNode } from 'react';
 
 export const tableColumns = {
   debates: [
-    {
-      label: 'Debate',
-      get xstyle() {
-        return styles.primaryColumn;
-      },
-    },
-    {
-      label: 'Date / Room',
-      get xstyle() {
-        return styles.dateColumn;
-      },
-    },
-    {
-      label: 'Judges',
-      get xstyle() {
-        return styles.judgesColumn;
-      },
-    },
+    { label: 'Debate', className: 'sm:w-[48%]' },
+    { label: 'Date / Room', className: 'hidden sm:table-cell sm:w-[20%]' },
+    { label: 'Judges', className: 'hidden sm:table-cell' },
   ],
   speech: [
-    {
-      label: 'Student / Speech',
-      get xstyle() {
-        return styles.primaryColumn;
-      },
-    },
-    {
-      label: 'Date',
-      get xstyle() {
-        return styles.dateColumn;
-      },
-    },
-    {
-      label: 'Judge',
-      get xstyle() {
-        return styles.judgesColumn;
-      },
-    },
+    { label: 'Student / Speech', className: 'sm:w-[48%]' },
+    { label: 'Date', className: 'hidden sm:table-cell sm:w-[20%]' },
+    { label: 'Judge', className: 'hidden sm:table-cell' },
   ],
   ballots: [
-    {
-      label: 'Speakers / Debate',
-      get xstyle() {
-        return styles.ballotColumn;
-      },
-    },
-    {
-      label: 'Date / Room',
-      get xstyle() {
-        return styles.dateColumn;
-      },
-    },
-    {
-      label: 'Judge',
-      get xstyle() {
-        return styles.judgesColumn;
-      },
-    },
-    {
-      label: 'Actions',
-      get xstyle() {
-        return styles.actionsColumn;
-      },
-    },
+    { label: 'Speakers / Debate', className: 'sm:w-[44%]' },
+    { label: 'Date / Room', className: 'hidden sm:table-cell sm:w-[20%]' },
+    { label: 'Judge', className: 'hidden sm:table-cell' },
+    { label: 'Actions', className: 'w-16 max-sm:text-[0px] sm:w-20' },
   ],
   users: [
-    {
-      label: 'Name / Email',
-    },
-    {
-      label: 'Type / Status',
-    },
-    {
-      label: 'Created',
-    },
-    {
-      label: 'Actions',
-      get xstyle() {
-        return styles.userActionsColumn;
-      },
-    },
+    { label: 'Name / Email' },
+    { label: 'Type / Status' },
+    { label: 'Created' },
+    { label: 'Actions', className: 'w-28 sm:w-40 max-sm:text-[0px]' },
   ],
-  feedback: [
-    {
-      label: 'Date / Room',
-    },
-    {
-      label: 'Judges',
-    },
-  ],
-} satisfies Record<
-  string,
-  {
-    label: string;
-    xstyle?: stylex.StyleXStyles;
-  }[]
->;
+  feedback: [{ label: 'Date / Room' }, { label: 'Judges' }],
+} satisfies Record<string, { label: string; className?: string }[]>;
+
 export function ListTable({
   label,
   columns,
   children,
-  xstyle = null,
+  className = '',
 }: {
   label: string;
-  columns: {
-    label: string;
-    xstyle?: stylex.StyleXStyles;
-  }[];
+  columns: { label: string; className?: string }[];
   children: ReactNode;
-  xstyle?: stylex.StyleXStyles;
+  className?: string;
 }): React.JSX.Element {
   if (Children.toArray(children).length === 0) return <></>;
   return (
-    <div {...stylex.props(styles.scrollContainer)}>
-      <table aria-label={label} {...stylex.props(styles.table, xstyle)} data-list-table="">
-        <thead {...stylex.props(styles.head)}>
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800">
+      <table
+        aria-label={label}
+        className={`list-table w-full text-left text-sm text-slate-700 dark:text-slate-200 ${className}`}
+      >
+        <thead className="bg-slate-50 text-xs text-slate-500 dark:bg-slate-900/50 dark:text-slate-400">
           <tr>
             {columns.map((column) => (
-              <th
-                key={column.label}
-                scope="col"
-                {...stylex.props(styles.cellPadding, styles.columnHeading, column.xstyle)}
-              >
+              <th key={column.label} scope="col" className={column.className}>
                 {column.label}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>{children}</tbody>
+        <tbody className="divide-y divide-slate-200 dark:divide-slate-700">{children}</tbody>
       </table>
     </div>
   );
@@ -148,140 +69,13 @@ export function DebateTable({
   return (
     <ListTable
       label="Debates and ballots"
-      xstyle={styles.debateTable}
+      className="sm:table-fixed"
       columns={[
         ...tableColumns.debates,
-        ...(actions
-          ? [
-              {
-                label: 'Actions',
-                xstyle: styles.debateActionsColumn,
-              },
-            ]
-          : []),
+        ...(actions ? [{ label: 'Actions', className: 'w-10 sm:w-20 max-sm:text-[0px]' }] : []),
       ]}
     >
       {children}
     </ListTable>
   );
 }
-
-export function ListTableRow({
-  xstyle,
-  style,
-  ...rest
-}: Omit<HTMLAttributes<HTMLTableRowElement>, 'className'> & {
-  xstyle?: stylex.StyleXStyles;
-}): React.JSX.Element {
-  const compiled = stylex.props(styles.row, xstyle);
-  return <tr {...rest} {...compiled} style={{ ...compiled.style, ...style }} />;
-}
-export function ListTableCell({
-  xstyle,
-  style,
-  ...rest
-}: Omit<TdHTMLAttributes<HTMLTableCellElement>, 'className'> & {
-  xstyle?: stylex.StyleXStyles;
-}): React.JSX.Element {
-  const compiled = stylex.props(styles.cellPadding, styles.cell, xstyle);
-  return <td {...rest} {...compiled} style={{ ...compiled.style, ...style }} />;
-}
-const styles = stylex.create({
-  row: {
-    borderBottomStyle: 'solid',
-    borderBottomWidth: { default: 1, ':last-child': 0 },
-    borderColor: colors.border,
-  },
-  cellPadding: {
-    paddingBlock: { default: '0.875rem', '@media (max-width: 639px)': '0.75rem' },
-    paddingInline: { default: '1rem', '@media (max-width: 639px)': '0.625rem' },
-    verticalAlign: 'top',
-  },
-  cell: { overflowWrap: 'anywhere' },
-  columnHeading: { fontWeight: 600 },
-  primaryColumn: {
-    width: {
-      default: null,
-      '@media (width >= 40rem)': '48%',
-    },
-  },
-  dateColumn: {
-    display: {
-      default: 'none',
-      '@media (width >= 40rem)': 'table-cell',
-    },
-    width: {
-      default: null,
-      '@media (width >= 40rem)': '20%',
-    },
-  },
-  judgesColumn: {
-    display: {
-      default: 'none',
-      '@media (width >= 40rem)': 'table-cell',
-    },
-  },
-  ballotColumn: {
-    width: {
-      default: null,
-      '@media (width >= 40rem)': '44%',
-    },
-  },
-  actionsColumn: {
-    width: {
-      default: 'calc(var(--spacing) * 16)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 20)',
-    },
-    fontSize: {
-      default: null,
-      '@media (width < 40rem)': '0px',
-    },
-  },
-  userActionsColumn: {
-    width: {
-      default: 'calc(var(--spacing) * 28)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 40)',
-    },
-    fontSize: {
-      default: null,
-      '@media (width < 40rem)': '0px',
-    },
-  },
-  scrollContainer: {
-    overflow: 'hidden',
-    borderRadius: 'var(--radius-xl)',
-    borderStyle: 'solid',
-    borderWidth: '1px',
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  table: {
-    width: '100%',
-    textAlign: 'left',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.textLabel,
-  },
-  head: {
-    backgroundColor: colors.surfaceFaint,
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    color: colors.textMuted,
-  },
-  debateTable: {
-    tableLayout: {
-      default: null,
-      '@media (width >= 40rem)': 'fixed',
-    },
-  },
-  debateActionsColumn: {
-    width: {
-      default: 'calc(var(--spacing) * 10)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 20)',
-    },
-    fontSize: {
-      default: null,
-      '@media (width < 40rem)': '0px',
-    },
-  },
-});

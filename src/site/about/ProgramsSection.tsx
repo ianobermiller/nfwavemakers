@@ -1,17 +1,16 @@
 import { AboutHeading, AboutParagraph } from './AboutTypography.tsx';
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../colors.stylex.ts';
 import { ProgramCard } from './ProgramCard.tsx';
+
 export function ProgramsSection(): React.JSX.Element {
   return (
-    <section {...stylex.props(styles.section, stylex.defaultMarker())} id="programs">
-      <div {...stylex.props(styles.container)}>
+    <section className="group/about bg-slate-100 px-5 py-16 dark:bg-slate-900" id="programs">
+      <div className="mx-auto max-w-5xl">
         <AboutHeading>Programs</AboutHeading>
         <AboutParagraph>
           Students may enroll in speech, debate, or both. Fair warning: most who start with one end
           up wanting both before the year is out.
         </AboutParagraph>
-        <div {...stylex.props(styles.programGrid)}>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <ProgramCard
             image="/images/photo-10.webp"
             imageDescription="A Wavemakers student delivering a speech at an NCFCA tournament"
@@ -37,7 +36,7 @@ export function ProgramsSection(): React.JSX.Element {
             Douglas, explores a philosophical clash of competing but desirable values.
           </ProgramCard>
         </div>
-        <div {...stylex.props(styles.eligibilityNote)}>
+        <div className="mt-8 rounded-lg border-l-4 border-nf-accent bg-sky-50 px-4 py-3 text-sm text-nf-blue dark:bg-sky-950/40 dark:text-slate-200">
           <strong>Age requirements:</strong> Competitors must be 12–18 years old. Junior students
           ages 7–11 may attend meetings when accompanied by an older sibling.
         </div>
@@ -45,42 +44,3 @@ export function ProgramsSection(): React.JSX.Element {
     </section>
   );
 }
-const styles = stylex.create({
-  section: {
-    backgroundColor: colors.surfaceInset,
-    paddingLeft: 'calc(var(--spacing) * 5)',
-    paddingRight: 'calc(var(--spacing) * 5)',
-    paddingTop: 'calc(var(--spacing) * 16)',
-    paddingBottom: 'calc(var(--spacing) * 16)',
-  },
-  container: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    maxWidth: 'var(--container-5xl)',
-  },
-  programGrid: {
-    marginTop: 'calc(var(--spacing) * 8)',
-    display: 'grid',
-    gap: 'calc(var(--spacing) * 5)',
-    gridTemplateColumns: {
-      default: null,
-      '@media (width >= 40rem)': 'repeat(2, minmax(0, 1fr))',
-      '@media (width >= 64rem)': 'repeat(3, minmax(0, 1fr))',
-    },
-  },
-  eligibilityNote: {
-    marginTop: 'calc(var(--spacing) * 8)',
-    borderRadius: 'var(--radius-lg)',
-    borderLeftStyle: 'solid',
-    borderLeftWidth: '4px',
-    borderColor: 'var(--color-nf-accent)',
-    backgroundColor: colors.infoSurface,
-    paddingLeft: 'calc(var(--spacing) * 4)',
-    paddingRight: 'calc(var(--spacing) * 4)',
-    paddingTop: 'calc(var(--spacing) * 3)',
-    paddingBottom: 'calc(var(--spacing) * 3)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.headingMuted,
-  },
-});

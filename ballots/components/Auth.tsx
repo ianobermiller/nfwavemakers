@@ -1,5 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../src/colors.stylex.ts';
 import { useEffect, useRef, useState } from 'react';
 import {
   createPasswordlessAccount,
@@ -27,18 +25,12 @@ import { readPendingOtp } from '../lib/pendingOtp.ts';
 import { clearPendingOtp, savePendingOtp } from '../lib/pendingOtpStorage.ts';
 
 type Panel =
-  | {
-      kind: 'code';
-    }
-  | {
-      kind: 'password';
-    }
-  | {
-      kind: 'verify';
-      otpId: string;
-      email: string;
-    };
+  | { kind: 'code' }
+  | { kind: 'password' }
+  | { kind: 'verify'; otpId: string; email: string };
+
 const MIN_PASSWORD_LENGTH = 8;
+
 interface Props {
   purpose?: 'ballots' | 'lessons';
 }
@@ -48,16 +40,10 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
     document.title =
       purpose === 'lessons' ? clubPageTitle('Sign in for lessons') : clubPageTitle('Sign in');
   }, [purpose]);
+
   const [panel, setPanel] = useState<Panel>(() => {
     const pending = readPendingOtp();
-    return pending
-      ? {
-          kind: 'verify',
-          ...pending,
-        }
-      : {
-          kind: 'code',
-        };
+    return pending ? { kind: 'verify', ...pending } : { kind: 'code' };
   });
   const [email, setEmail] = useState(panel.kind === 'verify' ? panel.email : '');
   const [password, setPassword] = useState('');
@@ -69,6 +55,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
   const [offerPasskeyAutofill, setOfferPasskeyAutofill] = useState(false);
   const autofillRef = useRef<AbortController>();
   const autofillSettled = useRef<Promise<void>>();
+
   useEffect(() => {
     void (async () => {
       const usable = await passkeysUsable();
@@ -77,26 +64,25 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
       setOfferPasskeyAutofill(autofill);
     })();
   }, []);
+
   function showCodePanel(): void {
     clearPendingOtp();
-    setPanel({
-      kind: 'code',
-    });
+    setPanel({ kind: 'code' });
     setError('');
     setNotice('');
     setPassword('');
     setCode('');
   }
+
   function showPasswordPanel(): void {
     clearPendingOtp();
-    setPanel({
-      kind: 'password',
-    });
+    setPanel({ kind: 'password' });
     setError('');
     setNotice('');
     setPassword('');
     setCode('');
   }
+
   async function sendCode(): Promise<void> {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail) return;
@@ -105,15 +91,9 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
     setNotice('');
     try {
       await createPasswordlessAccount(normalizedEmail);
-      const pending = {
-        email: normalizedEmail,
-        otpId: await requestSignInCode(normalizedEmail),
-      };
+      const pending = { email: normalizedEmail, otpId: await requestSignInCode(normalizedEmail) };
       savePendingOtp(pending);
-      setPanel({
-        kind: 'verify',
-        ...pending,
-      });
+      setPanel({ kind: 'verify', ...pending });
       setCode('');
     } catch (cause: unknown) {
       setError(errorMessage(cause, 'Could not send a sign-in code'));
@@ -121,6 +101,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
       setLoading(false);
     }
   }
+
   async function submitPassword(): Promise<void> {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail || password.length < MIN_PASSWORD_LENGTH) return;
@@ -136,6 +117,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
       setLoading(false);
     }
   }
+
   async function verifyCode(): Promise<void> {
     if (panel.kind !== 'verify' || !code.trim()) return;
     setLoading(true);
@@ -150,6 +132,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
       setLoading(false);
     }
   }
+
   async function resetPassword(): Promise<void> {
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail) return;
@@ -164,6 +147,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
       setLoading(false);
     }
   }
+
   async function handlePasskeySignIn(): Promise<void> {
     // Only one WebAuthn request can be pending. Drop the autofill offer and let
     // the browser release it, or this request is rejected as already pending.
@@ -190,6 +174,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
   // password managers on Android without Google Play Services.
   useEffect(() => {
     if (panel.kind === 'verify' || !offerPasskeyAutofill) return undefined;
+
     const controller = new AbortController();
     autofillRef.current = controller;
     autofillSettled.current = (async () => {
@@ -200,22 +185,27 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
         // Autofill is best effort; the link still works.
       }
     })();
+
     return () => controller.abort();
   }, [panel, offerPasskeyAutofill]);
+
   const subtitle =
     purpose === 'lessons'
       ? 'Enter your email to read lesson notes.'
       : 'Enter your email to judge rounds and review feedback.';
+
   return (
     <CenteredPanel>
-      <div {...stylex.props(styles.container)}>
-        <h1 {...stylex.props(styles.title)}>Sign in or create account</h1>
+      <div className="text-center">
+        <h1 className="mb-1 text-xl font-bold text-nf-blue dark:text-nf-blue-d">
+          Sign in or create account
+        </h1>
         <Muted>{subtitle}</Muted>
       </div>
 
       {panel.kind === 'verify' ? (
         <form
-          {...stylex.props(styles.form)}
+          className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
             void verifyCode();
@@ -223,7 +213,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
         >
           <Muted>
             We sent a code to{' '}
-            <strong {...stylex.props(styles.verificationEmail)}>{panel.email}</strong>.
+            <strong className="text-slate-700 dark:text-slate-200">{panel.email}</strong>.
           </Muted>
           <div>
             <label htmlFor="code">Verification code</label>
@@ -241,20 +231,20 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
             />
           </div>
           {error && (
-            <FieldError xstyle={styles.verificationError} id="code-error">
+            <FieldError className="-mt-2" id="code-error">
               {error}
             </FieldError>
           )}
           <Button fullWidth disabled={loading || !code.trim()} type="submit">
             {loading ? 'Verifying…' : 'Verify'}
           </Button>
-          <Button variant="link" xstyle={styles.container} onClick={showCodePanel}>
+          <Button variant="link" className="text-center" onClick={showCodePanel}>
             Use a different email
           </Button>
         </form>
       ) : panel.kind === 'password' ? (
         <form
-          {...stylex.props(styles.form)}
+          className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
             void submitPassword();
@@ -288,7 +278,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
             />
           </div>
           {error && (
-            <FieldError xstyle={styles.verificationError} id="auth-error">
+            <FieldError className="-mt-2" id="auth-error">
               {error}
             </FieldError>
           )}
@@ -300,7 +290,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
           >
             {loading ? 'Please wait…' : 'Sign In'}
           </Button>
-          <div {...stylex.props(styles.passwordActions)}>
+          <div className="flex flex-wrap justify-center gap-x-3 gap-y-2 text-sm">
             <Button variant="link" onClick={() => void resetPassword()}>
               Forgot password?
             </Button>
@@ -316,7 +306,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
         </form>
       ) : (
         <form
-          {...stylex.props(styles.form)}
+          className="flex flex-col gap-4"
           onSubmit={(event) => {
             event.preventDefault();
             void sendCode();
@@ -338,7 +328,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
             />
           </div>
           {error && (
-            <FieldError xstyle={styles.verificationError} id="auth-error">
+            <FieldError className="-mt-2" id="auth-error">
               {error}
             </FieldError>
           )}
@@ -346,7 +336,7 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
           <Button fullWidth disabled={loading || !email.trim()} type="submit">
             {loading ? 'Please wait…' : 'Email me a code'}
           </Button>
-          <div {...stylex.props(styles.passwordActions)}>
+          <div className="flex flex-wrap justify-center gap-x-3 gap-y-2 text-sm">
             <Button variant="link" onClick={showPasswordPanel}>
               Use a password
             </Button>
@@ -361,36 +351,3 @@ export function Auth({ purpose = 'ballots' }: Props): React.JSX.Element {
     </CenteredPanel>
   );
 }
-
-const styles = stylex.create({
-  container: {
-    textAlign: 'center',
-  },
-  title: {
-    marginBottom: 'calc(var(--spacing) * 1)',
-    fontSize: 'var(--text-xl)',
-    lineHeight: 'var(--style-leading, var(--text-xl--line-height))',
-    fontWeight: 'var(--font-weight-bold)',
-    color: colors.brand,
-  },
-  form: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'calc(var(--spacing) * 4)',
-  },
-  verificationEmail: {
-    color: colors.textLabel,
-  },
-  verificationError: {
-    marginTop: 'calc(var(--spacing) * -2)',
-  },
-  passwordActions: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    columnGap: 'calc(var(--spacing) * 3)',
-    rowGap: 'calc(var(--spacing) * 2)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-  },
-});

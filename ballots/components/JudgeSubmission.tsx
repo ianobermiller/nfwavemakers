@@ -1,6 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../src/colors.stylex.ts';
-
 export function JudgeSubmission({
   name,
   submitted,
@@ -15,11 +12,15 @@ export function JudgeSubmission({
         ? 'Submitted'
         : 'Not submitted';
   return (
-    <span {...stylex.props(styles.status)} title={`${name}: ${status}`}>
+    <span className="inline-flex items-center gap-1.5" title={`${name}: ${status}`}>
       <svg
         role="img"
         aria-label={`${name}: ${status}`}
-        {...stylex.props(submitted ? styles.submitted : styles.pending)}
+        className={
+          submitted
+            ? 'size-3.5 shrink-0 text-emerald-600 dark:text-emerald-400'
+            : 'size-3.5 shrink-0 text-slate-400 dark:text-slate-500'
+        }
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"
@@ -40,23 +41,3 @@ export function JudgeSubmission({
     </span>
   );
 }
-
-const styles = stylex.create({
-  status: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 'calc(var(--spacing) * 1.5)',
-  },
-  submitted: {
-    width: 'calc(var(--spacing) * 3.5)',
-    height: 'calc(var(--spacing) * 3.5)',
-    flexShrink: 0,
-    color: colors.successAccent,
-  },
-  pending: {
-    width: 'calc(var(--spacing) * 3.5)',
-    height: 'calc(var(--spacing) * 3.5)',
-    flexShrink: 0,
-    color: colors.textPlaceholder,
-  },
-});

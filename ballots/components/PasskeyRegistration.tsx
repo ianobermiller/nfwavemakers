@@ -1,5 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../src/colors.stylex.ts';
 import { ContentSkeleton } from '@/ContentSkeleton.tsx';
 import { useEffect, useState } from 'react';
 import {
@@ -13,28 +11,15 @@ import {
 import { errorMessage } from '../data/pocketbase.ts';
 
 type PasskeyList =
-  | {
-      kind: 'loading';
-    }
-  | {
-      kind: 'error';
-      message: string;
-    }
-  | {
-      kind: 'ready';
-      items: SavedPasskey[];
-    };
+  | { kind: 'loading' }
+  | { kind: 'error'; message: string }
+  | { kind: 'ready'; items: SavedPasskey[] };
+
 async function loadPasskeyList(): Promise<PasskeyList> {
   try {
-    return {
-      kind: 'ready',
-      items: await listPasskeys(),
-    };
+    return { kind: 'ready', items: await listPasskeys() };
   } catch (cause: unknown) {
-    return {
-      kind: 'error',
-      message: errorMessage(cause, 'Could not load your passkeys'),
-    };
+    return { kind: 'error', message: errorMessage(cause, 'Could not load your passkeys') };
   }
 }
 
@@ -43,10 +28,9 @@ export function PasskeyRegistration(): React.JSX.Element {
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState<'register' | 'remove' | null>(null);
   const [supported, setSupported] = useState(false);
-  const [list, setList] = useState<PasskeyList>({
-    kind: 'loading',
-  });
+  const [list, setList] = useState<PasskeyList>({ kind: 'loading' });
   const [confirmId, setConfirmId] = useState<string | null>(null);
+
   useEffect(() => {
     let cancelled = false;
     void passkeysUsable().then((usable) => {
@@ -56,6 +40,7 @@ export function PasskeyRegistration(): React.JSX.Element {
       cancelled = true;
     };
   }, []);
+
   useEffect(() => {
     let cancelled = false;
     void loadPasskeyList().then((result) => {
@@ -65,12 +50,12 @@ export function PasskeyRegistration(): React.JSX.Element {
       cancelled = true;
     };
   }, []);
+
   async function reload(): Promise<void> {
-    setList({
-      kind: 'loading',
-    });
+    setList({ kind: 'loading' });
     setList(await loadPasskeyList());
   }
+
   async function register(): Promise<void> {
     setBusy('register');
     setError('');
@@ -90,6 +75,7 @@ export function PasskeyRegistration(): React.JSX.Element {
       setBusy(null);
     }
   }
+
   async function remove(passkey: SavedPasskey): Promise<void> {
     setBusy('remove');
     setError('');
@@ -98,10 +84,7 @@ export function PasskeyRegistration(): React.JSX.Element {
       await removePasskey(passkey.id);
       setList((current) =>
         current.kind === 'ready'
-          ? {
-              kind: 'ready',
-              items: current.items.filter((item) => item.id !== passkey.id),
-            }
+          ? { kind: 'ready', items: current.items.filter((item) => item.id !== passkey.id) }
           : current,
       );
       setConfirmId(null);
@@ -114,25 +97,29 @@ export function PasskeyRegistration(): React.JSX.Element {
       setBusy(null);
     }
   }
+
   return (
-    <section aria-labelledby="passkeys-heading" {...stylex.props(styles.section)}>
-      <h2 id="passkeys-heading" {...stylex.props(styles.heading)}>
+    <section
+      aria-labelledby="passkeys-heading"
+      className="border-t border-slate-200 dark:border-slate-700 pt-5 mt-1"
+    >
+      <h2 id="passkeys-heading" className="font-semibold text-slate-800 dark:text-slate-100">
         Passkeys
       </h2>
-      <p {...stylex.props(styles.description)}>
+      <p className="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-3">
         {supported
           ? 'Use Face ID, Touch ID, or your device screen lock to sign in.'
           : 'You can manage saved passkeys here. To add one, use a browser with a device authenticator.'}
       </p>
       {list.kind === 'loading' && <ContentSkeleton label="Loading passkeys" />}
       {list.kind === 'error' && (
-        <div {...stylex.props(styles.loadError)}>
-          <p role="alert" {...stylex.props(styles.errorMessage)}>
+        <div className="mb-3">
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {list.message}
           </p>
           <button
             type="button"
-            {...stylex.props(styles.retryButton)}
+            className="mt-2 text-sm font-semibold text-nf-blue dark:text-nf-blue-d underline cursor-pointer"
             onClick={() => {
               void reload();
             }}
@@ -143,15 +130,22 @@ export function PasskeyRegistration(): React.JSX.Element {
       )}
       {list.kind === 'ready' &&
         (list.items.length === 0 ? (
-          <p {...stylex.props(styles.emptyMessage)}>You haven’t added any passkeys yet.</p>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mb-3">
+            You haven’t added any passkeys yet.
+          </p>
         ) : (
-          <ul aria-label="Saved passkeys" {...stylex.props(styles.passkeyList)}>
+          <ul aria-label="Saved passkeys" className="flex flex-col gap-3 mb-3">
             {list.items.map((passkey) => (
-              <li key={passkey.id} {...stylex.props(styles.passkeyRow)}>
-                <div {...stylex.props(styles.passkeyDetails)}>
-                  <div {...stylex.props(styles.passkeyIdentity)}>
-                    <p {...stylex.props(styles.providerName)}>{passkey.provider}</p>
-                    <p {...stylex.props(styles.addedDate)}>
+              <li
+                key={passkey.id}
+                className="rounded-xl border border-slate-200 dark:border-slate-700 p-3"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-semibold text-sm text-slate-800 dark:text-slate-100">
+                      {passkey.provider}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                       Added{' '}
                       <time dateTime={passkey.registeredAt}>
                         {new Date(passkey.registeredAt).toLocaleDateString(undefined, {
@@ -161,14 +155,18 @@ export function PasskeyRegistration(): React.JSX.Element {
                         })}
                       </time>
                     </p>
-                    {passkey.rpid && <p {...stylex.props(styles.relyingParty)}>{passkey.rpid}</p>}
+                    {passkey.rpid && (
+                      <p className="text-xs text-slate-500 dark:text-slate-400 break-all mt-1">
+                        {passkey.rpid}
+                      </p>
+                    )}
                   </div>
                   {confirmId !== passkey.id && (
                     <button
                       type="button"
                       disabled={busy !== null}
                       aria-label={`Remove ${passkey.provider}`}
-                      {...stylex.props(styles.removeButton)}
+                      className="shrink-0 p-2 text-sm font-semibold text-red-600 dark:text-red-400 cursor-pointer disabled:opacity-50"
                       onClick={() => {
                         setConfirmId(passkey.id);
                         setError('');
@@ -180,17 +178,17 @@ export function PasskeyRegistration(): React.JSX.Element {
                   )}
                 </div>
                 {confirmId === passkey.id && (
-                  <div {...stylex.props(styles.confirmation)}>
-                    <p {...stylex.props(styles.confirmationMessage)}>
+                  <div className="mt-3">
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
                       Remove this passkey? It will no longer sign you in. You can still use your
                       password or an email code.
                     </p>
-                    <div {...stylex.props(styles.confirmationActions)}>
+                    <div className="flex gap-2 mt-3">
                       <button
                         type="button"
                         disabled={busy !== null}
                         onClick={() => setConfirmId(null)}
-                        {...stylex.props(styles.cancelButton)}
+                        className="flex-1 rounded-lg border border-slate-300 dark:border-slate-600 py-2 text-sm font-semibold text-slate-700 dark:text-slate-200 cursor-pointer disabled:opacity-50"
                       >
                         Cancel
                       </button>
@@ -198,7 +196,7 @@ export function PasskeyRegistration(): React.JSX.Element {
                         type="button"
                         disabled={busy !== null}
                         onClick={() => void remove(passkey)}
-                        {...stylex.props(styles.confirmRemoveButton)}
+                        className="flex-1 rounded-lg bg-red-700 py-2 text-sm font-semibold text-white cursor-pointer disabled:opacity-50"
                       >
                         {busy === 'remove' ? 'Removing…' : 'Remove passkey'}
                       </button>
@@ -210,18 +208,18 @@ export function PasskeyRegistration(): React.JSX.Element {
           </ul>
         ))}
       {error && (
-        <p {...stylex.props(styles.registrationError)} role="alert">
+        <p className="text-red-600 dark:text-red-400 text-sm mb-3" role="alert">
           {error}
         </p>
       )}
       {notice && (
-        <p {...stylex.props(styles.registrationNotice)} role="status">
+        <p className="text-sm text-emerald-700 dark:text-emerald-300 mb-3" role="status">
           {notice}
         </p>
       )}
       {supported && (
         <button
-          {...stylex.props(styles.addButton)}
+          className="w-full py-3 border-2 border-nf-blue dark:border-nf-blue-d text-nf-blue dark:text-nf-blue-d enabled:hover:bg-nf-blue-light enabled:dark:hover:bg-slate-700 font-semibold rounded-xl cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           disabled={busy !== null}
           onClick={() => void register()}
           type="button"
@@ -232,190 +230,3 @@ export function PasskeyRegistration(): React.JSX.Element {
     </section>
   );
 }
-
-const styles = stylex.create({
-  section: {
-    marginTop: 'calc(var(--spacing) * 1)',
-    borderTopStyle: 'solid',
-    borderTopWidth: '1px',
-    borderColor: colors.border,
-    paddingTop: 'calc(var(--spacing) * 5)',
-  },
-  heading: {
-    fontWeight: 'var(--font-weight-semibold)',
-    color: colors.text,
-  },
-  description: {
-    marginTop: 'calc(var(--spacing) * 1)',
-    marginBottom: 'calc(var(--spacing) * 3)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.textMuted,
-  },
-  loadError: {
-    marginBottom: 'calc(var(--spacing) * 3)',
-  },
-  errorMessage: {
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.error,
-  },
-  retryButton: {
-    marginTop: 'calc(var(--spacing) * 2)',
-    cursor: 'pointer',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: colors.brand,
-    textDecorationLine: 'underline',
-  },
-  emptyMessage: {
-    marginBottom: 'calc(var(--spacing) * 3)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.textMuted,
-  },
-  passkeyList: {
-    marginBottom: 'calc(var(--spacing) * 3)',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'calc(var(--spacing) * 3)',
-  },
-  passkeyRow: {
-    borderRadius: 'var(--radius-xl)',
-    borderStyle: 'solid',
-    borderWidth: '1px',
-    borderColor: colors.border,
-    padding: 'calc(var(--spacing) * 3)',
-  },
-  passkeyDetails: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 'calc(var(--spacing) * 3)',
-  },
-  passkeyIdentity: {
-    minWidth: 'calc(var(--spacing) * 0)',
-  },
-  providerName: {
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: colors.text,
-  },
-  addedDate: {
-    marginTop: 'calc(var(--spacing) * 1)',
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    color: colors.textMuted,
-  },
-  relyingParty: {
-    marginTop: 'calc(var(--spacing) * 1)',
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    wordBreak: 'break-all',
-    color: colors.textMuted,
-  },
-  removeButton: {
-    flexShrink: 0,
-    cursor: 'pointer',
-    padding: 'calc(var(--spacing) * 2)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: colors.error,
-    opacity: {
-      default: null,
-      ':disabled': '50%',
-    },
-  },
-  confirmation: {
-    marginTop: 'calc(var(--spacing) * 3)',
-  },
-  confirmationMessage: {
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.textSecondary,
-  },
-  confirmationActions: {
-    marginTop: 'calc(var(--spacing) * 3)',
-    display: 'flex',
-    gap: 'calc(var(--spacing) * 2)',
-  },
-  cancelButton: {
-    flex: '1',
-    cursor: 'pointer',
-    borderRadius: 'var(--radius-lg)',
-    borderStyle: 'solid',
-    borderWidth: '1px',
-    borderColor: colors.borderStrong,
-    paddingTop: 'calc(var(--spacing) * 2)',
-    paddingBottom: 'calc(var(--spacing) * 2)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: colors.textLabel,
-    opacity: {
-      default: null,
-      ':disabled': '50%',
-    },
-  },
-  confirmRemoveButton: {
-    flex: '1',
-    cursor: 'pointer',
-    borderRadius: 'var(--radius-lg)',
-    backgroundColor: 'var(--color-red-700)',
-    paddingTop: 'calc(var(--spacing) * 2)',
-    paddingBottom: 'calc(var(--spacing) * 2)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: 'var(--color-white)',
-    opacity: {
-      default: null,
-      ':disabled': '50%',
-    },
-  },
-  registrationError: {
-    marginBottom: 'calc(var(--spacing) * 3)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.error,
-  },
-  registrationNotice: {
-    marginBottom: 'calc(var(--spacing) * 3)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.success,
-  },
-  addButton: {
-    width: '100%',
-    cursor: {
-      default: 'pointer',
-      ':disabled': 'not-allowed',
-    },
-    borderRadius: 'var(--radius-xl)',
-    borderStyle: 'solid',
-    borderWidth: '2px',
-    borderColor: colors.brand,
-    paddingTop: 'calc(var(--spacing) * 3)',
-    paddingBottom: 'calc(var(--spacing) * 3)',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: colors.brand,
-    transitionProperty:
-      'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --style-gradient-from, --style-gradient-via, --style-gradient-to',
-    transitionTimingFunction: 'var(--style-ease, var(--default-transition-timing-function))',
-    transitionDuration: 'var(--style-duration, var(--default-transition-duration))',
-    backgroundColor: {
-      default: null,
-      '@media (hover: hover)': {
-        default: null,
-        ':enabled:hover': colors.surfaceSelected,
-      },
-    },
-    opacity: {
-      default: null,
-      ':disabled': '50%',
-    },
-  },
-});

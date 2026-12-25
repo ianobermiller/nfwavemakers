@@ -78,7 +78,7 @@ for (const scenario of [
         await expect(skeleton.locator('tbody tr').first().locator('td')).toHaveCount(4);
       }
 
-      await expect(skeleton.getByText(scenario.label, { exact: true })).toHaveText(scenario.label);
+      await expect(skeleton.locator('.sr-only')).toHaveText(scenario.label);
       await skeleton.scrollIntoViewIfNeeded();
       await reviewScreenshot(page, {
         path: `/tmp/nfw-qhq6-matched-${scenario.name}-${info.project.name}.png`,

@@ -1,4 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
 import { SpeechBallots } from './dashboard/SpeechBallots.tsx';
 import type { Role } from '../types.ts';
 import { preloadDashboard } from '../hooks/data.ts';
@@ -24,7 +23,7 @@ export function Dashboard({ userId, role, section = 'debates' }: Props): React.J
   preloadDashboard(role);
   return (
     <PageLayout title="Debates" adminSection="dashboard">
-      <div {...stylex.props(styles.sections)}>
+      <div className="flex flex-col gap-6">
         {role === 'student' && <UpcomingDebates role={role} />}
         {(role === 'parent' || role === 'admin') && <ParentDashboard />}
         {role === 'student' && <StudentDashboard userId={userId} />}
@@ -32,11 +31,3 @@ export function Dashboard({ userId, role, section = 'debates' }: Props): React.J
     </PageLayout>
   );
 }
-
-const styles = stylex.create({
-  sections: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'calc(var(--spacing) * 6)',
-  },
-});

@@ -1,5 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from './colors.stylex.ts';
 import { Component, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { clearLiveErrors } from '../ballots/lib/liveQuery.ts';
 import { RouteSkeleton } from './RouteSkeleton.tsx';
@@ -10,6 +8,7 @@ type NavPage = 'home' | 'about' | 'schedule' | 'lessons' | 'ballots' | 'join';
 
 /** Wait this long before showing the bar so a cached switch never flashes. */
 const PENDING_BAR_DELAY_MS = 800;
+
 function navCurrent(path: string): NavPage {
   const segment = path.split('/')[0] ?? '';
   if (segment === 'about') return 'about';
@@ -25,20 +24,24 @@ function NavigationPending({ pending }: { pending: boolean }): React.JSX.Element
 
   // Drop the bar as soon as the transition ends. Show it only after a timer.
   if (!pending && visible) setVisible(false);
+
   useEffect(() => {
     if (!pending) return undefined;
     const id = window.setTimeout(() => setVisible(true), PENDING_BAR_DELAY_MS);
     return () => window.clearTimeout(id);
   }, [pending]);
+
   return (
     <>
       <div
         aria-hidden={visible ? undefined : true}
         aria-valuetext={visible ? 'Loading page' : undefined}
-        {...stylex.props(styles.progressBar, visible ? styles.visible : styles.hidden)}
+        className={`pointer-events-none fixed inset-x-0 top-0 z-[60] h-1 bg-white transition-opacity ${
+          visible ? 'animate-pulse opacity-100' : 'opacity-0'
+        }`}
         role="progressbar"
       />
-      <div aria-live="polite" {...stylex.props(styles.liveRegion)}>
+      <div aria-live="polite" className="sr-only">
         {visible ? 'Loading page' : ''}
       </div>
     </>
@@ -62,34 +65,36 @@ interface BoundaryState {
 }
 
 class RouteErrorBoundary extends Component<BoundaryProps, BoundaryState> {
-  override state: BoundaryState = {
-    error: undefined,
-  };
+  override state: BoundaryState = { error: undefined };
+
   static getDerivedStateFromError(error: unknown): BoundaryState {
-    return {
-      error,
-    };
+    return { error };
   }
+
   override componentDidCatch(error: unknown): void {
     console.error('Page failed to load', error);
   }
+
   private retry = (): void => {
     if (this.state.error instanceof RouteModuleError) {
       window.location.reload();
       return;
     }
     clearLiveErrors();
-    this.setState({
-      error: undefined,
-    });
+    this.setState({ error: undefined });
   };
+
   override render(): ReactNode {
     if (this.state.error === undefined) return this.props.children;
     return (
       <SiteLayout current="ballots">
-        <div {...stylex.props(styles.errorPanel)}>
-          <p {...stylex.props(styles.errorMessage)}>Couldn’t load this page.</p>
-          <button {...stylex.props(styles.retryButton)} onClick={this.retry} type="button">
+        <div className="mx-auto w-full max-w-4xl flex-1 px-3 py-5 sm:px-4 sm:py-6">
+          <p className="text-sm text-slate-700 dark:text-slate-200">Couldn’t load this page.</p>
+          <button
+            className="mt-3 cursor-pointer rounded-lg border-none bg-nf-blue px-3 py-2 text-sm font-semibold text-white dark:bg-nf-blue-d"
+            onClick={this.retry}
+            type="button"
+          >
             Try again
           </button>
         </div>
@@ -116,80 +121,3 @@ export function RouteReady({
     </>
   );
 }
-
-const styles = stylex.create({
-  visible: {
-    animation: 'var(--animate-pulse)',
-    opacity: '100%',
-  },
-  hidden: {
-    opacity: '0%',
-  },
-  progressBar: {
-    pointerEvents: 'none',
-    position: 'fixed',
-    left: 'calc(var(--spacing) * 0)',
-    right: 'calc(var(--spacing) * 0)',
-    top: 'calc(var(--spacing) * 0)',
-    zIndex: 60,
-    height: 'calc(var(--spacing) * 1)',
-    backgroundColor: 'var(--color-white)',
-    transitionProperty: 'opacity',
-    transitionTimingFunction: 'var(--style-ease, var(--default-transition-timing-function))',
-    transitionDuration: 'var(--style-duration, var(--default-transition-duration))',
-  },
-  liveRegion: {
-    position: 'absolute',
-    width: '1px',
-    height: '1px',
-    padding: '0',
-    margin: '-1px',
-    overflow: 'hidden',
-    clipPath: 'inset(50%)',
-    whiteSpace: 'nowrap',
-    borderWidth: '0',
-  },
-  errorPanel: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    width: '100%',
-    maxWidth: 'var(--container-4xl)',
-    flex: '1',
-    paddingLeft: {
-      default: 'calc(var(--spacing) * 3)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 4)',
-    },
-    paddingRight: {
-      default: 'calc(var(--spacing) * 3)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 4)',
-    },
-    paddingTop: {
-      default: 'calc(var(--spacing) * 5)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 6)',
-    },
-    paddingBottom: {
-      default: 'calc(var(--spacing) * 5)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 6)',
-    },
-  },
-  errorMessage: {
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.textLabel,
-  },
-  retryButton: {
-    marginTop: 'calc(var(--spacing) * 3)',
-    cursor: 'pointer',
-    borderRadius: 'var(--radius-lg)',
-    borderStyle: 'none',
-    backgroundColor: colors.brand,
-    paddingLeft: 'calc(var(--spacing) * 3)',
-    paddingRight: 'calc(var(--spacing) * 3)',
-    paddingTop: 'calc(var(--spacing) * 2)',
-    paddingBottom: 'calc(var(--spacing) * 2)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: 'var(--color-white)',
-  },
-});

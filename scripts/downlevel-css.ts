@@ -5,7 +5,7 @@ import type { Plugin } from 'vite';
 // Firefox ESR 115). Those engines drop @layer entirely, ignore oklch(), and
 // reject gradients that say "in oklab" — which removes layout and hides text
 // that sits on those gradients. iOS Safari is new enough that none of this shows.
-export const CSS_TARGETS = {
+const TARGETS = {
   android: 80 << 16,
   chrome: 80 << 16,
   firefox: 90 << 16,
@@ -17,17 +17,12 @@ export const CSS_TARGETS = {
 export function downlevelCss(): Plugin {
   return {
     name: 'downlevel-css',
-    // Transform the global reset and rich-content CSS before Vite extracts it.
+    // After Tailwind (also `pre`, registered first) and before Vite extracts CSS.
     enforce: 'pre',
     transform(code, id) {
       const path = id.split('?', 1)[0] ?? id;
       if (!path.endsWith('.css') || path.includes('node_modules')) return null;
-      if (
-        !code.includes('@layer') &&
-        !code.includes('oklch(') &&
-        !code.includes('in oklab') &&
-        !code.includes('light-dark(')
-      ) {
+      if (!code.includes('@layer') && !code.includes('oklch(') && !code.includes('in oklab')) {
         return null;
       }
       const prepared = stripGradientInterpolation(unwrapLayers(code));
@@ -35,9 +30,8 @@ export function downlevelCss(): Plugin {
         filename: path,
         code: Buffer.from(prepared),
         errorRecovery: true,
-        include:
-          Features.Colors | Features.Nesting | Features.MediaQueries | Features.LogicalProperties,
-        targets: CSS_TARGETS,
+        include: Features.Colors | Features.Nesting | Features.MediaQueries | Features.LogicalProperties,
+        targets: TARGETS,
       });
       return { code: result.code.toString(), map: null };
     },
@@ -69,7 +63,7 @@ function unwrapLayers(css: string): string {
 }
 
 function stripGradientInterpolation(css: string): string {
-  return css.replaceAll(/(--style-gradient-position:[^;}]*) in oklab/g, '$1');
+  return css.replaceAll(/(--tw-gradient-position:[^;}]*) in oklab/g, '$1');
 }
 
 function matchingBrace(css: string, open: number): number {

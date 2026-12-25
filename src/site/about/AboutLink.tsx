@@ -1,4 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
 import type { AnchorHTMLAttributes } from 'react';
 import { navigate } from '../../hooks/useHashRoute.ts';
 
@@ -9,7 +8,7 @@ export function AboutLink({
   return (
     <a
       href={href}
-      {...stylex.props(styles.link)}
+      className="text-nf-blue-mid group-hover/about:underline"
       {...rest}
       onClick={(event) => {
         if (href === '/schedule' || href === '/lessons' || href?.startsWith('/lessons/')) {
@@ -20,13 +19,3 @@ export function AboutLink({
     />
   );
 }
-
-const styles = stylex.create({
-  link: {
-    color: 'var(--color-nf-blue-mid)',
-    textDecorationLine: {
-      default: null,
-      '@media (hover: hover)': { default: null, [stylex.when.ancestor(':hover')]: 'underline' },
-    },
-  },
-});

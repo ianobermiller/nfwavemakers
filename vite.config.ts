@@ -1,12 +1,11 @@
 import { cpSync, createReadStream, existsSync, statSync, writeFileSync } from 'node:fs';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import stylex from '@stylexjs/unplugin';
+import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import type { Connect, Plugin } from 'vite';
 import { defineConfig } from 'vite';
-import { CSS_TARGETS, downlevelCss } from './scripts/downlevel-css';
-import { Features } from 'lightningcss';
+import { downlevelCss } from './scripts/downlevel-css';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const imagesDir = resolve(root, 'images');
@@ -88,21 +87,7 @@ export default defineConfig({
   define: {
     'import.meta.env.VITE_BUILD_TIME': JSON.stringify(new Date().toISOString()),
   },
-  plugins: [
-    stylex.vite({
-      useCSSLayers: false,
-      dev: process.env['NODE_ENV'] === 'development',
-      runtimeInjection: false,
-      lightningcssOptions: {
-        targets: CSS_TARGETS,
-        include:
-          Features.Colors | Features.Nesting | Features.MediaQueries | Features.LogicalProperties,
-      },
-    }),
-    react(),
-    downlevelCss(),
-    clubSite(),
-  ],
+  plugins: [react(), tailwindcss(), downlevelCss(), clubSite()],
   resolve: {
     alias: [{ find: /^@\//, replacement: `${resolve(root, 'src')}/` }],
   },

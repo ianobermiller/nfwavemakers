@@ -1,9 +1,8 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from './colors.stylex.ts';
 import { DelayedLoader } from './DelayedLoader.tsx';
 import { DebateTable, ListTable, tableColumns } from '../ballots/components/ui/ListTable.tsx';
 
 export type SkeletonTableLayout = keyof typeof tableColumns | 'manage';
+
 function PlaceholderRows({
   layout,
   rows = 3,
@@ -13,56 +12,42 @@ function PlaceholderRows({
   rows?: number;
   label?: string;
 }): React.JSX.Element {
-  const columns: {
-    label: string;
-    xstyle?: stylex.StyleXStyles;
-  }[] =
+  const columns: { label: string; className?: string }[] =
     layout === 'manage'
-      ? [
-          ...tableColumns.debates,
-          {
-            label: 'Actions',
-            xstyle: styles.actionsColumn,
-          },
-        ]
+      ? [...tableColumns.debates, { label: 'Actions', className: 'w-10 sm:w-20 max-sm:text-[0px]' }]
       : tableColumns[layout];
   return (
     <>
-      {Array.from(
-        {
-          length: rows,
-        },
-        (_, index) => (
-          <tr
-            key={index}
-            role={label ? 'status' : undefined}
-            aria-label={label}
-            aria-busy={label ? true : undefined}
-            {...stylex.props(styles.loadingRow)}
-          >
-            {columns.map((column, columnIndex) => (
-              <td key={column.label} {...stylex.props(column.xstyle)}>
-                {label && columnIndex === 0 && (
-                  <span {...stylex.props(styles.screenReaderOnly)}>{label}</span>
+      {Array.from({ length: rows }, (_, index) => (
+        <tr
+          key={index}
+          role={label ? 'status' : undefined}
+          aria-label={label}
+          aria-busy={label ? true : undefined}
+          className="animate-pulse motion-reduce:animate-none"
+        >
+          {columns.map((column, columnIndex) => (
+            <td key={column.label} className={column.className}>
+              {label && columnIndex === 0 && <span className="sr-only">{label}</span>}
+              <div aria-hidden="true" className="flex min-h-11 flex-col justify-center gap-2">
+                <div
+                  className={
+                    column.label === 'Actions'
+                      ? 'h-5 w-2 rounded bg-slate-200 dark:bg-slate-700'
+                      : 'h-3 w-3/4 rounded bg-slate-200 dark:bg-slate-700'
+                  }
+                />
+                {columnIndex === 0 && (
+                  <div className="h-3 w-1/2 rounded bg-slate-200 dark:bg-slate-700" />
                 )}
-                <div aria-hidden="true" {...stylex.props(styles.cellContent)}>
-                  <div
-                    {...stylex.props(
-                      column.label === 'Actions'
-                        ? styles.actionPlaceholder
-                        : styles.textPlaceholder,
-                    )}
-                  />
-                  {columnIndex === 0 && <div {...stylex.props(styles.secondaryPlaceholder)} />}
-                  {columnIndex === 0 && layout !== 'feedback' && (
-                    <div {...stylex.props(styles.detailPlaceholder)} />
-                  )}
-                </div>
-              </td>
-            ))}
-          </tr>
-        ),
-      )}
+                {columnIndex === 0 && layout !== 'feedback' && (
+                  <div className="h-3 w-2/3 rounded bg-slate-200 dark:bg-slate-700 sm:hidden" />
+                )}
+              </div>
+            </td>
+          ))}
+        </tr>
+      ))}
     </>
   );
 }
@@ -93,79 +78,8 @@ export function TableSkeleton({
   return layout === 'manage' || layout === 'debates' ? (
     <DebateTable actions={layout === 'manage'}>{body}</DebateTable>
   ) : (
-    <ListTable label="Loading rows" columns={columns} xstyle={styles.table}>
+    <ListTable label="Loading rows" columns={columns} className="sm:table-fixed">
       {body}
     </ListTable>
   );
 }
-
-const styles = stylex.create({
-  actionsColumn: {
-    width: {
-      default: 'calc(var(--spacing) * 10)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 20)',
-    },
-    fontSize: {
-      default: null,
-      '@media (width < 40rem)': '0px',
-    },
-  },
-  loadingRow: {
-    animation: {
-      default: 'var(--animate-pulse)',
-      '@media (prefers-reduced-motion: reduce)': 'none',
-    },
-  },
-  screenReaderOnly: {
-    position: 'absolute',
-    width: '1px',
-    height: '1px',
-    padding: '0',
-    margin: '-1px',
-    overflow: 'hidden',
-    clipPath: 'inset(50%)',
-    whiteSpace: 'nowrap',
-    borderWidth: '0',
-  },
-  cellContent: {
-    display: 'flex',
-    minHeight: 'calc(var(--spacing) * 11)',
-    flexDirection: 'column',
-    justifyContent: 'center',
-    gap: 'calc(var(--spacing) * 2)',
-  },
-  actionPlaceholder: {
-    height: 'calc(var(--spacing) * 5)',
-    width: 'calc(var(--spacing) * 2)',
-    borderRadius: '0.25rem',
-    backgroundColor: colors.border,
-  },
-  textPlaceholder: {
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(3 / 4 * 100%)',
-    borderRadius: '0.25rem',
-    backgroundColor: colors.border,
-  },
-  secondaryPlaceholder: {
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(1 / 2 * 100%)',
-    borderRadius: '0.25rem',
-    backgroundColor: colors.border,
-  },
-  detailPlaceholder: {
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(2 / 3 * 100%)',
-    borderRadius: '0.25rem',
-    backgroundColor: colors.border,
-    display: {
-      default: null,
-      '@media (width >= 40rem)': 'none',
-    },
-  },
-  table: {
-    tableLayout: {
-      default: null,
-      '@media (width >= 40rem)': 'fixed',
-    },
-  },
-});

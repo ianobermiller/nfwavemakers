@@ -1,11 +1,10 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../../src/colors.stylex.ts';
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
 import { KebabIcon } from './KebabIcon.tsx';
 
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'className'> & {
   'aria-label': string;
 };
+
 export const MoreActionsButton = forwardRef<HTMLButtonElement, Props>(
   function MoreActionsButton(props, ref): React.JSX.Element {
     return (
@@ -13,7 +12,7 @@ export const MoreActionsButton = forwardRef<HTMLButtonElement, Props>(
         ref={ref}
         type="button"
         aria-haspopup="menu"
-        {...stylex.props(styles.trigger)}
+        className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg p-1.5 text-slate-500 dark:text-slate-400 enabled:hover:bg-slate-100 enabled:dark:hover:bg-slate-700 enabled:hover:text-slate-800 enabled:dark:hover:text-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
         {...props}
       >
         <KebabIcon />
@@ -21,38 +20,3 @@ export const MoreActionsButton = forwardRef<HTMLButtonElement, Props>(
     );
   },
 );
-
-const styles = stylex.create({
-  trigger: {
-    display: 'inline-flex',
-    minHeight: 'calc(var(--spacing) * 11)',
-    minWidth: 'calc(var(--spacing) * 11)',
-    flexShrink: 0,
-    cursor: {
-      default: 'pointer',
-      ':disabled': 'not-allowed',
-    },
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 'var(--radius-lg)',
-    padding: 'calc(var(--spacing) * 1.5)',
-    color: {
-      default: colors.textMuted,
-      '@media (hover: hover)': {
-        default: null,
-        ':enabled:hover': colors.text,
-      },
-    },
-    backgroundColor: {
-      default: null,
-      '@media (hover: hover)': {
-        default: null,
-        ':enabled:hover': colors.surfaceHover,
-      },
-    },
-    opacity: {
-      default: null,
-      ':disabled': '50%',
-    },
-  },
-});

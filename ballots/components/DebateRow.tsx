@@ -1,6 +1,3 @@
-import { ListTableRow, ListTableCell } from './ui/ListTable.tsx';
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../src/colors.stylex.ts';
 import type { Debate, User, SubmittedBallotSummary } from '../data/model.ts';
 import { useDebateCard } from '../hooks/data.ts';
 import type { Winner } from '../types.ts';
@@ -51,18 +48,18 @@ function DebateRowShell({
   ));
   const label = (
     <>
-      <span {...stylex.props(styles.matchup)}>
+      <span className="flex min-w-0 items-baseline gap-1 font-semibold">
         {affTeam.length || negTeam.length ? (
           <>
             <span
-              {...stylex.props(styles.teamName)}
+              className="min-w-0 truncate"
               title={affTeam.map((member) => member.name ?? member.id).join(' / ')}
             >
               {formatTeam(affTeam)}
             </span>
-            <span {...stylex.props(styles.versus)}>vs</span>
+            <span className="shrink-0 font-normal text-slate-500 dark:text-slate-400">vs</span>
             <span
-              {...stylex.props(styles.teamName)}
+              className="min-w-0 truncate"
               title={negTeam.map((member) => member.name ?? member.id).join(' / ')}
             >
               {formatTeam(negTeam)}
@@ -72,29 +69,37 @@ function DebateRowShell({
           'Speakers not selected'
         )}
       </span>
-      {winnerBadge && <span {...stylex.props(styles.winnerBadge)}>{winnerBadge}</span>}
-      {debate?.caseTitle && <span {...stylex.props(styles.winnerBadge)}>{debate.caseTitle}</span>}
-      <span {...stylex.props(styles.judgeSummary)}>
+      {winnerBadge && (
+        <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
+          {winnerBadge}
+        </span>
+      )}
+      {debate?.caseTitle && (
+        <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
+          {debate.caseTitle}
+        </span>
+      )}
+      <span className="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400 sm:hidden">
         {debate?.date || 'No date'}
         {debate?.room && ` · ${debate.room}`}
       </span>
     </>
   );
   return (
-    <ListTableRow
+    <tr
       id={isExpanded === undefined ? id : undefined}
       onClick={(event) => {
         event.stopPropagation();
         onClick?.();
       }}
-      xstyle={onClick ? styles.interactiveRow : undefined}
+      className={onClick ? 'cursor-pointer' : undefined}
     >
-      <ListTableCell xstyle={styles.debateCell}>
+      <td className="w-full max-w-0 sm:w-[48%]">
         {onClick ? (
           <button
             type="button"
             id={isExpanded !== undefined ? id : undefined}
-            {...stylex.props(styles.debateButton)}
+            className="min-h-11 w-full text-left"
             aria-label={[
               debate?.date,
               debate?.room,
@@ -118,22 +123,22 @@ function DebateRowShell({
           <div>{label}</div>
         )}
         {judges.length > 0 && (
-          <span {...stylex.props(styles.judgeSummary)}>
+          <span className="mt-1 block text-xs font-normal text-slate-500 dark:text-slate-400 sm:hidden">
             Judge{judges.length === 1 ? '' : 's'}:{' '}
-            <span {...stylex.props(styles.judgeNames)}>{judgeNames}</span>
+            <span className="inline-flex flex-wrap gap-x-3 gap-y-1 align-middle">{judgeNames}</span>
           </span>
         )}
-      </ListTableCell>
-      <ListTableCell xstyle={styles.dateCell}>
-        <span {...stylex.props(styles.date)}>{debate?.date || 'No date'}</span>
-        <span {...stylex.props(styles.room)}>{debate?.room || '—'}</span>
-      </ListTableCell>
-      <ListTableCell xstyle={styles.judgesCell}>
-        <span {...stylex.props(styles.judgeLabel)}>Judge{judges.length === 1 ? '' : 's'}: </span>
-        <span {...stylex.props(styles.judgeName)}>{judges.length ? judgeNames : '—'}</span>
-      </ListTableCell>
+      </td>
+      <td className="hidden whitespace-nowrap text-xs sm:table-cell">
+        <span className="block font-medium">{debate?.date || 'No date'}</span>
+        <span className="text-slate-500 dark:text-slate-400">{debate?.room || '—'}</span>
+      </td>
+      <td className="hidden text-xs sm:table-cell">
+        <span className="sr-only">Judge{judges.length === 1 ? '' : 's'}: </span>
+        <span className="flex flex-col items-start gap-1">{judges.length ? judgeNames : '—'}</span>
+      </td>
       {(actions != null || isExpanded !== undefined) && (
-        <ListTableCell onClick={(event) => event.stopPropagation()}>
+        <td onClick={(event) => event.stopPropagation()}>
           {actions ??
             (isExpanded !== undefined ? (
               <button
@@ -145,14 +150,14 @@ function DebateRowShell({
                   event.stopPropagation();
                   onClick?.();
                 }}
-                {...stylex.props(styles.expandButton)}
+                className="min-h-11 min-w-6 text-slate-400"
               >
                 {isExpanded ? '−' : '+'}
               </button>
             ) : null)}
-        </ListTableCell>
+        </td>
       )}
-    </ListTableRow>
+    </tr>
   );
 }
 
@@ -190,6 +195,7 @@ function DebateRowLoaded({
   const debate = debateProp ?? data?.debate;
   const winner = winnerProp ?? data?.winner;
   const winnerBadge = judgeId != null ? winnerLabel(winner) : null;
+
   return (
     <DebateRowShell
       debate={debate}
@@ -220,6 +226,7 @@ export function DebateRow(props: DebateRowProps): React.JSX.Element {
       />
     );
   }
+
   return <DebateRowLoaded {...props} />;
 }
 
@@ -254,110 +261,3 @@ export function SubmittedBallotRow({
     />
   );
 }
-
-const styles = stylex.create({
-  matchup: {
-    display: 'flex',
-    minWidth: 'calc(var(--spacing) * 0)',
-    alignItems: 'baseline',
-    gap: 'calc(var(--spacing) * 1)',
-    fontWeight: 'var(--font-weight-semibold)',
-  },
-  teamName: {
-    minWidth: 'calc(var(--spacing) * 0)',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-  },
-  versus: {
-    flexShrink: 0,
-    fontWeight: 'var(--font-weight-normal)',
-    color: colors.textMuted,
-  },
-  winnerBadge: {
-    display: 'block',
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    fontWeight: 'var(--font-weight-normal)',
-    color: colors.textMuted,
-  },
-  judgeSummary: {
-    marginTop: 'calc(var(--spacing) * 1)',
-    display: {
-      default: 'block',
-      '@media (width >= 40rem)': 'none',
-    },
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    fontWeight: 'var(--font-weight-normal)',
-    color: colors.textMuted,
-  },
-  interactiveRow: {
-    cursor: 'pointer',
-  },
-  debateCell: {
-    width: {
-      default: '100%',
-      '@media (width >= 40rem)': '48%',
-    },
-    maxWidth: 'calc(var(--spacing) * 0)',
-  },
-  debateButton: {
-    minHeight: 'calc(var(--spacing) * 11)',
-    width: '100%',
-    textAlign: 'left',
-  },
-  judgeNames: {
-    display: 'inline-flex',
-    flexWrap: 'wrap',
-    columnGap: 'calc(var(--spacing) * 3)',
-    rowGap: 'calc(var(--spacing) * 1)',
-    verticalAlign: 'middle',
-  },
-  dateCell: {
-    display: {
-      default: 'none',
-      '@media (width >= 40rem)': 'table-cell',
-    },
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    whiteSpace: 'nowrap',
-  },
-  date: {
-    display: 'block',
-    fontWeight: 'var(--font-weight-medium)',
-  },
-  room: {
-    color: colors.textMuted,
-  },
-  judgesCell: {
-    display: {
-      default: 'none',
-      '@media (width >= 40rem)': 'table-cell',
-    },
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-  },
-  judgeLabel: {
-    position: 'absolute',
-    width: '1px',
-    height: '1px',
-    padding: '0',
-    margin: '-1px',
-    overflow: 'hidden',
-    clipPath: 'inset(50%)',
-    whiteSpace: 'nowrap',
-    borderWidth: '0',
-  },
-  judgeName: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: 'calc(var(--spacing) * 1)',
-  },
-  expandButton: {
-    minHeight: 'calc(var(--spacing) * 11)',
-    minWidth: 'calc(var(--spacing) * 6)',
-    color: 'var(--color-slate-400)',
-  },
-});

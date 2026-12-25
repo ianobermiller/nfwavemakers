@@ -1,5 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../colors.stylex.ts';
 import { useEffect } from 'react';
 import { deleteLesson } from '../../ballots/data/lessons.ts';
 import { useLessons } from '../../ballots/hooks/data.ts';
@@ -12,23 +10,27 @@ import { SiteLayout } from './SiteLayout.tsx';
 export function LessonsIndex(): React.JSX.Element {
   const lessonsLive = useLessons();
   const user = useAppUser();
+
   useEffect(() => {
     document.title = 'Lessons — North Florida Wavemakers';
   }, []);
+
   const lessons = lessonsLive.read();
   const isAdmin = user?.role === 'admin';
+
   async function handleDelete(id: string, title: string): Promise<void> {
     if (!window.confirm(`Delete “${title}”? This cannot be undone.`)) return;
     await deleteLesson(id);
   }
+
   return (
     <SiteLayout current="lessons">
-      <PageHero lead="Topics and homework from club." leadStyle={styles.heroLead} title="Lessons">
+      <PageHero lead="Topics and homework from club." leadClassName="text-balance" title="Lessons">
         {isAdmin && (
-          <p {...stylex.props(styles.editorActions)}>
+          <p className="mt-4">
             <a
               href="/lessons/new"
-              {...stylex.props(styles.newLessonLink)}
+              className="inline-flex cursor-pointer rounded-lg border border-white/40 bg-white/10 px-3 py-1.5 text-sm font-semibold text-white no-underline hover:bg-white/20 hover:no-underline"
               onClick={(event) => {
                 event.preventDefault();
                 navigate('lessons/new');
@@ -40,8 +42,8 @@ export function LessonsIndex(): React.JSX.Element {
         )}
       </PageHero>
 
-      <section {...stylex.props(styles.contentSection)}>
-        <div {...stylex.props(styles.container)}>
+      <section className="px-5 py-16">
+        <div className="mx-auto max-w-5xl">
           {lessons.length === 0 && <Muted>No lessons published yet.</Muted>}
           {lessons.length > 0 && (
             <>
@@ -49,20 +51,25 @@ export function LessonsIndex(): React.JSX.Element {
                 const forYear = lessons.filter((lesson) => lesson.year === year);
                 const seasonLabel = `${year}–${String(year + 1).slice(2)}`;
                 return (
-                  <div key={year} {...stylex.props(styles.yearGroup)}>
-                    <h2 {...stylex.props(styles.yearHeading)}>{seasonLabel}</h2>
-                    <div {...stylex.props(styles.lessonList)}>
+                  <div key={year} className="mb-10 last:mb-0">
+                    <h2 className="mb-6 text-3xl font-bold text-nf-blue dark:text-white">
+                      {seasonLabel}
+                    </h2>
+                    <div className="grid max-w-3xl gap-3">
                       {forYear.map((lesson) => (
-                        <div key={lesson.id} {...stylex.props(styles.lessonRow)}>
+                        <div
+                          key={lesson.id}
+                          className="flex items-stretch gap-2 rounded-lg border-l-4 border-nf-accent bg-white shadow-sm dark:bg-slate-800"
+                        >
                           <a
-                            {...stylex.props(styles.lessonLink)}
+                            className="min-w-0 flex-1 px-5 py-4 no-underline hover:no-underline"
                             href={`/lessons/${lesson.slug}`}
                             onClick={(event) => {
                               event.preventDefault();
                               navigate(`lessons/${lesson.slug}`);
                             }}
                           >
-                            <span {...stylex.props(styles.lessonNumber)}>
+                            <span className="block text-xs font-bold tracking-wide text-nf-blue-mid uppercase">
                               Lesson {lesson.number} ·{' '}
                               {new Date(lesson.date + 'T12:00:00').toLocaleDateString('en-US', {
                                 month: 'long',
@@ -70,12 +77,14 @@ export function LessonsIndex(): React.JSX.Element {
                                 year: 'numeric',
                               })}
                             </span>
-                            <span {...stylex.props(styles.lessonTitle)}>{lesson.title}</span>
+                            <span className="mt-1 block text-lg font-bold text-nf-blue dark:text-white">
+                              {lesson.title}
+                            </span>
                           </a>
                           {isAdmin && (
-                            <div {...stylex.props(styles.lessonActions)}>
+                            <div className="flex shrink-0 flex-col justify-center gap-1 border-l border-slate-100 px-3 py-2 dark:border-slate-700">
                               <button
-                                {...stylex.props(styles.editButton)}
+                                className="cursor-pointer border-none bg-transparent px-2 py-1 text-left text-xs font-semibold text-nf-blue-mid transition-colors hover:text-nf-blue dark:hover:text-sky-300"
                                 onClick={() => navigate(`lessons/edit/${lesson.id}`)}
                                 type="button"
                               >
@@ -83,7 +92,7 @@ export function LessonsIndex(): React.JSX.Element {
                               </button>
                               <button
                                 aria-label={`Delete ${lesson.title}`}
-                                {...stylex.props(styles.deleteButton)}
+                                className="cursor-pointer border-none bg-transparent px-2 py-1 text-left text-xs font-medium text-red-500 transition-colors hover:text-red-700 dark:text-red-400 dark:hover:text-red-200"
                                 onClick={() => void handleDelete(lesson.id, lesson.title)}
                                 type="button"
                               >
@@ -104,193 +113,3 @@ export function LessonsIndex(): React.JSX.Element {
     </SiteLayout>
   );
 }
-
-const styles = stylex.create({
-  heroLead: {
-    textWrap: 'balance',
-  },
-  editorActions: {
-    marginTop: 'calc(var(--spacing) * 4)',
-  },
-  newLessonLink: {
-    display: 'inline-flex',
-    cursor: 'pointer',
-    borderRadius: 'var(--radius-lg)',
-    borderStyle: 'solid',
-    borderWidth: '1px',
-    borderColor: 'var(--color-white-a40)',
-    backgroundColor: {
-      default: 'var(--color-white-a10)',
-      '@media (hover: hover)': {
-        default: null,
-        ':hover': 'var(--color-white-a20)',
-      },
-    },
-    paddingLeft: 'calc(var(--spacing) * 3)',
-    paddingRight: 'calc(var(--spacing) * 3)',
-    paddingTop: 'calc(var(--spacing) * 1.5)',
-    paddingBottom: 'calc(var(--spacing) * 1.5)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: 'var(--color-white)',
-    textDecorationLine: {
-      default: 'none',
-      '@media (hover: hover)': {
-        default: null,
-        ':hover': 'none',
-      },
-    },
-  },
-  contentSection: {
-    paddingLeft: 'calc(var(--spacing) * 5)',
-    paddingRight: 'calc(var(--spacing) * 5)',
-    paddingTop: 'calc(var(--spacing) * 16)',
-    paddingBottom: 'calc(var(--spacing) * 16)',
-  },
-  container: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    maxWidth: 'var(--container-5xl)',
-  },
-  yearGroup: {
-    marginBottom: {
-      default: 'calc(var(--spacing) * 10)',
-      ':last-child': 'calc(var(--spacing) * 0)',
-    },
-  },
-  yearHeading: {
-    marginBottom: 'calc(var(--spacing) * 6)',
-    fontSize: 'var(--text-3xl)',
-    lineHeight: 'var(--style-leading, var(--text-3xl--line-height))',
-    fontWeight: 'var(--font-weight-bold)',
-    color: colors.heading,
-  },
-  lessonList: {
-    display: 'grid',
-    maxWidth: 'var(--container-3xl)',
-    gap: 'calc(var(--spacing) * 3)',
-  },
-  lessonRow: {
-    display: 'flex',
-    alignItems: 'stretch',
-    gap: 'calc(var(--spacing) * 2)',
-    borderRadius: 'var(--radius-lg)',
-    borderLeftStyle: 'solid',
-    borderLeftWidth: '4px',
-    borderColor: 'var(--color-nf-accent)',
-    backgroundColor: colors.surface,
-    '--style-shadow':
-      '0 1px 3px 0 var(--style-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--style-shadow-color, rgb(0 0 0 / 0.1))',
-    boxShadow:
-      'var(--style-inset-shadow), var(--style-inset-ring-shadow), var(--style-ring-offset-shadow), var(--style-ring-shadow), var(--style-shadow)',
-  },
-  lessonLink: {
-    minWidth: 'calc(var(--spacing) * 0)',
-    flex: '1',
-    paddingLeft: 'calc(var(--spacing) * 5)',
-    paddingRight: 'calc(var(--spacing) * 5)',
-    paddingTop: 'calc(var(--spacing) * 4)',
-    paddingBottom: 'calc(var(--spacing) * 4)',
-    textDecorationLine: {
-      default: 'none',
-      '@media (hover: hover)': {
-        default: null,
-        ':hover': 'none',
-      },
-    },
-  },
-  lessonNumber: {
-    display: 'block',
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    fontWeight: 'var(--font-weight-bold)',
-    letterSpacing: 'var(--tracking-wide)',
-    color: 'var(--color-nf-blue-mid)',
-    textTransform: 'uppercase',
-  },
-  lessonTitle: {
-    marginTop: 'calc(var(--spacing) * 1)',
-    display: 'block',
-    fontSize: 'var(--text-lg)',
-    lineHeight: 'var(--style-leading, var(--text-lg--line-height))',
-    fontWeight: 'var(--font-weight-bold)',
-    color: colors.heading,
-  },
-  lessonActions: {
-    display: 'flex',
-    flexShrink: 0,
-    flexDirection: 'column',
-    justifyContent: 'center',
-    gap: 'calc(var(--spacing) * 1)',
-    borderLeftStyle: 'solid',
-    borderLeftWidth: '1px',
-    borderColor: colors.surfaceHover,
-    paddingLeft: 'calc(var(--spacing) * 3)',
-    paddingRight: 'calc(var(--spacing) * 3)',
-    paddingTop: 'calc(var(--spacing) * 2)',
-    paddingBottom: 'calc(var(--spacing) * 2)',
-  },
-  editButton: {
-    cursor: 'pointer',
-    borderStyle: 'none',
-    backgroundColor: 'transparent',
-    paddingLeft: 'calc(var(--spacing) * 2)',
-    paddingRight: 'calc(var(--spacing) * 2)',
-    paddingTop: 'calc(var(--spacing) * 1)',
-    paddingBottom: 'calc(var(--spacing) * 1)',
-    textAlign: 'left',
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: {
-      default: 'var(--color-nf-blue-mid)',
-      '@media (hover: hover)': {
-        default: null,
-        ':hover': 'var(--color-nf-blue)',
-      },
-      '@media (prefers-color-scheme: dark)': {
-        default: null,
-        '@media (hover: hover)': {
-          default: null,
-          ':hover': 'var(--color-sky-300)',
-        },
-      },
-    },
-    transitionProperty:
-      'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --style-gradient-from, --style-gradient-via, --style-gradient-to',
-    transitionTimingFunction: 'var(--style-ease, var(--default-transition-timing-function))',
-    transitionDuration: 'var(--style-duration, var(--default-transition-duration))',
-  },
-  deleteButton: {
-    cursor: 'pointer',
-    borderStyle: 'none',
-    backgroundColor: 'transparent',
-    paddingLeft: 'calc(var(--spacing) * 2)',
-    paddingRight: 'calc(var(--spacing) * 2)',
-    paddingTop: 'calc(var(--spacing) * 1)',
-    paddingBottom: 'calc(var(--spacing) * 1)',
-    textAlign: 'left',
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    fontWeight: 'var(--font-weight-medium)',
-    color: {
-      default: 'var(--color-red-500)',
-      '@media (hover: hover)': {
-        default: null,
-        ':hover': 'var(--color-red-700)',
-      },
-      '@media (prefers-color-scheme: dark)': {
-        default: 'var(--color-red-400)',
-        '@media (hover: hover)': {
-          default: null,
-          ':hover': 'var(--color-red-200)',
-        },
-      },
-    },
-    transitionProperty:
-      'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --style-gradient-from, --style-gradient-via, --style-gradient-to',
-    transitionTimingFunction: 'var(--style-ease, var(--default-transition-timing-function))',
-    transitionDuration: 'var(--style-duration, var(--default-transition-duration))',
-  },
-});

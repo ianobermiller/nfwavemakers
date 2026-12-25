@@ -1,22 +1,36 @@
-import * as stylex from '@stylexjs/stylex';
-
 interface Props {
   name: string;
   imageURL?: string | undefined;
   size?: 'xs' | 'sm' | 'md' | 'lg' | undefined;
-  xstyle?: stylex.StyleXStyles | undefined;
+  className?: string | undefined;
 }
 
-const SIZE_PX = {
-  xs: 20,
-  sm: 32,
-  md: 40,
-  lg: 80,
+const SIZE_CLASSES = {
+  xs: 'w-5 h-5 text-[10px]',
+  sm: 'w-8 h-8 text-xs',
+  md: 'w-10 h-10 text-sm',
+  lg: 'w-20 h-20 text-2xl',
 };
+
+const SIZE_PX = { xs: 20, sm: 32, md: 40, lg: 80 };
 
 // Palette for the initials fallback. Each entry reads well with white text in
 // both light and dark mode. A name's color is chosen deterministically so the
 // same person keeps the same color everywhere.
+const FALLBACK_COLORS = [
+  'bg-red-500 dark:bg-red-600',
+  'bg-orange-500 dark:bg-orange-600',
+  'bg-amber-500 dark:bg-amber-600',
+  'bg-green-600 dark:bg-green-700',
+  'bg-teal-600 dark:bg-teal-700',
+  'bg-cyan-600 dark:bg-cyan-700',
+  'bg-blue-600 dark:bg-blue-700',
+  'bg-indigo-500 dark:bg-indigo-600',
+  'bg-violet-500 dark:bg-violet-600',
+  'bg-purple-500 dark:bg-purple-600',
+  'bg-pink-500 dark:bg-pink-600',
+  'bg-rose-500 dark:bg-rose-600',
+];
 
 function initials(name: string): string {
   return name
@@ -27,166 +41,37 @@ function initials(name: string): string {
     .join('');
 }
 
-function fallbackColor(name: string): stylex.StyleXStyles {
+function fallbackColor(name: string): string {
   const key = name.trim().toLowerCase();
   let hash = 0;
   for (let i = 0; i < key.length; i++) {
     hash = (hash * 31 + key.charCodeAt(i)) | 0;
   }
-  const palette = [
-    styles.red,
-    styles.orange,
-    styles.amber,
-    styles.green,
-    styles.teal,
-    styles.cyan,
-    styles.blue,
-    styles.indigo,
-    styles.violet,
-    styles.purple,
-    styles.pink,
-    styles.rose,
-  ];
-  return palette[Math.abs(hash) % palette.length] ?? styles.blue;
+  return FALLBACK_COLORS[Math.abs(hash) % FALLBACK_COLORS.length] ?? 'bg-blue-600 dark:bg-blue-700';
 }
 
-export function Avatar({ name, imageURL, size = 'md', xstyle }: Props): React.JSX.Element {
-  const sizeClass = {
-    xs: styles.extraSmall,
-    sm: styles.small,
-    md: styles.medium,
-    lg: styles.large,
-  }[size];
-  const base = [styles.avatar, sizeClass, xstyle ?? null];
+export function Avatar({ name, imageURL, size = 'md', className }: Props): React.JSX.Element {
+  const sizeClass = SIZE_CLASSES[size];
+  const base = `rounded-full shrink-0 overflow-hidden ${sizeClass} ${className ?? ''}`;
+
   if (imageURL) {
     return (
       <img
         src={imageURL}
         alt={name}
-        {...stylex.props(base, styles.photo)}
+        className={`${base} object-cover`}
         width={SIZE_PX[size]}
         height={SIZE_PX[size]}
       />
     );
   }
+
   return (
-    <div {...stylex.props(base, fallbackColor(name), styles.initials)} aria-label={name}>
+    <div
+      className={`${base} ${fallbackColor(name)} flex items-center justify-center font-semibold text-white select-none`}
+      aria-label={name}
+    >
       {initials(name)}
     </div>
   );
 }
-
-const styles = stylex.create({
-  extraSmall: {
-    height: 'calc(var(--spacing) * 5)',
-    width: 'calc(var(--spacing) * 5)',
-    fontSize: '10px',
-  },
-  small: {
-    height: 'calc(var(--spacing) * 8)',
-    width: 'calc(var(--spacing) * 8)',
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-  },
-  medium: {
-    height: 'calc(var(--spacing) * 10)',
-    width: 'calc(var(--spacing) * 10)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-  },
-  large: {
-    height: 'calc(var(--spacing) * 20)',
-    width: 'calc(var(--spacing) * 20)',
-    fontSize: 'var(--text-2xl)',
-    lineHeight: 'var(--style-leading, var(--text-2xl--line-height))',
-  },
-  red: {
-    backgroundColor: {
-      default: 'var(--color-red-500)',
-      '@media (prefers-color-scheme: dark)': 'var(--color-red-600)',
-    },
-  },
-  orange: {
-    backgroundColor: {
-      default: 'var(--color-orange-500)',
-      '@media (prefers-color-scheme: dark)': 'var(--color-orange-600)',
-    },
-  },
-  amber: {
-    backgroundColor: {
-      default: 'var(--color-amber-500)',
-      '@media (prefers-color-scheme: dark)': 'var(--color-amber-600)',
-    },
-  },
-  green: {
-    backgroundColor: {
-      default: 'var(--color-green-600)',
-      '@media (prefers-color-scheme: dark)': 'var(--color-green-700)',
-    },
-  },
-  teal: {
-    backgroundColor: {
-      default: 'var(--color-teal-600)',
-      '@media (prefers-color-scheme: dark)': 'var(--color-teal-700)',
-    },
-  },
-  cyan: {
-    backgroundColor: {
-      default: 'var(--color-cyan-600)',
-      '@media (prefers-color-scheme: dark)': 'var(--color-cyan-700)',
-    },
-  },
-  blue: {
-    backgroundColor: {
-      default: 'var(--color-blue-600)',
-      '@media (prefers-color-scheme: dark)': 'var(--color-blue-700)',
-    },
-  },
-  indigo: {
-    backgroundColor: {
-      default: 'var(--color-indigo-500)',
-      '@media (prefers-color-scheme: dark)': 'var(--color-indigo-600)',
-    },
-  },
-  violet: {
-    backgroundColor: {
-      default: 'var(--color-violet-500)',
-      '@media (prefers-color-scheme: dark)': 'var(--color-violet-600)',
-    },
-  },
-  purple: {
-    backgroundColor: {
-      default: 'var(--color-purple-500)',
-      '@media (prefers-color-scheme: dark)': 'var(--color-purple-600)',
-    },
-  },
-  pink: {
-    backgroundColor: {
-      default: 'var(--color-pink-500)',
-      '@media (prefers-color-scheme: dark)': 'var(--color-pink-600)',
-    },
-  },
-  rose: {
-    backgroundColor: {
-      default: 'var(--color-rose-500)',
-      '@media (prefers-color-scheme: dark)': 'var(--color-rose-600)',
-    },
-  },
-  avatar: {
-    flexShrink: 0,
-    overflow: 'hidden',
-    borderRadius: 'calc(infinity * 1px)',
-  },
-  photo: {
-    objectFit: 'cover',
-  },
-  initials: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: 'var(--color-white)',
-    WebkitUserSelect: 'none',
-    userSelect: 'none',
-  },
-});

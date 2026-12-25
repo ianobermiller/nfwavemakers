@@ -8,6 +8,9 @@ rules, and realtime updates. The club instance is `https://pb.nfwavemakers.com`
 older shared `https://pb.obermillers.com` is the family instance and is not
 used by this app. See [`pocketbase/README.md`](pocketbase/README.md).
 
+Styling uses Tailwind. [ADR-0003](docs/adr/0003-keep-tailwind-for-app-styling.md)
+records why we kept it after evaluating StyleX.
+
 ## Develop
 
 ```bash

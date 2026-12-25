@@ -1,5 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from './colors.stylex.ts';
 import { useAppUser } from '../ballots/hooks/auth.tsx';
 import { TableSkeleton } from './TableSkeleton.tsx';
 import { DelayedLoader } from './DelayedLoader.tsx';
@@ -14,6 +12,7 @@ type SkeletonKind =
   | 'profile'
   | 'form'
   | 'editor';
+
 function skeletonKind(path: string): SkeletonKind {
   const [segment, param = ''] = path.split('/');
   if (segment === 'about' || segment === 'schedule' || segment === 'join') return 'public';
@@ -32,18 +31,22 @@ function skeletonKind(path: string): SkeletonKind {
 }
 
 function Block({
-  xstyle,
+  className,
   tone = 'slate',
 }: {
-  xstyle?: stylex.StyleXStyles;
+  className: string;
   tone?: 'slate' | 'on-blue';
 }): React.JSX.Element {
-  const color = tone === 'on-blue' ? styles.onHero : styles.neutral;
-  return <div {...stylex.props(styles.block, color, xstyle)} />;
+  const color = tone === 'on-blue' ? 'bg-white/25' : 'bg-slate-200 dark:bg-slate-700';
+  return <div className={`rounded-md ${color} ${className}`} />;
 }
 
 function Card({ children }: { children: React.ReactNode }): React.JSX.Element {
-  return <div {...stylex.props(styles.card)}>{children}</div>;
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 dark:border-slate-700 dark:bg-slate-800">
+      {children}
+    </div>
+  );
 }
 
 function DashboardSkeleton({
@@ -56,21 +59,21 @@ function DashboardSkeleton({
   if (path === 'speech')
     return (
       <div>
-        <div {...stylex.props(styles.speechHeader)}>
-          <Block xstyle={styles.speechTitle} />
-          <Block xstyle={styles.speechAction} />
+        <div className="mb-3 flex items-center justify-between">
+          <Block className="h-5 w-32" />
+          <Block className="h-11 w-36" />
         </div>
         <TableSkeleton layout="speech" />
       </div>
     );
   return (
-    <div {...stylex.props(styles.dashboardSections)}>
+    <div className="flex flex-col gap-6">
       <section>
-        <Block xstyle={styles.upcomingHeading} />
+        <Block className="mb-3 h-5 w-40" />
         <TableSkeleton layout="debates" />
       </section>
       <section>
-        <Block xstyle={styles.historyHeading} />
+        <Block className="mb-3 h-5 w-32" />
         <TableSkeleton layout={student ? 'feedback' : 'debates'} />
       </section>
     </div>
@@ -80,24 +83,24 @@ function DashboardSkeleton({
 function DetailSkeleton(): React.JSX.Element {
   return (
     <div>
-      <Block xstyle={styles.detailTitle} />
-      <Block xstyle={styles.detailSubtitle} />
+      <Block className="mb-4 h-4 w-24" />
+      <Block className="mb-4 h-5 w-64" />
       <Card>
-        <Block xstyle={styles.cardHeading} />
-        <Block xstyle={styles.cardBody} />
-        <Block xstyle={styles.cardFooter} />
+        <Block className="h-3 w-40" />
+        <Block className="mt-2 h-3 w-28" />
+        <Block className="mt-2 h-3 w-full" />
       </Card>
-      <div {...stylex.props(styles.detailColumns)}>
+      <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card>
-          <Block xstyle={styles.speakerHeading} />
-          <Block xstyle={styles.speakerName} />
-          <Block xstyle={styles.speakerScore} />
-          <Block xstyle={styles.speakerNotes} />
+          <Block className="h-4 w-32" />
+          <Block className="mt-3 h-3 w-full" />
+          <Block className="mt-2 h-3 w-5/6" />
+          <Block className="mt-2 h-3 w-2/3" />
         </Card>
         <Card>
-          <Block xstyle={styles.decisionHeading} />
-          <Block xstyle={styles.speakerName} />
-          <Block xstyle={styles.decisionBody} />
+          <Block className="h-4 w-36" />
+          <Block className="mt-3 h-3 w-full" />
+          <Block className="mt-2 h-3 w-4/5" />
         </Card>
       </div>
     </div>
@@ -109,16 +112,14 @@ function ListSkeleton({ path }: { path: string }): React.JSX.Element {
   const users = path === 'admin-users';
   return (
     <div>
-      <div {...stylex.props(styles.listHeader)}>
-        <Block xstyle={styles.listTitle} />
-        {!ballots && (
-          <Block xstyle={users ? styles.createUsersAction : styles.createDebateAction} />
-        )}
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <Block className="h-6 w-40" />
+        {!ballots && <Block className={users ? 'h-9 w-36' : 'h-9 w-20'} />}
       </div>
       {(ballots || users) && (
-        <div {...stylex.props(styles.filters)}>
-          <Block xstyle={users ? styles.userSearch : styles.userFilter} />
-          <Block xstyle={styles.filterAction} />
+        <div className="mb-5 flex flex-wrap gap-4">
+          <Block className={users ? 'h-12 w-96 max-w-full' : 'h-12 w-44'} />
+          <Block className="h-12 w-64 max-w-full" />
         </div>
       )}
       <TableSkeleton layout={ballots ? 'speech' : users ? 'users' : 'manage'} />
@@ -128,24 +129,25 @@ function ListSkeleton({ path }: { path: string }): React.JSX.Element {
 
 function FormSkeleton({ profile = false }: { profile?: boolean }): React.JSX.Element {
   return (
-    <div {...stylex.props(profile ? [styles.profileForm] : null)}>
-      {profile && <Block xstyle={[styles.formItem, styles.avatar]} />}
-      <Block xstyle={[styles.formItem, styles.pageTitle]} />
-      <div {...stylex.props(styles.formItem, profile ? null : styles.formCard)}>
-        <div {...stylex.props(styles.formItem, profile ? null : styles.fieldStack)}>
-          {Array.from(
-            {
-              length: profile ? 4 : 6,
-            },
-            (_, index) => (
-              <div {...stylex.props(styles.formItem)} key={index}>
-                <Block xstyle={styles.fieldLabel} />
-                <Block xstyle={styles.fieldInput} />
-              </div>
-            ),
-          )}
+    <div className={profile ? 'mx-auto max-w-sm space-y-4' : 'space-y-4'}>
+      {profile && <Block className="mx-auto h-16 w-16 rounded-full" />}
+      <Block className="h-5 w-36" />
+      <div
+        className={
+          profile
+            ? 'space-y-4'
+            : 'rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-700 dark:bg-slate-800'
+        }
+      >
+        <div className={profile ? 'space-y-4' : 'grid gap-4 sm:grid-cols-2'}>
+          {Array.from({ length: profile ? 4 : 6 }, (_, index) => (
+            <div key={index}>
+              <Block className="mb-2 h-3 w-20" />
+              <Block className="h-11 w-full" />
+            </div>
+          ))}
         </div>
-        <Block xstyle={[styles.formItem, styles.submitAction]} />
+        <Block className="mt-5 h-12 w-full" />
       </div>
     </div>
   );
@@ -153,41 +155,36 @@ function FormSkeleton({ profile = false }: { profile?: boolean }): React.JSX.Ele
 
 function EditorSkeleton(): React.JSX.Element {
   return (
-    <div {...stylex.props(styles.editorForm)}>
-      <Block xstyle={[styles.formItem, styles.listTitle]} />
-      <div {...stylex.props(styles.formItem, styles.metadataGrid)}>
-        {Array.from(
-          {
-            length: 4,
-          },
-          (_, index) => (
-            <div key={index}>
-              <Block xstyle={styles.metadataLabel} />
-              <Block xstyle={styles.fieldInput} />
-            </div>
-          ),
-        )}
+    <div className="max-w-3xl space-y-4">
+      <Block className="h-6 w-40" />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index}>
+            <Block className="mb-2 h-3 w-16" />
+            <Block className="h-11 w-full" />
+          </div>
+        ))}
       </div>
-      <Block xstyle={[styles.formItem, styles.editorLabel]} />
-      <Block xstyle={[styles.formItem, styles.fieldInput]} />
-      <Block xstyle={[styles.formItem, styles.bodyLabel]} />
-      <Block xstyle={[styles.formItem, styles.markdownEditor]} />
-      <Block xstyle={[styles.formItem, styles.formActions]} />
+      <Block className="h-3 w-20" />
+      <Block className="h-11 w-full" />
+      <Block className="h-3 w-24" />
+      <Block className="h-80 w-full" />
+      <Block className="h-12 w-full" />
     </div>
   );
 }
 
 function AuthSkeleton(): React.JSX.Element {
   return (
-    <div {...stylex.props(styles.authContainer)}>
-      <div {...stylex.props(styles.authCard)}>
-        <Block xstyle={[styles.formItem, styles.authLogo]} />
-        <Block xstyle={[styles.formItem, styles.authTitle]} />
-        <Block xstyle={[styles.formItem, styles.authDescription]} />
-        <Block xstyle={[styles.formItem, styles.emailLabel]} />
-        <Block xstyle={[styles.formItem, styles.fieldInput]} />
-        <Block xstyle={[styles.formItem, styles.formActions]} />
-        <Block xstyle={[styles.formItem, styles.authFooter]} />
+    <div className="flex items-start justify-center px-4 py-8 sm:px-6 sm:py-16">
+      <div className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-5 shadow-lg sm:p-8 dark:bg-slate-800">
+        <Block className="mx-auto h-6 w-56 max-w-full" />
+        <Block className="h-4 w-full" />
+        <Block className="h-4 w-4/5" />
+        <Block className="mt-6 h-3 w-16" />
+        <Block className="h-11 w-full" />
+        <Block className="h-12 w-full" />
+        <Block className="mx-auto h-4 w-32" />
       </div>
     </div>
   );
@@ -196,23 +193,23 @@ function AuthSkeleton(): React.JSX.Element {
 function LessonsSkeleton(): React.JSX.Element {
   return (
     <>
-      <div {...stylex.props(styles.hero)}>
-        <Block xstyle={styles.heroTitle} tone="on-blue" />
-        <Block xstyle={styles.heroLead} tone="on-blue" />
+      <div className="bg-gradient-to-br from-nf-blue to-nf-blue-mid px-5 py-14 text-center">
+        <Block className="mx-auto h-10 w-48" tone="on-blue" />
+        <Block className="mx-auto mt-3 h-4 w-72" tone="on-blue" />
       </div>
-      <section {...stylex.props(styles.contentSection)}>
-        <div {...stylex.props(styles.lessonCards)}>
+      <section className="px-5 py-16">
+        <div className="mx-auto flex max-w-3xl flex-col gap-3">
           <Card>
-            <Block xstyle={styles.cardHeading} />
-            <Block xstyle={styles.lessonSummary} />
+            <Block className="h-3 w-40" />
+            <Block className="mt-2 h-5 w-64" />
           </Card>
           <Card>
-            <Block xstyle={styles.secondLessonTitle} />
-            <Block xstyle={styles.secondLessonSummary} />
+            <Block className="h-3 w-36" />
+            <Block className="mt-2 h-5 w-56" />
           </Card>
           <Card>
-            <Block xstyle={styles.thirdLessonTitle} />
-            <Block xstyle={styles.thirdLessonSummary} />
+            <Block className="h-3 w-44" />
+            <Block className="mt-2 h-5 w-60" />
           </Card>
         </div>
       </section>
@@ -223,20 +220,20 @@ function LessonsSkeleton(): React.JSX.Element {
 function LessonSkeleton(): React.JSX.Element {
   return (
     <>
-      <div {...stylex.props(styles.hero)}>
-        <Block xstyle={styles.lessonBreadcrumb} tone="on-blue" />
-        <Block xstyle={styles.lessonTitle} tone="on-blue" />
-        <Block xstyle={styles.lessonSubtitle} tone="on-blue" />
+      <div className="bg-gradient-to-br from-nf-blue to-nf-blue-mid px-5 py-14 text-center">
+        <Block className="mx-auto h-3 w-40" tone="on-blue" />
+        <Block className="mx-auto mt-3 h-10 w-80 max-w-full" tone="on-blue" />
+        <Block className="mx-auto mt-3 h-4 w-56" tone="on-blue" />
       </div>
-      <section {...stylex.props(styles.contentSection)}>
-        <div {...stylex.props(styles.article)}>
-          <Block xstyle={styles.authTitle} />
-          <Block xstyle={styles.articleLead} />
-          <Block xstyle={styles.paragraphHeading} />
-          <Block xstyle={styles.paragraphLine} />
-          <Block xstyle={styles.paragraphEnd} />
-          <Block xstyle={styles.listHeading} />
-          <Block xstyle={styles.listLine} />
+      <section className="px-5 py-16">
+        <div className="mx-auto max-w-3xl">
+          <Block className="h-4 w-full" />
+          <Block className="mt-3 h-4 w-11/12" />
+          <Block className="mt-3 h-4 w-4/5" />
+          <Block className="mt-8 h-5 w-48" />
+          <Block className="mt-3 h-4 w-full" />
+          <Block className="mt-3 h-4 w-10/12" />
+          <Block className="mt-3 h-4 w-3/4" />
         </div>
       </section>
     </>
@@ -266,26 +263,21 @@ export function RouteSkeleton({ path }: { path: string }): React.JSX.Element {
         role="status"
         aria-label="Loading page"
         aria-busy="true"
-        {...stylex.props(styles.loadingRegion)}
+        className="animate-pulse motion-reduce:animate-none"
       >
-        <p {...stylex.props(styles.screenReaderOnly)}>Loading page</p>
+        <p className="sr-only">Loading page</p>
         <div aria-hidden="true">
           {auth ? (
             <AuthSkeleton />
           ) : framed ? (
-            <div {...stylex.props(styles.framedContent)}>
+            <div className="mx-auto w-full max-w-4xl flex-1 px-3 py-5 pb-12 sm:px-4 sm:py-6">
               {kind !== 'editor' && (
-                <div {...stylex.props(styles.navigation)}>
-                  {Array.from(
-                    {
-                      length: user?.role === 'admin' ? 5 : 2,
-                    },
-                    (_, index) => (
-                      <div key={index} {...stylex.props(styles.navigationItem)}>
-                        <Block xstyle={styles.navigationLabel} />
-                      </div>
-                    ),
-                  )}
+                <div className="mb-6 flex flex-wrap gap-1 border-b border-slate-200 dark:border-slate-700">
+                  {Array.from({ length: user?.role === 'admin' ? 5 : 2 }, (_, index) => (
+                    <div key={index} className="px-3 py-3 sm:px-4">
+                      <Block className="h-5 w-14" />
+                    </div>
+                  ))}
                 </div>
               )}
               {skeletonBody(kind, path, user?.role === 'student')}
@@ -298,478 +290,3 @@ export function RouteSkeleton({ path }: { path: string }): React.JSX.Element {
     </DelayedLoader>
   );
 }
-
-const styles = stylex.create({
-  formItem: {
-    marginTop: { default: null, ':not(:last-child)': 0 },
-    marginBottom: { default: null, ':not(:last-child)': 'calc(var(--spacing) * 4)' },
-  },
-  onHero: {
-    backgroundColor: 'var(--color-white-a25)',
-  },
-  neutral: {
-    backgroundColor: colors.border,
-  },
-  block: {
-    borderRadius: 'var(--radius-md)',
-  },
-  card: {
-    borderRadius: 'var(--radius-xl)',
-    borderStyle: 'solid',
-    borderWidth: '1px',
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    paddingLeft: 'calc(var(--spacing) * 4)',
-    paddingRight: 'calc(var(--spacing) * 4)',
-    paddingTop: 'calc(var(--spacing) * 3)',
-    paddingBottom: 'calc(var(--spacing) * 3)',
-  },
-  speechHeader: {
-    marginBottom: 'calc(var(--spacing) * 3)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  speechTitle: {
-    height: 'calc(var(--spacing) * 5)',
-    width: 'calc(var(--spacing) * 32)',
-  },
-  speechAction: {
-    height: 'calc(var(--spacing) * 11)',
-    width: 'calc(var(--spacing) * 36)',
-  },
-  dashboardSections: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'calc(var(--spacing) * 6)',
-  },
-  upcomingHeading: {
-    marginBottom: 'calc(var(--spacing) * 3)',
-    height: 'calc(var(--spacing) * 5)',
-    width: 'calc(var(--spacing) * 40)',
-  },
-  historyHeading: {
-    marginBottom: 'calc(var(--spacing) * 3)',
-    height: 'calc(var(--spacing) * 5)',
-    width: 'calc(var(--spacing) * 32)',
-  },
-  detailTitle: {
-    marginBottom: 'calc(var(--spacing) * 4)',
-    height: 'calc(var(--spacing) * 4)',
-    width: 'calc(var(--spacing) * 24)',
-  },
-  detailSubtitle: {
-    marginBottom: 'calc(var(--spacing) * 4)',
-    height: 'calc(var(--spacing) * 5)',
-    width: 'calc(var(--spacing) * 64)',
-  },
-  cardHeading: {
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(var(--spacing) * 40)',
-  },
-  cardBody: {
-    marginTop: 'calc(var(--spacing) * 2)',
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(var(--spacing) * 28)',
-  },
-  cardFooter: {
-    marginTop: 'calc(var(--spacing) * 2)',
-    height: 'calc(var(--spacing) * 3)',
-    width: '100%',
-  },
-  detailColumns: {
-    marginTop: 'calc(var(--spacing) * 6)',
-    display: 'grid',
-    gridTemplateColumns: {
-      default: 'repeat(1, minmax(0, 1fr))',
-      '@media (width >= 48rem)': 'repeat(2, minmax(0, 1fr))',
-    },
-    gap: 'calc(var(--spacing) * 4)',
-  },
-  speakerHeading: {
-    height: 'calc(var(--spacing) * 4)',
-    width: 'calc(var(--spacing) * 32)',
-  },
-  speakerName: {
-    marginTop: 'calc(var(--spacing) * 3)',
-    height: 'calc(var(--spacing) * 3)',
-    width: '100%',
-  },
-  speakerScore: {
-    marginTop: 'calc(var(--spacing) * 2)',
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(5 / 6 * 100%)',
-  },
-  speakerNotes: {
-    marginTop: 'calc(var(--spacing) * 2)',
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(2 / 3 * 100%)',
-  },
-  decisionHeading: {
-    height: 'calc(var(--spacing) * 4)',
-    width: 'calc(var(--spacing) * 36)',
-  },
-  decisionBody: {
-    marginTop: 'calc(var(--spacing) * 2)',
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(4 / 5 * 100%)',
-  },
-  listHeader: {
-    marginBottom: 'calc(var(--spacing) * 4)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 'calc(var(--spacing) * 3)',
-  },
-  listTitle: {
-    height: 'calc(var(--spacing) * 6)',
-    width: 'calc(var(--spacing) * 40)',
-  },
-  createUsersAction: {
-    height: 'calc(var(--spacing) * 9)',
-    width: 'calc(var(--spacing) * 36)',
-  },
-  createDebateAction: {
-    height: 'calc(var(--spacing) * 9)',
-    width: 'calc(var(--spacing) * 20)',
-  },
-  filters: {
-    marginBottom: 'calc(var(--spacing) * 5)',
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: 'calc(var(--spacing) * 4)',
-  },
-  userSearch: {
-    height: 'calc(var(--spacing) * 12)',
-    width: 'calc(var(--spacing) * 96)',
-    maxWidth: '100%',
-  },
-  userFilter: {
-    height: 'calc(var(--spacing) * 12)',
-    width: 'calc(var(--spacing) * 44)',
-  },
-  filterAction: {
-    height: 'calc(var(--spacing) * 12)',
-    width: 'calc(var(--spacing) * 64)',
-    maxWidth: '100%',
-  },
-  profileForm: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    maxWidth: 'var(--container-sm)',
-  },
-  avatar: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    height: 'calc(var(--spacing) * 16)',
-    width: 'calc(var(--spacing) * 16)',
-    borderRadius: 'calc(infinity * 1px)',
-  },
-  pageTitle: {
-    height: 'calc(var(--spacing) * 5)',
-    width: 'calc(var(--spacing) * 36)',
-  },
-  formCard: {
-    borderRadius: 'var(--radius-xl)',
-    borderStyle: 'solid',
-    borderWidth: '1px',
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    padding: 'calc(var(--spacing) * 5)',
-  },
-  fieldStack: {
-    display: 'grid',
-    gap: 'calc(var(--spacing) * 4)',
-    gridTemplateColumns: {
-      default: null,
-      '@media (width >= 40rem)': 'repeat(2, minmax(0, 1fr))',
-    },
-  },
-  fieldLabel: {
-    marginBottom: 'calc(var(--spacing) * 2)',
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(var(--spacing) * 20)',
-  },
-  fieldInput: {
-    height: 'calc(var(--spacing) * 11)',
-    width: '100%',
-  },
-  submitAction: {
-    marginTop: 'calc(var(--spacing) * 5)',
-    height: 'calc(var(--spacing) * 12)',
-    width: '100%',
-  },
-  editorForm: {
-    maxWidth: 'var(--container-3xl)',
-  },
-  metadataGrid: {
-    display: 'grid',
-    gridTemplateColumns: {
-      default: 'repeat(2, minmax(0, 1fr))',
-      '@media (width >= 40rem)': 'repeat(4, minmax(0, 1fr))',
-    },
-    gap: 'calc(var(--spacing) * 3)',
-  },
-  metadataLabel: {
-    marginBottom: 'calc(var(--spacing) * 2)',
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(var(--spacing) * 16)',
-  },
-  editorLabel: {
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(var(--spacing) * 20)',
-  },
-  bodyLabel: {
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(var(--spacing) * 24)',
-  },
-  markdownEditor: {
-    height: 'calc(var(--spacing) * 80)',
-    width: '100%',
-  },
-  formActions: {
-    height: 'calc(var(--spacing) * 12)',
-    width: '100%',
-  },
-  authContainer: {
-    display: 'flex',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-    paddingLeft: {
-      default: 'calc(var(--spacing) * 4)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 6)',
-    },
-    paddingRight: {
-      default: 'calc(var(--spacing) * 4)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 6)',
-    },
-    paddingTop: {
-      default: 'calc(var(--spacing) * 8)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 16)',
-    },
-    paddingBottom: {
-      default: 'calc(var(--spacing) * 8)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 16)',
-    },
-  },
-  authCard: {
-    width: '100%',
-    maxWidth: 'var(--container-sm)',
-    borderRadius: 'var(--radius-2xl)',
-    backgroundColor: colors.surface,
-    padding: {
-      default: 'calc(var(--spacing) * 5)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 8)',
-    },
-    '--style-shadow':
-      '0 10px 15px -3px var(--style-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--style-shadow-color, rgb(0 0 0 / 0.1))',
-    boxShadow:
-      'var(--style-inset-shadow), var(--style-inset-ring-shadow), var(--style-ring-offset-shadow), var(--style-ring-shadow), var(--style-shadow)',
-  },
-  authLogo: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    height: 'calc(var(--spacing) * 6)',
-    width: 'calc(var(--spacing) * 56)',
-    maxWidth: '100%',
-  },
-  authTitle: {
-    height: 'calc(var(--spacing) * 4)',
-    width: '100%',
-  },
-  authDescription: {
-    height: 'calc(var(--spacing) * 4)',
-    width: 'calc(4 / 5 * 100%)',
-  },
-  emailLabel: {
-    marginTop: 'calc(var(--spacing) * 6)',
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(var(--spacing) * 16)',
-  },
-  authFooter: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    height: 'calc(var(--spacing) * 4)',
-    width: 'calc(var(--spacing) * 32)',
-  },
-  hero: {
-    backgroundImage:
-      'linear-gradient(to bottom right, var(--color-nf-blue), var(--color-nf-blue-mid))',
-    paddingLeft: 'calc(var(--spacing) * 5)',
-    paddingRight: 'calc(var(--spacing) * 5)',
-    paddingTop: 'calc(var(--spacing) * 14)',
-    paddingBottom: 'calc(var(--spacing) * 14)',
-    textAlign: 'center',
-  },
-  heroTitle: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    height: 'calc(var(--spacing) * 10)',
-    width: 'calc(var(--spacing) * 48)',
-  },
-  heroLead: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    marginTop: 'calc(var(--spacing) * 3)',
-    height: 'calc(var(--spacing) * 4)',
-    width: 'calc(var(--spacing) * 72)',
-  },
-  contentSection: {
-    paddingLeft: 'calc(var(--spacing) * 5)',
-    paddingRight: 'calc(var(--spacing) * 5)',
-    paddingTop: 'calc(var(--spacing) * 16)',
-    paddingBottom: 'calc(var(--spacing) * 16)',
-  },
-  lessonCards: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    display: 'flex',
-    maxWidth: 'var(--container-3xl)',
-    flexDirection: 'column',
-    gap: 'calc(var(--spacing) * 3)',
-  },
-  lessonSummary: {
-    marginTop: 'calc(var(--spacing) * 2)',
-    height: 'calc(var(--spacing) * 5)',
-    width: 'calc(var(--spacing) * 64)',
-  },
-  secondLessonTitle: {
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(var(--spacing) * 36)',
-  },
-  secondLessonSummary: {
-    marginTop: 'calc(var(--spacing) * 2)',
-    height: 'calc(var(--spacing) * 5)',
-    width: 'calc(var(--spacing) * 56)',
-  },
-  thirdLessonTitle: {
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(var(--spacing) * 44)',
-  },
-  thirdLessonSummary: {
-    marginTop: 'calc(var(--spacing) * 2)',
-    height: 'calc(var(--spacing) * 5)',
-    width: 'calc(var(--spacing) * 60)',
-  },
-  lessonBreadcrumb: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    height: 'calc(var(--spacing) * 3)',
-    width: 'calc(var(--spacing) * 40)',
-  },
-  lessonTitle: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    marginTop: 'calc(var(--spacing) * 3)',
-    height: 'calc(var(--spacing) * 10)',
-    width: 'calc(var(--spacing) * 80)',
-    maxWidth: '100%',
-  },
-  lessonSubtitle: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    marginTop: 'calc(var(--spacing) * 3)',
-    height: 'calc(var(--spacing) * 4)',
-    width: 'calc(var(--spacing) * 56)',
-  },
-  article: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    maxWidth: 'var(--container-3xl)',
-  },
-  articleLead: {
-    marginTop: 'calc(var(--spacing) * 3)',
-    height: 'calc(var(--spacing) * 4)',
-    width: 'calc(11 / 12 * 100%)',
-  },
-  paragraphHeading: {
-    marginTop: 'calc(var(--spacing) * 3)',
-    height: 'calc(var(--spacing) * 4)',
-    width: 'calc(4 / 5 * 100%)',
-  },
-  paragraphLine: {
-    marginTop: 'calc(var(--spacing) * 8)',
-    height: 'calc(var(--spacing) * 5)',
-    width: 'calc(var(--spacing) * 48)',
-  },
-  paragraphEnd: {
-    marginTop: 'calc(var(--spacing) * 3)',
-    height: 'calc(var(--spacing) * 4)',
-    width: '100%',
-  },
-  listHeading: {
-    marginTop: 'calc(var(--spacing) * 3)',
-    height: 'calc(var(--spacing) * 4)',
-    width: 'calc(10 / 12 * 100%)',
-  },
-  listLine: {
-    marginTop: 'calc(var(--spacing) * 3)',
-    height: 'calc(var(--spacing) * 4)',
-    width: 'calc(3 / 4 * 100%)',
-  },
-  loadingRegion: {
-    animation: {
-      default: 'var(--animate-pulse)',
-      '@media (prefers-reduced-motion: reduce)': 'none',
-    },
-  },
-  screenReaderOnly: {
-    position: 'absolute',
-    width: '1px',
-    height: '1px',
-    padding: '0',
-    margin: '-1px',
-    overflow: 'hidden',
-    clipPath: 'inset(50%)',
-    whiteSpace: 'nowrap',
-    borderWidth: '0',
-  },
-  framedContent: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    width: '100%',
-    maxWidth: 'var(--container-4xl)',
-    flex: '1',
-    paddingLeft: {
-      default: 'calc(var(--spacing) * 3)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 4)',
-    },
-    paddingRight: {
-      default: 'calc(var(--spacing) * 3)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 4)',
-    },
-    paddingTop: {
-      default: 'calc(var(--spacing) * 5)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 6)',
-    },
-    paddingBottom: {
-      default: 'calc(var(--spacing) * 12)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 6)',
-    },
-  },
-  navigation: {
-    marginBottom: 'calc(var(--spacing) * 6)',
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: 'calc(var(--spacing) * 1)',
-    borderBottomStyle: 'solid',
-    borderBottomWidth: '1px',
-    borderColor: colors.border,
-  },
-  navigationItem: {
-    paddingLeft: {
-      default: 'calc(var(--spacing) * 3)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 4)',
-    },
-    paddingRight: {
-      default: 'calc(var(--spacing) * 3)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 4)',
-    },
-    paddingTop: 'calc(var(--spacing) * 3)',
-    paddingBottom: 'calc(var(--spacing) * 3)',
-  },
-  navigationLabel: {
-    height: 'calc(var(--spacing) * 5)',
-    width: 'calc(var(--spacing) * 14)',
-  },
-});

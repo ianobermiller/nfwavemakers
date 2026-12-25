@@ -1,5 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../../src/colors.stylex.ts';
 import { useRef, type KeyboardEvent } from 'react';
 import { Button } from './Button.tsx';
 
@@ -10,14 +8,12 @@ export function SegmentedControl<T extends string>({
   onChange,
 }: {
   label: string;
-  options: readonly {
-    value: T;
-    label: string;
-  }[];
+  options: readonly { value: T; label: string }[];
   value: T;
   onChange: (value: T) => void;
 }): React.JSX.Element {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
     const delta =
       event.key === 'ArrowRight' || event.key === 'ArrowDown'
@@ -43,8 +39,14 @@ export function SegmentedControl<T extends string>({
     onChange(next.value);
     buttons.current[nextIndex]?.focus();
   }
+
   return (
-    <div role="radiogroup" aria-label={label} onKeyDown={onKeyDown} {...stylex.props(styles.group)}>
+    <div
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={onKeyDown}
+      className="inline-grid h-12 max-w-full auto-cols-[minmax(5rem,1fr)] grid-flow-col gap-1 overflow-x-auto rounded-lg bg-slate-100 p-1 dark:bg-slate-900 sm:shrink-0"
+    >
       {options.map((option, index) => (
         <Button
           key={option.value}
@@ -56,7 +58,7 @@ export function SegmentedControl<T extends string>({
           tabIndex={value === option.value ? 0 : -1}
           variant={value === option.value ? 'primary' : 'ghost'}
           size="md"
-          xstyle={styles.option}
+          className="whitespace-nowrap"
           onClick={() => onChange(option.value)}
         >
           {option.label}
@@ -65,25 +67,3 @@ export function SegmentedControl<T extends string>({
     </div>
   );
 }
-
-const styles = stylex.create({
-  group: {
-    display: 'inline-grid',
-    height: 'calc(var(--spacing) * 12)',
-    maxWidth: '100%',
-    gridAutoColumns: 'minmax(5rem,1fr)',
-    gridAutoFlow: 'column',
-    gap: 'calc(var(--spacing) * 1)',
-    overflowX: 'auto',
-    borderRadius: 'var(--radius-lg)',
-    backgroundColor: colors.surfaceInset,
-    padding: 'calc(var(--spacing) * 1)',
-    flexShrink: {
-      default: null,
-      '@media (width >= 40rem)': 0,
-    },
-  },
-  option: {
-    whiteSpace: 'nowrap',
-  },
-});

@@ -1,10 +1,8 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../../src/colors.stylex.ts';
 import { navigate } from '@/hooks/useHashRoute.ts';
 import { useSpeechBallots } from '../../hooks/data.ts';
 import { SPEECH_EVENTS } from '../../lib/speech.ts';
 import type { Role } from '../../types.ts';
-import { ListTableRow, ListTableCell, ListTable, tableColumns } from '../ui/ListTable.tsx';
+import { ListTable, tableColumns } from '../ui/ListTable.tsx';
 import { JudgeSubmission } from '../JudgeSubmission.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Heading } from '../ui/Heading.tsx';
@@ -26,9 +24,9 @@ export function SpeechBallots({
     .read()
     .filter((ballot) => !userId || ballot.judge === userId || ballot.speakers.includes(userId));
   return (
-    <section aria-label="Speech Ballots" {...stylex.props(styles.section)}>
+    <section aria-label="Speech Ballots" className="flex flex-col gap-3">
       {!adminTable && (
-        <div {...stylex.props(styles.header)}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Heading>Speech Ballots</Heading>
           <Button size="md" onClick={() => navigate('speech/new')}>
             Judge a speech
@@ -45,119 +43,47 @@ export function SpeechBallots({
         </Muted>
       )}
       {ballots.length > 0 && (
-        <ListTable label="Speech ballots" xstyle={styles.table} columns={tableColumns.speech}>
+        <ListTable label="Speech ballots" className="sm:table-fixed" columns={tableColumns.speech}>
           {ballots.map((ballot) => (
-            <ListTableRow key={ballot.id}>
-              <ListTableCell xstyle={styles.speechCell}>
+            <tr key={ballot.id}>
+              <td className="w-full max-w-0 sm:w-[48%]">
                 <button
-                  {...stylex.props(styles.speechButton)}
+                  className="min-h-11 w-full text-left"
                   onClick={() => navigate(`speech/${ballot.id}`)}
                 >
-                  <span {...stylex.props(styles.speechTitle)}>
+                  <span className="block font-semibold">
                     {ballot.expand?.speakers?.map((speaker) => speaker.name).join(' & ') ||
                       'Student not selected'}
                   </span>
-                  <span {...stylex.props(styles.speechMetadata)}>
+                  <span className="block text-xs text-slate-500 dark:text-slate-400">
                     {ballot.title || 'Untitled speech'} ·{' '}
                     {ballot.event ? SPEECH_EVENTS[ballot.event].label : 'Event not selected'}
                   </span>
-                  <span {...stylex.props(styles.judgeName)}>{ballot.date || 'No date'}</span>
+                  <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400 sm:hidden">
+                    {ballot.date || 'No date'}
+                  </span>
                 </button>
-                <span {...stylex.props(styles.judgeName)}>
+                <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400 sm:hidden">
                   Judge:{' '}
                   <JudgeSubmission
                     name={ballot.expand?.judge?.name ?? '—'}
                     submitted={Boolean(ballot.submitted_at)}
                   />
                 </span>
-              </ListTableCell>
-              <ListTableCell xstyle={styles.dateCell}>
-                <span {...stylex.props(styles.date)}>{ballot.date || 'No date'}</span>
-              </ListTableCell>
-              <ListTableCell xstyle={styles.actionsCell}>
+              </td>
+              <td className="hidden whitespace-nowrap text-xs sm:table-cell">
+                <span className="block font-medium">{ballot.date || 'No date'}</span>
+              </td>
+              <td className="hidden text-xs sm:table-cell">
                 <JudgeSubmission
                   name={ballot.expand?.judge?.name ?? '—'}
                   submitted={Boolean(ballot.submitted_at)}
                 />
-              </ListTableCell>
-            </ListTableRow>
+              </td>
+            </tr>
           ))}
         </ListTable>
       )}
     </section>
   );
 }
-
-const styles = stylex.create({
-  section: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'calc(var(--spacing) * 3)',
-  },
-  header: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 'calc(var(--spacing) * 3)',
-  },
-  table: {
-    tableLayout: {
-      default: null,
-      '@media (width >= 40rem)': 'fixed',
-    },
-  },
-  speechCell: {
-    width: {
-      default: '100%',
-      '@media (width >= 40rem)': '48%',
-    },
-    maxWidth: 'calc(var(--spacing) * 0)',
-  },
-  speechButton: {
-    minHeight: 'calc(var(--spacing) * 11)',
-    width: '100%',
-    textAlign: 'left',
-  },
-  speechTitle: {
-    display: 'block',
-    fontWeight: 'var(--font-weight-semibold)',
-  },
-  speechMetadata: {
-    display: 'block',
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    color: colors.textMuted,
-  },
-  judgeName: {
-    marginTop: 'calc(var(--spacing) * 1)',
-    display: {
-      default: 'block',
-      '@media (width >= 40rem)': 'none',
-    },
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    color: colors.textMuted,
-  },
-  dateCell: {
-    display: {
-      default: 'none',
-      '@media (width >= 40rem)': 'table-cell',
-    },
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    whiteSpace: 'nowrap',
-  },
-  date: {
-    display: 'block',
-    fontWeight: 'var(--font-weight-medium)',
-  },
-  actionsCell: {
-    display: {
-      default: 'none',
-      '@media (width >= 40rem)': 'table-cell',
-    },
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-  },
-});

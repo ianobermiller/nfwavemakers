@@ -1,5 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../src/colors.stylex.ts';
 import { useAppUser } from '../hooks/auth.tsx';
 import { navigate } from '@/hooks/useHashRoute.ts';
 
@@ -16,7 +14,7 @@ export function BackLink({ to, label }: Props): React.JSX.Element | null {
   return (
     <button
       type="button"
-      {...stylex.props(styles.backButton)}
+      className="mb-3 text-sm font-medium text-nf-blue cursor-pointer border-none bg-transparent p-0 hover:underline dark:text-nf-blue-d"
       onClick={() => {
         const state = history.state;
         if (state && typeof state === 'object' && 'appNav' in state && state.appNav === true) {
@@ -30,24 +28,3 @@ export function BackLink({ to, label }: Props): React.JSX.Element | null {
     </button>
   );
 }
-
-const styles = stylex.create({
-  backButton: {
-    marginBottom: 'calc(var(--spacing) * 3)',
-    cursor: 'pointer',
-    borderStyle: 'none',
-    backgroundColor: 'transparent',
-    padding: 'calc(var(--spacing) * 0)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    fontWeight: 'var(--font-weight-medium)',
-    color: colors.brand,
-    textDecorationLine: {
-      default: null,
-      '@media (hover: hover)': {
-        default: null,
-        ':hover': 'underline',
-      },
-    },
-  },
-});

@@ -1,33 +1,21 @@
-import * as stylex from '@stylexjs/stylex';
 import { Textarea } from './ui/Textarea.tsx';
 
-export function AutoTextarea({
-  value,
-  onChange,
-  placeholder,
-}: {
+interface Props {
+  id?: string;
   value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
-}): React.JSX.Element {
+  onChange: (v: string) => void;
+  placeholder: string;
+}
+
+export function AutoTextarea({ id, value, onChange, placeholder }: Props): React.JSX.Element {
   return (
     <Textarea
+      id={id}
+      className="textarea-autosize"
       value={value}
-      onChange={(event) => onChange(event.target.value)}
+      onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      xstyle={styles.autosize}
+      rows={1}
     />
   );
 }
-
-const styles = stylex.create({
-  autosize: {
-    resize: 'none',
-    overflow: {
-      default: 'auto',
-      '@supports (field-sizing: content)': 'hidden',
-    },
-    minHeight: '2.5rem',
-    fieldSizing: 'content',
-  },
-});

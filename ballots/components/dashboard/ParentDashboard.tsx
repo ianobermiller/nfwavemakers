@@ -1,5 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../../src/colors.stylex.ts';
 import { PendingTableRow } from '@/TableSkeleton.tsx';
 import { DebateTable } from '../ui/ListTable.tsx';
 import { useOpenAssignedDebates } from '../../hooks/data.ts';
@@ -16,8 +14,9 @@ export function ParentDashboard(): React.JSX.Element {
   const history = useSubmittedHistory();
   const openDebates = debatesLive.read();
   const submittedBallots = history.state.status === 'ready' ? history.state.data.items : [];
+
   return (
-    <div {...stylex.props(styles.sectionHeader)}>
+    <div className="flex flex-col gap-6">
       <section>
         <Heading>Upcoming Debates</Heading>
         <DebateTable actions={false}>
@@ -35,10 +34,10 @@ export function ParentDashboard(): React.JSX.Element {
           <Muted>No debates assigned. A club admin will assign you when a round is ready.</Muted>
         )}
 
-        <details {...stylex.props(styles.helpDisclosure)}>
-          <summary {...stylex.props(styles.helpSummary)}>Can’t find your debate?</summary>
-          <div {...stylex.props(styles.helpContent)}>
-            <p {...stylex.props(styles.helpMessage)}>
+        <details className="mt-3 text-sm text-slate-500 dark:text-slate-400">
+          <summary className="cursor-pointer py-2">Can’t find your debate?</summary>
+          <div className="mt-2 flex flex-col items-start gap-3 rounded-r-lg border-l-2 border-sky-500 bg-slate-50 p-4 dark:border-sky-400 dark:bg-slate-900">
+            <p className="font-medium text-slate-700 dark:text-slate-200">
               Ask a club admin to create the debate or assign you as a judge first.
             </p>
             <p>
@@ -54,7 +53,7 @@ export function ParentDashboard(): React.JSX.Element {
 
       <section aria-label="Submitted debate ballot history">
         <Heading>Debate Ballots</Heading>
-        <Muted xstyle={styles.historyDescription}>Debate ballots you’ve submitted.</Muted>
+        <Muted className="mb-3">Debate ballots you’ve submitted.</Muted>
         {history.state.status === 'ready' &&
           submittedBallots.length === 0 &&
           !history.state.data.hasMore && <Muted>No submitted debate ballots yet.</Muted>}
@@ -73,43 +72,3 @@ export function ParentDashboard(): React.JSX.Element {
     </div>
   );
 }
-
-const styles = stylex.create({
-  sectionHeader: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'calc(var(--spacing) * 6)',
-  },
-  helpDisclosure: {
-    marginTop: 'calc(var(--spacing) * 3)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.textMuted,
-  },
-  helpSummary: {
-    cursor: 'pointer',
-    paddingTop: 'calc(var(--spacing) * 2)',
-    paddingBottom: 'calc(var(--spacing) * 2)',
-  },
-  helpContent: {
-    marginTop: 'calc(var(--spacing) * 2)',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'flex-start',
-    gap: 'calc(var(--spacing) * 3)',
-    borderTopRightRadius: 'var(--radius-lg)',
-    borderBottomRightRadius: 'var(--radius-lg)',
-    borderLeftStyle: 'solid',
-    borderLeftWidth: '2px',
-    borderColor: colors.infoAccent,
-    backgroundColor: colors.pageBackground,
-    padding: 'calc(var(--spacing) * 4)',
-  },
-  helpMessage: {
-    fontWeight: 'var(--font-weight-medium)',
-    color: colors.textLabel,
-  },
-  historyDescription: {
-    marginBottom: 'calc(var(--spacing) * 3)',
-  },
-});

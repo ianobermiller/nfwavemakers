@@ -1,6 +1,3 @@
-import { ListTableRow, ListTableCell } from './ui/ListTable.tsx';
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../src/colors.stylex.ts';
 import { useState } from 'react';
 import { MoreActionsButton } from './ui/MoreActionsButton.tsx';
 import * as Popover from '@radix-ui/react-popover';
@@ -45,6 +42,7 @@ function DebateActionsMenu({
   onDelete: () => void;
 }): React.JSX.Element {
   const [open, setOpen] = useState(false);
+
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger asChild>
@@ -53,12 +51,12 @@ function DebateActionsMenu({
       <Popover.Portal>
         <Popover.Content
           align="end"
-          {...stylex.props(styles.actionsMenu)}
+          className="z-50 min-w-36 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg overflow-hidden"
           role="menu"
           sideOffset={4}
         >
           <button
-            {...stylex.props(styles.editButton)}
+            className="w-full text-left px-3 py-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200 enabled:hover:bg-slate-50 enabled:dark:hover:bg-slate-700"
             onClick={() => {
               setOpen(false);
               onEdit();
@@ -69,7 +67,7 @@ function DebateActionsMenu({
             Edit
           </button>
           <button
-            {...stylex.props(styles.deleteButton)}
+            className="w-full text-left px-3 py-2.5 text-sm font-semibold text-red-600 dark:text-red-400 enabled:hover:bg-slate-50 enabled:dark:hover:bg-slate-700"
             onClick={() => {
               setOpen(false);
               onDelete();
@@ -97,79 +95,10 @@ export function UndoDebateRow({
       ? ` and ${payload.ballotCount} ballot${payload.ballotCount !== 1 ? 's' : ''}`
       : '';
   return (
-    <ListTableRow>
-      <ListTableCell colSpan={4}>
+    <tr>
+      <td colSpan={4}>
         <UndoNotice onUndo={onUndo}>Debate{ballotNote} deleted.</UndoNotice>
-      </ListTableCell>
-    </ListTableRow>
+      </td>
+    </tr>
   );
 }
-
-const styles = stylex.create({
-  actionsMenu: {
-    zIndex: 50,
-    minWidth: 'calc(var(--spacing) * 36)',
-    overflow: 'hidden',
-    borderRadius: 'var(--radius-xl)',
-    borderStyle: 'solid',
-    borderWidth: '1px',
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    '--style-shadow':
-      '0 10px 15px -3px var(--style-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--style-shadow-color, rgb(0 0 0 / 0.1))',
-    boxShadow:
-      'var(--style-inset-shadow), var(--style-inset-ring-shadow), var(--style-ring-offset-shadow), var(--style-ring-shadow), var(--style-shadow)',
-  },
-  editButton: {
-    width: '100%',
-    paddingLeft: 'calc(var(--spacing) * 3)',
-    paddingRight: 'calc(var(--spacing) * 3)',
-    paddingTop: 'calc(var(--spacing) * 2.5)',
-    paddingBottom: 'calc(var(--spacing) * 2.5)',
-    textAlign: 'left',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: colors.textLabel,
-    backgroundColor: {
-      default: null,
-      '@media (hover: hover)': {
-        default: null,
-        ':enabled:hover': 'var(--color-slate-50)',
-      },
-      '@media (prefers-color-scheme: dark)': {
-        default: null,
-        '@media (hover: hover)': {
-          default: null,
-          ':enabled:hover': 'var(--color-slate-700)',
-        },
-      },
-    },
-  },
-  deleteButton: {
-    width: '100%',
-    paddingLeft: 'calc(var(--spacing) * 3)',
-    paddingRight: 'calc(var(--spacing) * 3)',
-    paddingTop: 'calc(var(--spacing) * 2.5)',
-    paddingBottom: 'calc(var(--spacing) * 2.5)',
-    textAlign: 'left',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: colors.error,
-    backgroundColor: {
-      default: null,
-      '@media (hover: hover)': {
-        default: null,
-        ':enabled:hover': 'var(--color-slate-50)',
-      },
-      '@media (prefers-color-scheme: dark)': {
-        default: null,
-        '@media (hover: hover)': {
-          default: null,
-          ':enabled:hover': 'var(--color-slate-700)',
-        },
-      },
-    },
-  },
-});

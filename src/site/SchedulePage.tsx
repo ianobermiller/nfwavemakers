@@ -1,5 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../colors.stylex.ts';
 import { useEffect } from 'react';
 import { navigate } from '../hooks/useHashRoute.ts';
 import { PageHero } from './PageHero.tsx';
@@ -8,12 +6,14 @@ import { Muted } from '../../ballots/components/ui/Muted.tsx';
 
 const CHURCH =
   'https://www.google.com/maps/place/Cross+Creek+Presbyterian+Church/data=!4m2!3m1!1s0x0:0x6081a76fd27dbafc?sa=X&ved=1t:2428&ictx=111';
+
 const MEETINGS = [
   ['Speech', '3:30 – 5:30 PM'],
   ['Dinner', '5:30 – 6:15 PM'],
   ['Clean Up', '6:15 – 6:30 PM'],
   ['Debate', '6:30 – 9:00 PM'],
 ] as const;
+
 interface Tournament {
   date: string;
   name: string;
@@ -53,6 +53,7 @@ const REGIONAL: Tournament[] = [
     href: 'https://ncfca.org/tournaments/tampa-fl-region-15-championship/',
   },
 ];
+
 const NATIONAL: Tournament[] = [
   {
     date: 'Nov 7, 2026',
@@ -109,22 +110,25 @@ const NATIONAL: Tournament[] = [
     href: 'https://ncfca.org/tournaments/national-championship-2027/',
   },
 ];
+
 function EventList({ events }: { events: Tournament[] }): React.JSX.Element {
   return (
-    <ul {...stylex.props(styles.eventList)}>
+    <ul className="mt-4 divide-y divide-slate-200 dark:divide-white/10">
       {events.map((event) => (
-        <li key={event.name} {...stylex.props(styles.eventRow)}>
-          <span {...stylex.props(styles.eventDate)}>{event.date}</span>
+        <li key={event.name} className="flex flex-col gap-0.5 py-3 sm:flex-row sm:gap-4">
+          <span className="shrink-0 text-sm font-semibold text-nf-accent sm:w-36">
+            {event.date}
+          </span>
           <span>
             <a
               href={event.href}
               target="_blank"
               rel="noopener noreferrer"
-              {...stylex.props(styles.eventLink)}
+              className="text-slate-800 hover:underline dark:text-slate-100"
             >
               {event.name}
             </a>
-            <Muted as="span" size="xs" xstyle={styles.eventLocation}>
+            <Muted as="span" size="xs" className="block">
               {event.loc}
             </Muted>
           </span>
@@ -138,46 +142,47 @@ export function SchedulePage(): React.JSX.Element {
   useEffect(() => {
     document.title = 'Schedule — North Florida Wavemakers';
   }, []);
+
   return (
     <SiteLayout current="schedule">
       <PageHero
         lead="Tuesday meetings at Cross Creek, and the 2026–27 tournaments our members attend."
-        leadStyle={styles.heroLead}
+        leadClassName="text-balance"
         title="Schedule"
       />
 
-      <section {...stylex.props(styles.contentSection)}>
-        <div {...stylex.props(styles.container)}>
-          <h2 {...stylex.props(styles.meetingsHeading)}>Weekly meetings</h2>
-          <p {...stylex.props(styles.meetingDescription)}>
+      <section className="px-5 py-16">
+        <div className="mx-auto max-w-5xl">
+          <h2 className="text-3xl font-bold text-nf-blue dark:text-white">Weekly meetings</h2>
+          <p className="mt-4 max-w-3xl leading-relaxed text-balance text-slate-600 dark:text-slate-300">
             Meetings are held <strong>every Tuesday</strong> from September through May at{' '}
             <a
               href={CHURCH}
               target="_blank"
               rel="noopener noreferrer"
-              {...stylex.props(styles.churchLink)}
+              className="text-nf-blue-mid hover:underline"
             >
               Cross Creek Presbyterian Church
             </a>{' '}
             in north St. Johns County, near Race Track Road off Route 13.
           </p>
-          <table {...stylex.props(styles.meetingTable)}>
+          <table className="mt-6 w-full max-w-50 text-sm [&_td]:border-b [&_td]:border-slate-200 [&_td]:py-2 dark:[&_td]:border-white/10 [&_td:first-child]:font-semibold [&_td:first-child]:text-nf-blue dark:[&_td:first-child]:text-white [&_td:last-child]:text-right [&_td:last-child]:text-slate-200 [&_tr:last-child_td]:border-b-0">
             <tbody>
               {MEETINGS.map(([label, time]) => (
-                <tr key={label} {...stylex.props(stylex.defaultMarker())}>
-                  <td {...stylex.props(styles.meetingCell, styles.meetingLabel)}>{label}</td>
-                  <td {...stylex.props(styles.meetingCell, styles.meetingTime)}>{time}</td>
+                <tr key={label}>
+                  <td>{label}</td>
+                  <td>{time}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <Muted xstyle={styles.firstMeeting}>
+          <Muted className="mt-4">
             First meeting of the 2026–27 year: <strong>Tuesday, September 15, 2026</strong>
           </Muted>
-          <p {...stylex.props(styles.holidayNote)}>
+          <p className="mt-2 text-sm">
             <a
               href="/lessons"
-              {...stylex.props(styles.churchLink)}
+              className="text-nf-blue-mid hover:underline"
               onClick={(event) => {
                 event.preventDefault();
                 navigate('lessons');
@@ -187,31 +192,33 @@ export function SchedulePage(): React.JSX.Element {
             </a>
           </p>
 
-          <h2 {...stylex.props(styles.tournamentsHeading)}>2026–27 tournaments</h2>
-          <div {...stylex.props(styles.tournamentGrid)}>
-            <div {...stylex.props(styles.tournamentGroup)}>
-              <h3 {...stylex.props(styles.regionHeading)}>Regional</h3>
+          <h2 className="mt-16 text-3xl font-bold text-nf-blue dark:text-white">
+            2026–27 tournaments
+          </h2>
+          <div className="mt-6 grid gap-5 md:grid-cols-2">
+            <div className="rounded-xl bg-white p-6 shadow-sm dark:bg-slate-800">
+              <h3 className="text-lg font-bold text-nf-blue dark:text-white">Regional</h3>
               <EventList events={REGIONAL} />
-              <Muted xstyle={styles.firstMeeting}>
+              <Muted className="mt-4">
                 <a
                   href="https://ncfca.org/tournaments?_region=region-15"
                   target="_blank"
                   rel="noopener noreferrer"
-                  {...stylex.props(styles.churchLink)}
+                  className="text-nf-blue-mid hover:underline"
                 >
                   Region 15 on NCFCA →
                 </a>
               </Muted>
             </div>
-            <div {...stylex.props(styles.tournamentGroup)}>
-              <h3 {...stylex.props(styles.regionHeading)}>National</h3>
+            <div className="rounded-xl bg-white p-6 shadow-sm dark:bg-slate-800">
+              <h3 className="text-lg font-bold text-nf-blue dark:text-white">National</h3>
               <EventList events={NATIONAL} />
-              <Muted xstyle={styles.firstMeeting}>
+              <Muted className="mt-4">
                 <a
                   href="https://ncfca.org/tournaments?_e=0&_region=national"
                   target="_blank"
                   rel="noopener noreferrer"
-                  {...stylex.props(styles.churchLink)}
+                  className="text-nf-blue-mid hover:underline"
                 >
                   National events on NCFCA →
                 </a>
@@ -223,141 +230,3 @@ export function SchedulePage(): React.JSX.Element {
     </SiteLayout>
   );
 }
-
-const styles = stylex.create({
-  meetingCell: {
-    borderBottomStyle: 'solid',
-    borderBottomWidth: { default: 1, [stylex.when.ancestor(':last-child')]: 0 },
-    borderColor: colors.borderSubtle,
-    paddingBlock: 'calc(var(--spacing) * 2)',
-  },
-  meetingLabel: { fontWeight: 'var(--font-weight-semibold)', color: colors.heading },
-  meetingTime: { textAlign: 'right', color: 'var(--color-slate-200)' },
-  eventList: {
-    marginTop: 'calc(var(--spacing) * 4)',
-  },
-  eventRow: {
-    borderBottomStyle: 'solid',
-    borderBottomWidth: { default: 1, ':last-child': 0 },
-    borderColor: colors.borderSubtle,
-    display: 'flex',
-    flexDirection: {
-      default: 'column',
-      '@media (width >= 40rem)': 'row',
-    },
-    gap: {
-      default: 'calc(var(--spacing) * 0.5)',
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 4)',
-    },
-    paddingTop: 'calc(var(--spacing) * 3)',
-    paddingBottom: 'calc(var(--spacing) * 3)',
-  },
-  eventDate: {
-    flexShrink: 0,
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    fontWeight: 'var(--font-weight-semibold)',
-    color: 'var(--color-nf-accent)',
-    width: {
-      default: null,
-      '@media (width >= 40rem)': 'calc(var(--spacing) * 36)',
-    },
-  },
-  eventLink: {
-    color: colors.text,
-    textDecorationLine: {
-      default: null,
-      '@media (hover: hover)': {
-        default: null,
-        ':hover': 'underline',
-      },
-    },
-  },
-  eventLocation: {
-    display: 'block',
-  },
-  heroLead: {
-    textWrap: 'balance',
-  },
-  contentSection: {
-    paddingLeft: 'calc(var(--spacing) * 5)',
-    paddingRight: 'calc(var(--spacing) * 5)',
-    paddingTop: 'calc(var(--spacing) * 16)',
-    paddingBottom: 'calc(var(--spacing) * 16)',
-  },
-  container: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    maxWidth: 'var(--container-5xl)',
-  },
-  meetingsHeading: {
-    fontSize: 'var(--text-3xl)',
-    lineHeight: 'var(--style-leading, var(--text-3xl--line-height))',
-    fontWeight: 'var(--font-weight-bold)',
-    color: colors.heading,
-  },
-  meetingDescription: {
-    marginTop: 'calc(var(--spacing) * 4)',
-    maxWidth: 'var(--container-3xl)',
-    '--style-leading': 'var(--leading-relaxed)',
-    lineHeight: 'var(--leading-relaxed)',
-    textWrap: 'balance',
-    color: colors.textSecondary,
-  },
-  churchLink: {
-    color: 'var(--color-nf-blue-mid)',
-    textDecorationLine: {
-      default: null,
-      '@media (hover: hover)': {
-        default: null,
-        ':hover': 'underline',
-      },
-    },
-  },
-  meetingTable: {
-    marginTop: 'calc(var(--spacing) * 6)',
-    width: '100%',
-    maxWidth: 'calc(var(--spacing) * 50)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-  },
-  firstMeeting: {
-    marginTop: 'calc(var(--spacing) * 4)',
-  },
-  holidayNote: {
-    marginTop: 'calc(var(--spacing) * 2)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-  },
-  tournamentsHeading: {
-    marginTop: 'calc(var(--spacing) * 16)',
-    fontSize: 'var(--text-3xl)',
-    lineHeight: 'var(--style-leading, var(--text-3xl--line-height))',
-    fontWeight: 'var(--font-weight-bold)',
-    color: colors.heading,
-  },
-  tournamentGrid: {
-    marginTop: 'calc(var(--spacing) * 6)',
-    display: 'grid',
-    gap: 'calc(var(--spacing) * 5)',
-    gridTemplateColumns: {
-      default: null,
-      '@media (width >= 48rem)': 'repeat(2, minmax(0, 1fr))',
-    },
-  },
-  tournamentGroup: {
-    borderRadius: 'var(--radius-xl)',
-    backgroundColor: colors.surface,
-    padding: 'calc(var(--spacing) * 6)',
-    '--style-shadow':
-      '0 1px 3px 0 var(--style-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--style-shadow-color, rgb(0 0 0 / 0.1))',
-    boxShadow:
-      'var(--style-inset-shadow), var(--style-inset-ring-shadow), var(--style-ring-offset-shadow), var(--style-ring-shadow), var(--style-shadow)',
-  },
-  regionHeading: {
-    fontSize: 'var(--text-lg)',
-    lineHeight: 'var(--style-leading, var(--text-lg--line-height))',
-    fontWeight: 'var(--font-weight-bold)',
-    color: colors.heading,
-  },
-});

@@ -1,5 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../src/colors.stylex.ts';
 import { SCORE_CATEGORIES, type SpeakerScores } from '../types.ts';
 import { Muted } from './ui/Muted.tsx';
 
@@ -15,70 +13,27 @@ export function ScoringRows({ scores, showTotal = false }: Props): React.JSX.Ele
       {SCORE_CATEGORIES.map((cat) => {
         const val = scores[cat.key];
         return (
-          <div key={cat.key} {...stylex.props(styles.categoryRow)}>
+          <div
+            key={cat.key}
+            className="flex items-center justify-between py-0.5 border-b border-slate-100 dark:border-slate-700 last:border-b-0"
+          >
             <Muted as="span" size="xs">
               {cat.label}
             </Muted>
-            <span {...stylex.props(styles.categoryLabel)}>
+            <span className="text-xs font-bold text-nf-blue dark:text-nf-blue-d min-w-4 text-right">
               {typeof val === 'number' ? val : '—'}
             </span>
           </div>
         );
       })}
       {showTotal && (
-        <div {...stylex.props(styles.totalRow)}>
-          <span {...stylex.props(styles.totalLabel)}>Total</span>
-          <span {...stylex.props(styles.totalValue)}>{total}</span>
+        <div className="flex items-center justify-between py-1 text-sm">
+          <span className="font-bold text-slate-700 dark:text-slate-200 text-xs">Total</span>
+          <span className="font-bold text-nf-blue dark:text-nf-blue-d min-w-6 text-right">
+            {total}
+          </span>
         </div>
       )}
     </>
   );
 }
-
-const styles = stylex.create({
-  categoryRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottomStyle: {
-      default: 'solid',
-      ':last-child': 'solid',
-    },
-    borderBottomWidth: {
-      default: '1px',
-      ':last-child': '0px',
-    },
-    borderColor: colors.surfaceHover,
-    paddingTop: 'calc(var(--spacing) * 0.5)',
-    paddingBottom: 'calc(var(--spacing) * 0.5)',
-  },
-  categoryLabel: {
-    minWidth: 'calc(var(--spacing) * 4)',
-    textAlign: 'right',
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    fontWeight: 'var(--font-weight-bold)',
-    color: colors.brand,
-  },
-  totalRow: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingTop: 'calc(var(--spacing) * 1)',
-    paddingBottom: 'calc(var(--spacing) * 1)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-  },
-  totalLabel: {
-    fontSize: 'var(--text-xs)',
-    lineHeight: 'var(--style-leading, var(--text-xs--line-height))',
-    fontWeight: 'var(--font-weight-bold)',
-    color: colors.textLabel,
-  },
-  totalValue: {
-    minWidth: 'calc(var(--spacing) * 6)',
-    textAlign: 'right',
-    fontWeight: 'var(--font-weight-bold)',
-    color: colors.brand,
-  },
-});

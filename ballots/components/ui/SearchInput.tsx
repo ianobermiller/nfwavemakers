@@ -1,5 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../../src/colors.stylex.ts';
 import { useRef, type ComponentProps } from 'react';
 import { Input } from './Input.tsx';
 
@@ -7,22 +5,29 @@ type Props = Omit<ComponentProps<typeof Input>, 'type' | 'value' | 'onChange'> &
   value: string;
   onValueChange: (value: string) => void;
 };
-export function SearchInput({ value, onValueChange, xstyle, ...rest }: Props): React.JSX.Element {
+
+export function SearchInput({
+  value,
+  onValueChange,
+  className,
+  ...rest
+}: Props): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null);
+
   return (
-    <div ref={containerRef} {...stylex.props(styles.container)}>
+    <div ref={containerRef} className="relative">
       <Input
         {...rest}
         type="search"
         value={value}
         onChange={(event) => onValueChange(event.target.value)}
-        xstyle={[styles.input, xstyle ?? null]}
+        className={`min-h-11 pr-12 [&::-webkit-search-cancel-button]:appearance-none ${className ?? ''}`}
       />
       {value.length > 0 && (
         <button
           type="button"
           aria-label="Clear search"
-          {...stylex.props(styles.clearButton)}
+          className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-nf-accent dark:text-slate-400 dark:hover:text-slate-100"
           onClick={() => {
             onValueChange('');
             containerRef.current?.querySelector('input')?.focus();
@@ -41,52 +46,3 @@ export function SearchInput({ value, onValueChange, xstyle, ...rest }: Props): R
     </div>
   );
 }
-
-const styles = stylex.create({
-  container: {
-    position: 'relative',
-  },
-  input: {
-    minHeight: 'calc(var(--spacing) * 11)',
-    paddingRight: 'calc(var(--spacing) * 12)',
-    '::-webkit-search-cancel-button': {
-      appearance: 'none',
-    },
-  },
-  clearButton: {
-    position: 'absolute',
-    top: 'calc(1 / 2 * 100%)',
-    right: 'calc(var(--spacing) * 0)',
-    display: 'flex',
-    height: 'calc(var(--spacing) * 11)',
-    width: 'calc(var(--spacing) * 11)',
-    translate: '0 -50%',
-    transform: {
-      default: null,
-      '@supports not (translate: 0)': 'translate(0, -50%)',
-    },
-    cursor: 'pointer',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 'var(--radius-lg)',
-    color: {
-      default: colors.textMuted,
-      '@media (hover: hover)': {
-        default: null,
-        ':hover': colors.textStrong,
-      },
-    },
-    outlineStyle: {
-      default: null,
-      ':focus-visible': 'solid',
-    },
-    outlineWidth: {
-      default: null,
-      ':focus-visible': '2px',
-    },
-    outlineColor: {
-      default: null,
-      ':focus-visible': 'var(--color-nf-accent)',
-    },
-  },
-});

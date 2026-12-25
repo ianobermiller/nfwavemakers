@@ -1,14 +1,13 @@
 import { AboutHeading } from './AboutTypography.tsx';
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../colors.stylex.ts';
 import { AboutLink } from './AboutLink.tsx';
 import { FaqItem, FaqParagraph } from './FaqItem.tsx';
+
 export function FaqSection(): React.JSX.Element {
   return (
-    <section {...stylex.props(styles.section, stylex.defaultMarker())} id="faq">
-      <div {...stylex.props(styles.container)}>
+    <section className="group/about px-5 py-16" id="faq">
+      <div className="mx-auto max-w-5xl">
         <AboutHeading>Frequently Asked Questions</AboutHeading>
-        <div {...stylex.props(styles.questions)}>
+        <div className="mt-6 flex max-w-3xl flex-col gap-2">
           <FaqItem question="What are the faith requirements?">
             <FaqParagraph>
               {
@@ -75,11 +74,11 @@ export function FaqSection(): React.JSX.Element {
           </FaqItem>
           <FaqItem question="How much does it cost?">
             <FaqParagraph>There are a few separate costs to budget for:</FaqParagraph>
-            <ul {...stylex.props(styles.fees)}>
-              <li {...stylex.props(styles.fee)}>
+            <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600 marker:text-nf-accent dark:text-slate-300">
+              <li>
                 <strong>Club membership — $150/person</strong> for the academic year.
               </li>
-              <li {...stylex.props(styles.fee)}>
+              <li>
                 <strong>NCFCA family affiliation — $160/family</strong>
                 {' (qualifying affiliation for the 2026–27 season). '}
                 <AboutLink
@@ -90,7 +89,7 @@ export function FaqSection(): React.JSX.Element {
                   Details →
                 </AboutLink>
               </li>
-              <li {...stylex.props(styles.fee)}>
+              <li>
                 <strong>Tournament registration</strong>
                 {
                   ' — starts at $20/student entry plus per-event fees ($25–$40 for speech, $40–$45 for debate) at qualifying tournaments. Fees are higher at championship and national events. '
@@ -103,7 +102,7 @@ export function FaqSection(): React.JSX.Element {
                   Full fee schedule →
                 </AboutLink>
               </li>
-              <li {...stylex.props(styles.fee)}>
+              <li>
                 <strong>Monument Publishing membership</strong>
                 {' — Team Policy debaters are required to have an active '}
                 <AboutLink
@@ -116,15 +115,15 @@ export function FaqSection(): React.JSX.Element {
                 , which provides textbooks, instructional videos, research resources, and a 20%
                 discount on events ($99/year or $299 lifetime).
               </li>
-              <li {...stylex.props(styles.fee)}>
+              <li>
                 <strong>Debate box</strong> — Team Policy debaters typically need a debate box for
                 organizing evidence (~$100).
               </li>
-              <li {...stylex.props(styles.fee)}>
+              <li>
                 <strong>Formal attire</strong> — competitors dress professionally for tournaments;
                 budget for business formal clothing if your student doesn't already have it.
               </li>
-              <li {...stylex.props(styles.fee)}>
+              <li>
                 <strong>Travel &amp; lodging</strong> — you'll cover transportation and hotel costs
                 for any tournaments you attend.
               </li>
@@ -155,43 +154,3 @@ export function FaqSection(): React.JSX.Element {
     </section>
   );
 }
-const styles = stylex.create({
-  fee: {
-    marginBlockStart: 0,
-    marginBlockEnd: { default: null, ':not(:last-child)': 'calc(var(--spacing) * 1)' },
-    '::marker': { color: 'var(--color-nf-accent)' },
-  },
-  section: {
-    paddingLeft: 'calc(var(--spacing) * 5)',
-    paddingRight: 'calc(var(--spacing) * 5)',
-    paddingTop: 'calc(var(--spacing) * 16)',
-    paddingBottom: 'calc(var(--spacing) * 16)',
-  },
-  container: {
-    marginLeft: 'auto',
-    marginRight: 'auto',
-    maxWidth: 'var(--container-5xl)',
-  },
-  questions: {
-    marginTop: 'calc(var(--spacing) * 6)',
-    display: 'flex',
-    maxWidth: 'var(--container-3xl)',
-    flexDirection: 'column',
-    gap: 'calc(var(--spacing) * 2)',
-  },
-  fees: {
-    listStyleType: 'disc',
-    paddingLeft: 'calc(var(--spacing) * 5)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.textSecondary,
-    '::marker': {
-      default: null,
-      color: 'var(--color-nf-accent)',
-    },
-    '::-webkit-details-marker': {
-      default: null,
-      color: 'var(--color-nf-accent)',
-    },
-  },
-});

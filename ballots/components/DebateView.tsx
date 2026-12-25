@@ -1,5 +1,3 @@
-import * as stylex from '@stylexjs/stylex';
-import { colors } from '../../src/colors.stylex.ts';
 import { DEBATE_EVENT_LABELS, positionLabel, positionsForEvent, type Position } from '../types.ts';
 import { useDebateDetail } from '../hooks/data.ts';
 import { formatSpeakerName, scoringTotal } from '../utils/format.ts';
@@ -18,15 +16,17 @@ interface Props {
 export function DebateView({ debateId, currentUserId }: Props): React.JSX.Element {
   const dataLive = useDebateDetail(debateId);
   const data = dataLive.read();
+
   const debate = data?.debate;
   if (!debate) {
     return (
       <PageLayout title="Debate">
         <BackLink to="dashboard" label="Dashboard" />
-        <p {...stylex.props(styles.missingDebate)}>Debate not found.</p>
+        <p className="text-slate-500 dark:text-slate-400 text-sm">Debate not found.</p>
       </PageLayout>
     );
   }
+
   const affIds = debate.affTeam.map((user) => user.id);
   const negIds = debate.negTeam.map((user) => user.id);
   const isMember = affIds.includes(currentUserId) || negIds.includes(currentUserId);
@@ -34,22 +34,28 @@ export function DebateView({ debateId, currentUserId }: Props): React.JSX.Elemen
     return (
       <PageLayout title="Debate">
         <BackLink to="dashboard" label="Dashboard" />
-        <p {...stylex.props(styles.missingDebate)}>You don't have access to this debate.</p>
+        <p className="text-slate-500 dark:text-slate-400 text-sm">
+          You don't have access to this debate.
+        </p>
       </PageLayout>
     );
   }
+
   const ballots = data.ballots;
   const seats = positionsForEvent(debate.event);
+
   function seatsForSide(side: 'aff' | 'neg'): Position[] {
     return seats.filter((pos) => pos.startsWith(side));
   }
+
   const title = debate.date ? `Debate — ${debate.date}, Room ${debate.room}` : 'Debate';
+
   return (
     <PageLayout title={title}>
       <BackLink to="dashboard" label="Dashboard" />
-      <h1 {...stylex.props(styles.pageTitle)}>{title}</h1>
+      <h1 className="text-base font-bold text-slate-700 dark:text-slate-300 mb-3">{title}</h1>
 
-      <div {...stylex.props(styles.metadata)}>
+      <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 mb-6 flex flex-col gap-1 text-sm">
         <div>
           <strong>Event:</strong> {DEBATE_EVENT_LABELS[debate.event]}
         </div>
@@ -67,7 +73,9 @@ export function DebateView({ debateId, currentUserId }: Props): React.JSX.Elemen
       </div>
 
       {ballots.length === 0 && (
-        <p {...stylex.props(styles.emptyMessage)}>No submitted ballots yet.</p>
+        <p className="text-center py-12 text-slate-400 dark:text-slate-500 text-sm">
+          No submitted ballots yet.
+        </p>
       )}
 
       {ballots.map((ballot) => {
@@ -76,18 +84,23 @@ export function DebateView({ debateId, currentUserId }: Props): React.JSX.Elemen
           seats.map((pos) => [pos, evals.find((e) => e.position === pos)]),
         );
         return (
-          <div key={ballot.id} {...stylex.props(styles.ballotCard)}>
+          <div
+            key={ballot.id}
+            className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 mb-5 shadow-sm"
+          >
             <Heading variant="card">Judge: {ballot.judge?.name ?? '—'}</Heading>
-            <Muted as="p" size="xs" xstyle={styles.winnerSummary}>
+            <Muted as="p" size="xs" className="mb-4">
               Winner:{' '}
               {ballot.winner === 'aff' ? 'Affirmative' : ballot.winner === 'neg' ? 'Negative' : '—'}
             </Muted>
 
             {ballot.reasonForDecision && (
-              <p {...stylex.props(styles.decisionReason)}>{ballot.reasonForDecision}</p>
+              <p className="text-sm text-slate-600 dark:text-slate-300 mb-4 whitespace-pre-wrap">
+                {ballot.reasonForDecision}
+              </p>
             )}
 
-            <div {...stylex.props(styles.ballotActions)}>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {(['aff', 'neg'] as const).map((side) => (
                 <div key={side}>
                   <SideLabel side={side} as="h3">
@@ -121,74 +134,3 @@ export function DebateView({ debateId, currentUserId }: Props): React.JSX.Elemen
     </PageLayout>
   );
 }
-
-const styles = stylex.create({
-  missingDebate: {
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.textMuted,
-  },
-  pageTitle: {
-    marginBottom: 'calc(var(--spacing) * 3)',
-    fontSize: 'var(--text-base)',
-    lineHeight: 'var(--style-leading, var(--text-base--line-height))',
-    fontWeight: 'var(--font-weight-bold)',
-    color: colors.textDetail,
-  },
-  metadata: {
-    marginBottom: 'calc(var(--spacing) * 6)',
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 'calc(var(--spacing) * 1)',
-    borderRadius: 'var(--radius-xl)',
-    borderStyle: 'solid',
-    borderWidth: '1px',
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    paddingLeft: 'calc(var(--spacing) * 4)',
-    paddingRight: 'calc(var(--spacing) * 4)',
-    paddingTop: 'calc(var(--spacing) * 3)',
-    paddingBottom: 'calc(var(--spacing) * 3)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-  },
-  emptyMessage: {
-    paddingTop: 'calc(var(--spacing) * 12)',
-    paddingBottom: 'calc(var(--spacing) * 12)',
-    textAlign: 'center',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    color: colors.textPlaceholder,
-  },
-  ballotCard: {
-    marginBottom: 'calc(var(--spacing) * 5)',
-    borderRadius: 'var(--radius-xl)',
-    borderStyle: 'solid',
-    borderWidth: '1px',
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-    padding: 'calc(var(--spacing) * 5)',
-    '--style-shadow':
-      '0 1px 3px 0 var(--style-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--style-shadow-color, rgb(0 0 0 / 0.1))',
-    boxShadow:
-      'var(--style-inset-shadow), var(--style-inset-ring-shadow), var(--style-ring-offset-shadow), var(--style-ring-shadow), var(--style-shadow)',
-  },
-  winnerSummary: {
-    marginBottom: 'calc(var(--spacing) * 4)',
-  },
-  decisionReason: {
-    marginBottom: 'calc(var(--spacing) * 4)',
-    fontSize: 'var(--text-sm)',
-    lineHeight: 'var(--style-leading, var(--text-sm--line-height))',
-    whiteSpace: 'pre-wrap',
-    color: colors.textSecondary,
-  },
-  ballotActions: {
-    display: 'grid',
-    gridTemplateColumns: {
-      default: 'repeat(1, minmax(0, 1fr))',
-      '@media (width >= 48rem)': 'repeat(2, minmax(0, 1fr))',
-    },
-    gap: 'calc(var(--spacing) * 3)',
-  },
-});
