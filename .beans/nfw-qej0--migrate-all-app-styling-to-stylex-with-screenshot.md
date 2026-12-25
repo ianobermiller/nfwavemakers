@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-24T06:01:06Z
-updated_at: 2026-12-24T16:16:24Z
+updated_at: 2026-12-25T20:09:16Z
 ---
 
 Replace Tailwind styling with StyleX throughout club and ballot screens. Capture deterministic before and after screenshots for every screen and key responsive/interactive state, preserve appearance, and pass build, check, unit and full E2E suites.
@@ -74,3 +74,19 @@ Replace Tailwind styling with StyleX throughout club and ballot screens. Capture
 - Build and static checks pass; all 121 unit tests and all 109 full-suite E2E tests pass.
 - Final visual run passed all 194 original screenshot comparisons together, with unchanged baselines and zero pixel tolerance. Earlier picker rasterization/positioning flakes passed on recheck.
 - Saved and inspected 97 dark-mode app screenshots plus 12 additional loading, expanded-fee, and raw-HTML typography proofs.
+
+
+
+## Independent value review
+
+- [x] Have a subagent evaluate whether the component-local styling diff is worth keeping
+- [x] Record the recommendation and concrete tradeoffs
+
+
+
+### Independent value review outcome
+
+- A read-only subagent reviewed 25297c6..c0e8100 and found no confirmed functional regressions.
+- Keep the shared table primitives, semantic About typography components, and component-owned schedule/spacing styles: these give existing React elements clear styling owners.
+- On maintenance alone, prefer a small scoped lesson stylesheet over LessonBody’s DOM parsing and class-injection loop. StyleX purity and a smaller global CSS file do not justify custom runtime machinery for Markdown typography.
+- Recommendation: keep most of the diff, but simplify the lesson styling path. This review made no application changes; it records an architectural recommendation, not a demonstrated rendering or performance bug.
